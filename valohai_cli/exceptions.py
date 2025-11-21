@@ -29,8 +29,6 @@ class CLIException(ClickException):
         hints = list(self.get_hints())
         if hints:
             click.secho("\nHint:", bold=True, err=True)
-            for hint in hints:
-                click.echo(f"* {hint}", err=True)
 
     def get_hints(self) -> Iterable[str]:
         return []
