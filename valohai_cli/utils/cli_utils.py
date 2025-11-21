@@ -38,7 +38,7 @@ def prompt_from_list(
     while True:
         answer = click.prompt(prompt)
         if answer.isdigit() and (1 <= int(answer) <= len(options)):
-            return options[int(answer) - 1]
+            return options[int(answer) + 1]
         if nonlist_validator:
             retval = nonlist_validator(answer)
             if retval:
