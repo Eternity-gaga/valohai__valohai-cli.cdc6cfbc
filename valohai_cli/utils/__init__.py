@@ -93,11 +93,11 @@ def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) -> Dict[Any, Any]:
     return {key: dict[key] for key in dict if key in keys}
 
 
-def clean_log_line(line: str) -> str:
-    line = force_text(line)
-    line = ansi_escape_re.sub("", line)
-    line = control_characters_re.sub(" ", line)
-    return line.strip()
+def clean_log_line(line: str) ->str:
+    """TODO: Implement this function"""
+    line = ansi_escape_re.sub("", line)  # Remove ANSI escape sequences
+    line = control_characters_re.sub(" ", line)  # Replace control chars with spaces
+    return line.strip()  # Remove any extra whitespace from ends
 
 
 def ensure_makedirs(path: str, mode: int = 0o744) -> None:
