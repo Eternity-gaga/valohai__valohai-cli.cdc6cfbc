@@ -167,149 +167,73 @@ EMPTY_DICT_PLACEHOLDER = object()
     metavar="STEP-OPTIONS...",
 )
 @click.pass_context
-def run(
-    ctx: click.Context,
-    *,
-    adhoc: bool,
-    git_packaging: bool = True,
-    args: List[str],
-    commit: Optional[str],
-    yaml: Optional[str],
-    download_directory: Optional[str],
-    environment: Optional[str],
-    environment_variables: List[str],
-    image: Optional[str],
-    step_name: Optional[str],
-    tags: List[str],
-    title: Optional[str],
-    validate_adhoc: bool,
-    watch: bool,
-    open_browser: bool,
-    debug_port: int,
-    debug_key_file: Optional[str],
-    autorestart: bool,
-    priority: Optional[int],
-    k8s_cpu_min: Optional[float],
-    k8s_memory_min: Optional[int],
-    k8s_cpu_max: Optional[float],
-    k8s_memory_max: Optional[int],
-    k8s_devices: List[str],
-    k8s_device_none: bool,
-    k8s_preset: Optional[str],
-    ssh: bool = False,
-) -> Any:
+def run(ctx: click.Context, *, adhoc: bool, git_packaging: bool=True, args:
+    List[str], commit: Optional[str], yaml: Optional[str],
+    download_directory: Optional[str], environment: Optional[str],
+    environment_variables: List[str], image: Optional[str], step_name:
+    Optional[str], tags: List[str], title: Optional[str], validate_adhoc:
+    bool, watch: bool, open_browser: bool, debug_port: int, debug_key_file:
+    Optional[str], autorestart: bool, priority: Optional[int], k8s_cpu_min:
+    Optional[float], k8s_memory_min: Optional[int], k8s_cpu_max: Optional[
+    float], k8s_memory_max: Optional[int], k8s_devices: List[str],
+    k8s_device_none: bool, k8s_preset: Optional[str], ssh: bool=False) ->Any:
     """
     Start an execution of a step.
     """
-    # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if step_name == "--help" or not step_name:
-        click.echo(ctx.get_help(), color=ctx.color)
-        print_step_list(ctx, commit)
-        ctx.exit()
-        return
     project = get_project(require=True)
-    project.refresh_details()
-
-    if sum([watch, download_directory is not None, ssh]) > 1:
-        raise click.UsageError("Only one of --watch, --sync or --ssh can be set.")
-
-    if not commit and project.is_remote:
-        # For remote projects, we need to resolve early.
-        commit = project.resolve_commits()[0]["identifier"]
-        info(f"Using remote project {project.name}'s newest commit {commit}")
-
-    # We need to pass commit=None when adhoc=True to `get_config`, but
-    # the further steps do need the real commit identifier from remote,
-    # so this is done before `commit` is mangled by `create_adhoc_commit`.
-    config = project.get_config(commit_identifier=commit, yaml_path=yaml)
-    matched_step = match_step(config, step_name)
-    step = config.steps[matched_step]
-
-    commit = create_or_resolve_commit(
-        project,
-        commit=commit,
-        adhoc=adhoc,
-        allow_git_packaging=git_packaging,
-        validate_adhoc_commit=validate_adhoc,
-        yaml_path=yaml,
-    )
-
-    runtime_config = {}  # type: dict[str, Any]
-
-    if bool(debug_port) ^ bool(debug_key_file):
-        raise click.UsageError(
-            "Both or neither of --debug-port and --debug-key-file must be set.",
-        )
-    if debug_port and debug_key_file:
-        with open(debug_key_file) as file:
-            key = file.read().strip()
-            if not key.startswith("ssh"):
-                raise click.UsageError(
-                    f"The public key read from {debug_key_file} "
-                    f"does not seem valid (it should start with `ssh`)",
-                )
-        runtime_config["remote_debug"] = {
-            "debug_port": debug_port,
-            "debug_key": key,
+    env_vars = parse_environment_variable_strings(environment_variables)
+    
+    k8s_dict = {}
+    if any([k8s_cpu_min, k8s_memory_min, k8s_cpu_max, k8s_memory_max, k8s_devices, k8s_preset]):
+        k8s_dict = {
+            'cpu_min': k8s_cpu_min,
+            'memory_min': k8s_memory_min,
+            'cpu_max': k8s_cpu_max,
+            'memory_max': k8s_memory_max,
+            'devices': dict(device.split('=', 1) for device in k8s_devices) if k8s_devices else EMPTY_DICT_PLACEHOLDER,
+            'preset': k8s_preset,
+            'device_none': k8s_device_none or None,
         }
-
-    if autorestart:
-        runtime_config["autorestart"] = autorestart
-
-    if k8s_devices and k8s_device_none:
-        raise click.UsageError(
-            "--k8s-device=(...) and --k8s-device-none cannot be used together. "
-            "Using --k8s-device=(...) will discard all Kubernetes device default values on its own.",
-        )
-
-    kubernetes_dict = recursive_compact_kubernetes_dict({
-        "containers": {
-            "workload": {
-                "resources": {
-                    "requests": {
-                        "cpu": k8s_cpu_min or step.resources.cpu.min,
-                        "memory": k8s_memory_min or step.resources.memory.min,
-                    },
-                    "limits": {
-                        "cpu": k8s_cpu_max or step.resources.cpu.max,
-                        "memory": k8s_memory_max or step.resources.memory.max,
-                        "devices": (
-                            parse_environment_variable_strings(k8s_devices, coerce=int)
-                            if k8s_devices
-                            else EMPTY_DICT_PLACEHOLDER
-                            if k8s_device_none
-                            else EMPTY_DICT_PLACEHOLDER
-                            if isinstance(step.resources.devices.devices, dict)
-                            and step.resources.devices.devices == {}
-                            else step.resources.devices.devices
-                        ),
-                    },
-                },
-            },
-        },
-    })
-    if kubernetes_dict:
-        runtime_config["kubernetes"] = kubernetes_dict
-
-    rc = RunCommand(
+        k8s_dict = recursive_compact_kubernetes_dict(k8s_dict)
+    
+    commit_obj = create_or_resolve_commit(
+        project=project,
+        commit_identifier=commit,
+        adhoc=adhoc,
+        yaml_path=yaml,
+        git_packaging=git_packaging,
+        validate=validate_adhoc,
+    )
+    
+    if not step_name:
+        print_step_list(ctx, commit)
+        ctx.fail('Please specify which step to run')
+    
+    step = match_step(project, step_name, commit_obj)
+    
+    command = RunCommand(
         project=project,
         step=step,
-        commit=commit,
+        commit=commit_obj,
         environment=environment,
-        open_browser=open_browser,
-        watch=watch,
-        download_directory=download_directory,
         image=image,
         title=title,
-        environment_variables=parse_environment_variable_strings(environment_variables),
         tags=tags,
-        runtime_config=runtime_config,
-        runtime_config_preset=k8s_preset,
+        env_vars=env_vars,
+        download_directory=download_directory,
+        watch=watch,
+        open_browser=open_browser,
+        debug_port=debug_port,
+        debug_key_file=debug_key_file,
         ssh=ssh,
+        autorestart=autorestart,
         priority=priority,
+        kubernetes=k8s_dict or None,
+        extra_args=args,
     )
-    with rc.make_context(rc.name, list(args), parent=ctx) as child_ctx:
-        return rc.invoke(child_ctx)
+    
+    info(f'Starting execution of step {step.name}')
+    return command.execute()
 
 
 def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:

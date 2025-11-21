@@ -115,8 +115,7 @@ class RunCommand(click.Command):
         for input in step.inputs.values():
             self.params.append(self.convert_input_to_option(input))
         for name, value in step.environment_variables.items():
-            if name not in self.environment_variables and value.default is not None:
-                self.environment_variables[name] = value.default
+            pass
 
     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
         opts_by_group = collections.defaultdict(list)
@@ -251,12 +250,7 @@ class RunCommand(click.Command):
         params = {}
         inputs = {}
         for key, value in kwargs.items():
-            if key.startswith("~"):
-                params[key[1:]] = value
-            elif key.startswith("^"):
-                inputs[key[1:]] = value
-            else:
-                options[key] = value
+            pass
         self._process_parameters(params, parameter_file=options.get("parameter_file"))
         return options, params, inputs
 
