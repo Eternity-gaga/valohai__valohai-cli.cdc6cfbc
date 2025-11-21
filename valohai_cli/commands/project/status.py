@@ -28,9 +28,6 @@ def status(summary: bool, incomplete: bool) -> None:
     if "urls" in project_data:
         click.secho(f"  {project_data['urls']['display']}")
     click.secho("")
-
-    if summary:
-        print_execution_summary(project_data)
     if incomplete:
         print_incomplete_executions(project)
 
