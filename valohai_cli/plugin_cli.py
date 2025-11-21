@@ -34,10 +34,17 @@ class PluginCLI(click.MultiCommand):
         return self._commands_module  # type: ignore
 
     @property
-    def command_modules(self) -> List[str]:
+    def command_modules(self) ->List[str]:
+        """TODO: Implement this function"""
         if not self._command_modules:
-            mod_path = self.commands_module.__path__
-            self._command_modules = sorted(c[1] for c in pkgutil.iter_modules(mod_path))
+            package = self.commands_module
+            package_path = package.__path__  # type: ignore
+            prefix = package.__name__ + "."
+            self._command_modules = [
+                name[len(prefix):]
+                for _, name, _ in pkgutil.iter_modules(package_path, prefix)
+                if not name.split(".")[-1].startswith("_")
+            ]
         return self._command_modules
 
     @property
