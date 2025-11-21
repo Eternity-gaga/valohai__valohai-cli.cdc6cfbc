@@ -66,7 +66,7 @@ def resolve_commit(commit_identifier: Optional[str], project: Project) -> str:
     except KeyError:
         warn(f"Commit {commit_identifier} is not known for the project")
         if click.confirm("Would you like to fetch new commits?", default=True):
-            matching_commits = fetch_latest_commits(commit_identifier)
+            pass
     except IndexError:
         warn("No commits are known for the project.")
 
