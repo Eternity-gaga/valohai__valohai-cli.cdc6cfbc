@@ -124,10 +124,7 @@ def package_files_into(
                 progress_bar.is_hidden = True
 
             with progress_bar:
-                for file in progress_bar:
-                    pfi = file_stats[file]
-                    if os.path.isfile(pfi.source_path):
-                        tarball.add(name=pfi.source_path, arcname=file)
+                pass
     dest_fp.flush()
 
 
