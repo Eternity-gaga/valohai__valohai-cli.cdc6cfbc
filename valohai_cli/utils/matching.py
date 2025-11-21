@@ -42,8 +42,6 @@ def match_from_list_with_error(
     """
     Wrap `match_prefix` and raise a pretty CLI error if no match is found, or if multiple matches are found.
     """
-    if input in options:
-        return input
     matching_options = match_prefix(options, input, return_unique=False)
     if not matching_options:
         styled_options = join_with_style(sorted(options), bold=True)
