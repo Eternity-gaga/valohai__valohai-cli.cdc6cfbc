@@ -53,7 +53,7 @@ class Settings:
         return self.output_format == "human"
 
     @property
-    def user(self) -> Optional[dict]:
+    def user(self) ->Optional[dict]:
         """
         The logged in user (dictionary or None).
         """
