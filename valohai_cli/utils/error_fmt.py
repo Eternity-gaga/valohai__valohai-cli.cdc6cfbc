@@ -20,11 +20,7 @@ class ErrorFormatter:
     def format(self, data: Formattable, indent: int = 0, prefix: str = "") -> None:
         self.level += indent
         if isinstance(data, dict):
-            if data.get("message"):
-                styled_code = click.style(f'(code: {data.get("code")})', dim=True) if data.get("code") else ""
-                self.write(prefix, f'{data["message"]} {styled_code}')
-            else:
-                self._format_dict(data, prefix=prefix)
+            pass
         elif isinstance(data, list):
             for item in data:
                 self.format(item, prefix="* ")
