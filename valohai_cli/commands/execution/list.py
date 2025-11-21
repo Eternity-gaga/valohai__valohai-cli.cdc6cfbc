@@ -61,11 +61,6 @@ def list(status: str, count: int, deleted: bool, owned: bool) -> None:
     if not executions:
         info(f"{project}: No executions.")
         return
-    for execution in executions:
-        execution["url"] = execution["urls"]["display"]
-        execution["duration"] = str(
-            timedelta(seconds=round(execution["duration"])) if execution["duration"] else "",
-        ).rjust(10)
 
     print_table(
         executions,
