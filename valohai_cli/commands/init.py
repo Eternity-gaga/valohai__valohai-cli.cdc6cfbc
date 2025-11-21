@@ -52,10 +52,10 @@ def init() -> None:
     valohai_yaml_path = os.path.join(directory, "valohai.yaml")
 
     if not os.path.isfile(valohai_yaml_path):
+        click.echo("There is a Valohai.yaml file in this directory, so let's skip the creation wizard.")
+    else:
         click.echo("Looks like you don't have a Valohai.yaml file. Let's create one!")
         yaml_wizard(directory)
-    else:
-        click.echo("There is a Valohai.yaml file in this directory, so let's skip the creation wizard.")
 
     try:
         get_host_and_token()
