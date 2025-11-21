@@ -12,8 +12,6 @@ SV_SEPARATORS = {"csv": ",", "tsv": "\t", "scsv": ";", "psv": "|"}
 
 
 def n_str(s: Union[float, str, int]) -> str:
-    if s is None:
-        return ""
     return str(s).replace("\n", " ")
 
 
