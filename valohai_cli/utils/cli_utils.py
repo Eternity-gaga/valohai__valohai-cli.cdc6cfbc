@@ -23,31 +23,48 @@ def _default_name_formatter(option: Any) -> str:
     return str(option)
 
 
-def prompt_from_list(
-    options: Sequence[dict],
-    prompt: str,
-    nonlist_validator: Optional[Callable[[str], Optional[Any]]] = None,
-    name_formatter: Callable[[dict], str] = _default_name_formatter,
-) -> Union[Any, dict]:
+def prompt_from_list(options: Sequence[dict], prompt: str,
+    nonlist_validator: Optional[Callable[[str], Optional[Any]]]=None,
+    name_formatter: Callable[[dict], str]=_default_name_formatter) ->Union[
+    Any, dict]:
+    """Prompt user to select from a list of options or enter a custom value.
+    
+    Args:
+        options: Sequence of option dictionaries
+        prompt: The prompt text to display
+        nonlist_validator: Optional validator for custom input
+        name_formatter: Function to format option names
+    
+    Returns:
+        Either the selected option dict or validated custom input
+    """
+    if not options:
+        raise ValueError("No options provided")
+    
+    # Display the prompt and options
+    click.echo(prompt)
     for i, option in enumerate(options, 1):
-        number_prefix = click.style(f"[{i:3d}]", fg="cyan")
-        description_suffix = (
-            click.style(f'({option["description"]})', dim=True) if option.get("description") else ""
-        )
-        click.echo(f"{number_prefix} {name_formatter(option)} {description_suffix}")
+        click.echo(f"{i}. {name_formatter(option)}")
+    
     while True:
-        answer = click.prompt(prompt)
-        if answer.isdigit() and (1 <= int(answer) <= len(options)):
-            return options[int(answer) - 1]
-        if nonlist_validator:
-            retval = nonlist_validator(answer)
-            if retval:
-                return retval
-        for option in options:
-            if answer == option["name"]:
-                return option
-        click.secho("Sorry, try again.")
-        continue
+        # Get user input
+        value = click.prompt("Enter your choice (number or value)", type=str)
+        
+        # Try to parse as a number first
+        try:
+            num = int(value)
+            if 1 <= num <= len(options):
+                return options[num - 1]
+            click.echo(f"Please enter a number between 1 and {len(options)}")
+        except ValueError:
+            # Not a number - check if we have a validator
+            if nonlist_validator:
+                validated = nonlist_validator(value)
+                if validated is not None:
+                    return validated
+                click.echo("Invalid input, please try again")
+            else:
+                click.echo("Please enter a valid number from the list")
 
 
 class HelpfulArgument(click.Argument):
