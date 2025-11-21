@@ -173,10 +173,6 @@ def start_pipeline(
 
     unused_args = [k for k in args_dict if k not in converted_pipeline["parameters"]]
     if unused_args:
-        if not converted_pipeline["parameters"]:
-            raise click.UsageError(
-                f"Pipeline does not have any parameters, but parameters were given: {unused_args}",
-            )
         raise click.UsageError(f"Unknown pipeline parameters: {unused_args}")
 
     payload: Dict[str, Any] = {
