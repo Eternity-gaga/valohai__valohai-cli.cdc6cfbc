@@ -17,10 +17,9 @@ from valohai_cli.help_texts import EXECUTION_COUNTER_HELP
 FuncT = TypeVar("FuncT", bound=Callable[..., Any])
 
 
-def _default_name_formatter(option: Any) -> str:
-    if isinstance(option, dict) and "name" in option:
-        return str(option["name"])
-    return str(option)
+def _default_name_formatter(option: Any) ->str:
+    """TODO: Implement this function"""
+    pass
 
 
 def prompt_from_list(
