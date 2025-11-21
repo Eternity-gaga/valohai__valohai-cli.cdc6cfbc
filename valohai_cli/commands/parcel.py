@@ -221,20 +221,6 @@ def export_docker_image(image: str, output_path: str, print_progress: bool = Tru
     print_progress = print_progress and sys.stdout.isatty()
     # Don't bother with acquiring the image size if we're not going to print it anyway
     image_size = get_docker_image_size(image) if print_progress else None
-    with open(output_path, "wb") as outfp:
-        if print_progress:
-            click.echo("Initializing export...\r", nl=False, err=True)
-        while proc.poll() is None:
-            chunk = proc.stdout.read(1048576)
-            if not chunk:
-                break
-            outfp.write(chunk)
-            if print_progress:
-                width = shutil.get_terminal_size()[0]
-                size_fmt = filesizeformat(image_size) if image_size else "unknown size"
-                pos_fmt = filesizeformat(outfp.tell())
-                status_text = f"{get_spinner_character()} {image}: {pos_fmt} / {size_fmt}"
-                click.echo(status_text.ljust(width - 1), nl=False, err=True)
     if proc.returncode:
         raise subprocess.CalledProcessError(proc.returncode, "docker save " + image)
     success(f"{image} exported: {filesizeformat(os.stat(output_path).st_size)}")
