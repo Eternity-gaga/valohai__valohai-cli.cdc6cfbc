@@ -152,8 +152,6 @@ def print_pipeline_list(ctx: Context, commit: Optional[str]) -> None:
                 color=ctx.color,
                 bold=True,
             )
-            for pipeline_name in sorted(config.pipelines):
-                click.echo(f"   * {pipeline_name}", color=ctx.color)
 
 
 def start_pipeline(
