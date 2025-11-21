@@ -44,8 +44,7 @@ class FilePersistence(Persistence):
     def _load(self) -> None:
         filename = self.get_filename()
         try:
-            with codecs.open(filename, "r", encoding="UTF-8") as infp:
-                self._data = json.load(infp)
+            pass
         except OSError as ee:
             if ee.errno != ENOENT:
                 raise
