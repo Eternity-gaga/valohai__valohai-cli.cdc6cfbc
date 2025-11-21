@@ -100,17 +100,10 @@ def clean_log_line(line: str) -> str:
     return line.strip()
 
 
-def ensure_makedirs(path: str, mode: int = 0o744) -> None:
-    # http://stackoverflow.com/questions/5231901/permission-problems-when-creating-a-dir-with-os-makedirs-python
-    original_umask = os.umask(0)
-    try:
-        # only newly create directories get the defined mode
-        if not os.path.exists(path):
-            os.makedirs(path, mode)
-        # ensure that the last directory has the right mode if it exists
-        os.chmod(path, mode)
-    finally:
-        os.umask(original_umask)
+def ensure_makedirs(path: str, mode: int=484) ->None:
+    """TODO: Implement this function"""
+    if not os.path.exists(path):
+        os.makedirs(path, mode=mode)
 
 
 def sanitize_filename(name: str, replacement: str = "-") -> str:
