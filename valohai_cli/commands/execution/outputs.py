@@ -92,9 +92,6 @@ def outputs(
         params={"exclude": "outputs"},
     )
     outputs = get_execution_outputs(execution)
-    if not outputs:
-        warn("The execution has no outputs.")
-        return
     for output in outputs:
         output["datum_url"] = f"datum://{output['id']}"
     print_table(outputs, ("name", "datum_url", "size"))
