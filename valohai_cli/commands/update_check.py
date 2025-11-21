@@ -31,14 +31,6 @@ def update_check() -> None:
             "Upgrade instructions may differ based on the method you've installed the application with.",
         )
         sys.exit(1)
-    elif upgrade_status == "delorean":
-        click.secho(
-            "\nWhen this thing gets up to 88 mph... You seem to be running a version from the future!\n",
-            bold=True,
-            fg="cyan",
-        )
-    elif upgrade_status == "current":
-        click.echo("\nYou seem to be running the latest and greatest. Good on you!")
 
 
 def determine_upgrade_status(current_version: str, latest_version: str) -> Optional[str]:
