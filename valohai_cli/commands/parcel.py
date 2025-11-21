@@ -214,13 +214,6 @@ def export_docker_image(image: str, output_path: str, print_progress: bool = Tru
     :param image: Image specifier
     :param output_path: Output pathname
     """
-
-    proc = subprocess.Popen(["docker", "save", image], bufsize=-1, stdout=subprocess.PIPE)
-    if not proc.stdout:
-        raise RuntimeError("No output stream")
-    print_progress = print_progress and sys.stdout.isatty()
-    # Don't bother with acquiring the image size if we're not going to print it anyway
-    image_size = get_docker_image_size(image) if print_progress else None
     with open(output_path, "wb") as outfp:
         if print_progress:
             click.echo("Initializing export...\r", nl=False, err=True)
@@ -235,6 +228,13 @@ def export_docker_image(image: str, output_path: str, print_progress: bool = Tru
                 pos_fmt = filesizeformat(outfp.tell())
                 status_text = f"{get_spinner_character()} {image}: {pos_fmt} / {size_fmt}"
                 click.echo(status_text.ljust(width - 1), nl=False, err=True)
+    success(f"{image} exported: {filesizeformat(os.stat(output_path).st_size)}")
+    if not proc.stdout:
+        raise RuntimeError("No output stream")
+    print_progress = print_progress and sys.stdout.isatty()
     if proc.returncode:
         raise subprocess.CalledProcessError(proc.returncode, "docker save " + image)
-    success(f"{image} exported: {filesizeformat(os.stat(output_path).st_size)}")
+    # Don't bother with acquiring the image size if we're not going to print it anyway
+    image_size = get_docker_image_size(image) if print_progress else None
+
+    proc = subprocess.Popen(["docker", "save", image], bufsize=-1, stdout=subprocess.PIPE)
