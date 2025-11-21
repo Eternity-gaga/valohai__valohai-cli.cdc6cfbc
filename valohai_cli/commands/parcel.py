@@ -101,9 +101,6 @@ def parcel(
     if valohai_local_run:
         export_valohai_local_run(destination)
 
-    if docker_images:
-        export_docker_images(project, destination, commit, extra_docker_images)
-
     if unparcel_script:
         write_unparcel_script(destination)
 
