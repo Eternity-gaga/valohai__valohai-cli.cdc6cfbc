@@ -181,23 +181,22 @@ def do_interactive_token_login(
         return token
 
 
-def validate_host(host: Optional[str]) -> str:
-    default_host = (
-        settings.overrides.get("host")  # from the top-level CLI (or envvar) ...
-        or default_app_host  # ... or the global default
-    )
-    while True:
-        if not host:
-            host = click.prompt(
-                f"Login hostname? (You can just also accept the default {default_host} by leaving this empty.) ",
-                default=default_host,
-                prompt_suffix=" ",
-                show_default=False,
-            )
-        parsed_host = urlparse(host)
-        if parsed_host.scheme not in ("http", "https"):
-            error(f"The hostname {host} is not properly formed missing http:// or https://")
-            host = None
-            continue
-        assert isinstance(host, str)
-        return host
+def validate_host(host: Optional[str]) ->str:
+    """Validate and normalize the host URL.
+    
+    Args:
+        host: Optional host URL to validate. If None, uses default host.
+    
+    Returns:
+        A normalized host URL with proper scheme and no trailing slash.
+    """
+    if not host:
+        return default_app_host
+    
+    parsed = urlparse(host)
+    if not parsed.scheme:
+        host = f"https://{host}"
+    
+    # Remove trailing slash if present
+    host = host.rstrip('/')
+    return host
