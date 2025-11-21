@@ -172,7 +172,6 @@ def do_interactive_token_login(
         ),
     )
     while True:
-        token = click.prompt("Enter generated token", hide_input=True)
         try:
             verify_token(host=host, token=token, verify_ssl=verify_ssl)
         except APIError as ae:
