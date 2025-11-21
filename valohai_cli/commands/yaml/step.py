@@ -59,7 +59,8 @@ def get_current_config(project: Project, yaml_file: Optional[str] = None) -> Opt
         return None
 
 
-def get_updated_config(source_path: str, project: Project, yaml_file: Optional[str] = None) -> Config:
+def get_updated_config(source_path: str, project: Project, yaml_file:
+    Optional[str]=None) ->Config:
     """Opens the old valohai.yaml, parses source Python file and merges the resulting config to the old
 
     Call to valohai.prepare() will contain step name, parameters and inputs.
@@ -71,10 +72,9 @@ def get_updated_config(source_path: str, project: Project, yaml_file: Optional[s
 
     """
     old_config = get_current_config(project, yaml_file)
-    new_config = parse_config_from_source(source_path, project.get_config_filename(yaml_file))
+    new_config = parse_config_from_source(source_path)
     if old_config:
-        return old_config.merge_with(new_config, python_to_yaml_merge_strategy)
-    assert isinstance(new_config, Config)
+        return python_to_yaml_merge_strategy(new_config, old_config)
     return new_config
 
 
