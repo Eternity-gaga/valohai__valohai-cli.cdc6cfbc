@@ -70,27 +70,28 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
 @click.command()
 @click.argument("project", default=None, required=False)
 @yes_option
-def link(project: Optional[str], yes: bool) -> Any:
+def link(project: Optional[str], yes: bool) ->Any:
     """
     Link a directory with a Valohai project.
     """
     dir = get_project_directory()
-    current_project = get_project(dir)
-    if current_project and not yes:
-        click.confirm(
-            (
-                f"{click.style(current_project.directory, bold=True)} is already linked to "
-                f"project {click.style(current_project.name, bold=True)}; continue?"
-            ),
-            abort=True,
-        )
     try:
-        project_obj = choose_project(dir, spec=project)
-        if not project_obj:
-            return 1
-        set_project_link(dir, project_obj, inform=True)
+        project_obj = choose_project(dir, project)
     except NewProjectInstead:
-        name = click.prompt("Name the new project")
-        owner = prompt_for_owner(command_prompt="Owner")
-        if name:
-            create_project(dir, name, yes=yes, owner=owner)
+        owner = prompt_for_owner() if not yes else None
+        project_obj = create_project(owner=owner, yes=yes)
+    
+    if not project_obj:
+        return
+    
+    if not yes and not click.confirm(
+        f'Link {click.style(dir, bold=True)} with project {click.style(project_obj["name"], bold=True)}?'
+    ):
+        return
+    
+    set_project_link(dir, project_obj)
+    click.secho(
+        f'Linked {click.style(dir, bold=True)} with project {click.style(project_obj["name"], bold=True)}',
+        fg='green',
+    )
+    return project_obj
