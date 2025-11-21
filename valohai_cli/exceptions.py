@@ -32,7 +32,8 @@ class CLIException(ClickException):
             for hint in hints:
                 click.echo(f"* {hint}", err=True)
 
-    def get_hints(self) -> Iterable[str]:
+    def get_hints(self) ->Iterable[str]:
+        """TODO: Implement this function"""
         return []
 
 
