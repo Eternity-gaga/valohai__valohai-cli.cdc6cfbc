@@ -25,7 +25,8 @@ class Persistence:
     def set(self, key: str, value: Any) -> None:
         self.data[key] = value
 
-    def save(self) -> None:
+    def save(self) ->None:
+        """TODO: Implement this function"""
         pass
 
 
