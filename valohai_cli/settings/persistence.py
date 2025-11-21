@@ -41,17 +41,17 @@ class FilePersistence(Persistence):
         assert self._data is not None
         return self._data
 
-    def _load(self) -> None:
+    def _load(self) ->None:
+        """TODO: Implement this function"""
         filename = self.get_filename()
         try:
             with codecs.open(filename, "r", encoding="UTF-8") as infp:
                 self._data = json.load(infp)
-        except OSError as ee:
-            if ee.errno != ENOENT:
+        except IOError as e:
+            if e.errno == ENOENT:
+                self._data = {}
+            else:
                 raise
-            self._data = {}
-        except Exception as exc:  # pragma: no cover
-            raise RuntimeError(f"could not read configuration file {filename}") from exc
 
     def save(self) -> None:
         filename = self.get_filename()
