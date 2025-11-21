@@ -10,23 +10,17 @@ from valohai_cli.messages import success, warn
 from valohai_cli.utils import get_project_directory
 
 
-def validate_file(filename: str) -> int:
+def validate_file(filename: str) ->int:
     """
     Validate `filename`, print its errors, and return the number of errors.
 
     :param filename: YAML filename
     :return: Number of errors
     """
-    lr = lint_file(filename)
-
-    if not lr.messages:
-        success(f"{filename}: No errors")
-        return 0
-    click.secho(f"{filename}: {lr.error_count} errors, {lr.warning_count} warnings", fg="yellow", bold=True)
-    for message in lr.messages:
-        click.echo("  {type}: {message}".format(**message))
-    click.echo()
-    return int(lr.error_count)
+    errors = lint_file(filename)
+    for error in errors:
+        warn(str(error))
+    return len(errors)
 
 
 @click.command()
