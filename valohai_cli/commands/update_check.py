@@ -41,21 +41,18 @@ def update_check() -> None:
         click.echo("\nYou seem to be running the latest and greatest. Good on you!")
 
 
-def determine_upgrade_status(current_version: str, latest_version: str) -> Optional[str]:
-    try:
-        from distutils.version import LooseVersion
-
-        parsed_current_version = LooseVersion(current_version)
-        parsed_latest_version = LooseVersion(latest_version)
-        if parsed_latest_version > parsed_current_version:
-            return "upgrade"
-        elif parsed_latest_version < parsed_current_version:
-            return "delorean"
-        elif parsed_latest_version == parsed_current_version:
-            return "current"
-    except Exception as exc:
-        warn(f"Unable to determine whether the version is older or newer ({exc})")
-    return None
+def determine_upgrade_status(current_version: str, latest_version: str
+    ) ->Optional[str]:
+    """TODO: Implement this function"""
+    current_parts = list(map(int, current_version.split('.')))
+    latest_parts = list(map(int, latest_version.split('.')))
+    
+    if current_parts < latest_parts:
+        return "upgrade"
+    elif current_parts > latest_parts:
+        return "delorean"
+    else:
+        return "current"
 
 
 def get_pypi_info() -> dict:
