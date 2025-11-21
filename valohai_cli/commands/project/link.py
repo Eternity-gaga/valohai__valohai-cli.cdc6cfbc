@@ -23,7 +23,7 @@ def filter_projects(projects: Sequence[dict], spec: str) -> List[dict]:
     ]
 
 
-def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
+def choose_project(dir: str, spec: Optional[str]=None) ->Optional[dict]:
     """
     Choose a project, possibly interactively.
 
@@ -31,40 +31,43 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
     :param spec: An optional search string
     :return: project object or None
     """
-    projects: List[dict] = request("get", "/api/v0/projects/", params={"limit": "1000"}).json()["results"]
-    if not projects:
-        if click.confirm("You don't have any projects. Create one instead?"):
-            raise NewProjectInstead()
-        return None
-
+    projects = request('get', '/api/v0/projects/').json()['results']
+    
     if spec:
-        projects = filter_projects(projects, spec)
-        if not projects:
-            warn(f"No projects match {spec}")
+        matching_projects = filter_projects(projects, spec)
+        if not matching_projects:
+            warn(f'No projects matching "{spec}"')
             return None
-        if len(projects) == 1:
-            return projects[0]
-
-    def nonlist_validator(answer: str) -> Any:
-        if answer.startswith("c"):
-            raise NewProjectInstead()
-
-    prompt = (
-        f"Which project would you like to link with {click.style(dir, bold=True)}?\n"
-        f"Enter [c] to create a new project."
-    )
-    has_multiple_owners = len({p.get("owner", {}).get("id") for p in projects}) > 1
-
-    def project_name_formatter(project: dict) -> str:
-        name: str = project["name"]
-        with contextlib.suppress(Exception):
-            if has_multiple_owners:
-                dim_owner = click.style(project["owner"]["username"] + "/", dim=True)
-                return f"{dim_owner}{name}"
-        return name
-
-    projects.sort(key=lambda project: project_name_formatter(project).lower())
-    return prompt_from_list(projects, prompt, nonlist_validator, name_formatter=project_name_formatter)
+        if len(matching_projects) == 1:
+            return matching_projects[0]
+        projects = matching_projects
+    
+    if not projects:
+        warn('No projects available')
+        return None
+    
+    options = [
+        {'value': project, 'label': f"{project['name']} (ID: {project['id']})"}
+        for project in projects
+    ]
+    options.append({
+        'value': None,
+        'label': 'Create a new project instead',
+    })
+    
+    try:
+        project = prompt_from_list(
+            options,
+            f"Select project to link with {click.style(dir, bold=True)}",
+            default=0,
+        )
+    except (click.Abort, EOFError):
+        return None
+    
+    if not project:
+        raise NewProjectInstead()
+    
+    return project
 
 
 @click.command()
