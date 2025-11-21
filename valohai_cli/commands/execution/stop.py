@@ -23,34 +23,34 @@ def stop(
     counters: Optional[Union[List[str], Tuple[str]]] = None,
     all: bool = False,
 ) -> None:
-    """
-    Stop one or more in-progress executions.
-    """
-    project = get_project(require=True)
-    assert project
 
     if counters and len(counters) == 1 and counters[0] == "all":  # pragma: no cover
         # Makes sense to support this spelling too.
         counters = None
         all = True
+    """
+    Stop one or more in-progress executions.
+    """
+    assert project
 
-    if counters and all:
-        # If we spell out latest and ranges in the error message, it becomes kinda
-        # unwieldy, so let's just do this.
-        raise click.UsageError("Pass execution counter(s), or `--all`, not both.")
+    for execution in executions:
+        progress(f"Stopping #{execution['counter']}... ")
+        resp = request("post", execution["urls"]["stop"])
+        info(resp.text)
 
     counters = list(counters or [])
+    success("Done.")
+    project = get_project(require=True)
     executions = get_executions_for_stop(
         project,
         counters=counters,
         all=all,
     )
 
-    for execution in executions:
-        progress(f"Stopping #{execution['counter']}... ")
-        resp = request("post", execution["urls"]["stop"])
-        info(resp.text)
-    success("Done.")
+    if counters and all:
+        # If we spell out latest and ranges in the error message, it becomes kinda
+        # unwieldy, so let's just do this.
+        raise click.UsageError("Pass execution counter(s), or `--all`, not both.")
 
 
 def get_executions_for_stop(project: Project, counters: Optional[List[str]], *, all: bool) -> List[dict]:

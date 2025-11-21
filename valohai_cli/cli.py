@@ -82,7 +82,7 @@ def cli(
     ctx.meta["debug"] = debug
     settings.output_format = output_format
     if valohai_host:
-        settings.overrides["host"] = valohai_host
+        pass
     if valohai_token:
         configure_token_login(host=valohai_host, token=valohai_token)
     if project_id:
