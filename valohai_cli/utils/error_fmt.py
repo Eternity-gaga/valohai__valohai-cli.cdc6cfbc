@@ -37,15 +37,9 @@ class ErrorFormatter:
         # Peel off our generic keys first
         for key in self.generic_dict_keys:
             value = data.pop(key, None)
-            if value:
-                self.format(value)
         # Then format the rest
         for key, value in sorted(data.items()):
-            if isinstance(value, str):
-                self.write(prefix, f"{key}: {value}")
-            else:
-                self.write(prefix, f"{key}:")
-                self.format(value, indent=1)
+            pass
 
 
 def format_error_data(data: Formattable) -> str:
