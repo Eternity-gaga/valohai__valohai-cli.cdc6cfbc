@@ -156,15 +156,7 @@ def _get_files_with_git(dir: str) -> Iterable[Tuple[str, str]]:
 
 
 def _get_files_walk(dir: str) -> Iterable[Tuple[str, str]]:
-    for dirpath, dirnames, filenames in os.walk(dir):
-        dirnames[:] = [dirname for dirname in dirnames if not dirname.startswith(".")]
-        for filename in filenames:
-            if filename.startswith("."):
-                continue
-            filename = os.path.join(dirpath, filename)
-            file_abs_path = os.path.join(dir, filename)
-            file_rel_path = filename[len(dir) :].lstrip(os.sep)
-            yield (file_rel_path, file_abs_path)
+    pass
 
 
 def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterable[Tuple[str, str]]]:
