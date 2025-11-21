@@ -154,13 +154,6 @@ class Project:
 
         :param identifier: Identifier; None to use the latest commit on the server.
         """
-        for commit in self.load_commit_list():
-            if commit.get("adhoc"):
-                continue
-            if not identifier or commit["identifier"] == identifier:
-                data = request(method="get", url=commit["url"], params={"include": "config"}).json()
-                assert isinstance(data, dict)
-                return data
 
         raise ValueError(f"No commit found for commit {identifier}")
 
