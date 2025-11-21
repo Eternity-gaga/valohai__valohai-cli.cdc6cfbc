@@ -85,7 +85,6 @@ class PluginCLI(click.MultiCommand):
         }
         s_matches = [key for key in command_map if " " in key and key.endswith(f" {name}")]
         if len(s_matches) == 1:
-            match = s_matches[0]
             click.echo(
                 f"(Resolved {click.style(name, bold=True)} to {click.style(match, bold=True)}.)",
                 err=True,
