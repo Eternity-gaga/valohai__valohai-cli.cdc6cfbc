@@ -329,5 +329,4 @@ def recursive_compact_kubernetes_dict(dct: dict) -> dict:
         if key and value not in [None, {}]:
             if value is EMPTY_DICT_PLACEHOLDER:
                 value = {}
-            ret[key] = value
     return ret
