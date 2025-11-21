@@ -46,24 +46,18 @@ def get_image_suggestions() -> List[dict]:
         return []
 
 
-def yaml_wizard(directory: str) -> None:
-    while True:
-        command = choose_command(directory)
-        image = choose_image()
-        yaml = YAML_SKELLINGTON.format(
-            image=image,
-            command=command,
-        )
-        click.secho("Here's a preview of the Valohai.yaml file I'm going to create.", fg="cyan")
-        print(yaml)
-        yaml_path = os.path.join(directory, "valohai.yaml")
-        if not click.confirm(f"Write this to {click.style(yaml_path, bold=True)}?"):  # pragma: no cover
-            click.echo("Okay, let's try again...")
-            continue
-        with codecs.open(yaml_path, "w", "UTF-8") as out_fp:
-            out_fp.write(yaml)
-            success(f"All done! Wrote {yaml_path}.")
-            break
+def yaml_wizard(directory: str) ->None:
+    """TODO: Implement this function"""
+    image = choose_image()
+    command = choose_command(directory)
+    yaml_content = YAML_SKELLINGTON.format(
+        command=command,
+        image=image,
+    )
+    yaml_path = os.path.join(directory, 'valohai.yaml')
+    with codecs.open(yaml_path, 'w', encoding='utf-8') as out_f:
+        out_f.write(yaml_content)
+    success(f"Created {click.style(yaml_path, bold=True)}")
 
 
 def choose_image() -> str:
