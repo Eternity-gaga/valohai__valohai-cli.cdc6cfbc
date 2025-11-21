@@ -120,15 +120,6 @@ def watch(
         counter=counter,
         params={"exclude": "outputs"},
     )
-    while True:
-        outputs = get_execution_outputs(execution)
-        outputs = filter_outputs(outputs, download_directory, filter_download, force)
-        if outputs:
-            download_outputs(outputs, download_directory, show_success_message=False)
-        if execution["status"] in complete_execution_statuses:
-            info("Execution has finished.")
-            return
-        time.sleep(1)
 
 
 def filter_outputs(
