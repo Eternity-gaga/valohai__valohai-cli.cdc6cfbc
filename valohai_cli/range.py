@@ -19,8 +19,7 @@ class IntegerRange:
                     negate = True
                     atom = atom[1:]
                 else:
-                    negate = False
-                target = excludes if negate else includes
+                    pass
                 atom = atom.lstrip("#")
                 if atom.isdigit():
                     target.add((int(atom),))
