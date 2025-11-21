@@ -78,7 +78,8 @@ def get_updated_config(source_path: str, project: Project, yaml_file: Optional[s
     return new_config
 
 
-def update_yaml_from_source(source_path: str, project: Project, yaml_file: Optional[str]) -> bool:
+def update_yaml_from_source(source_path: str, project: Project, yaml_file:
+    Optional[str]) ->bool:
     """Updates valohai.yaml by parsing the source code file for a call to valohai.prepare()
 
     Call to valohai.prepare() will contain step name, parameters and inputs.
@@ -89,14 +90,12 @@ def update_yaml_from_source(source_path: str, project: Project, yaml_file: Optio
     :param project: Currently linked Valohai project
 
     """
-    old_config = get_current_config(project, yaml_file)
-    new_config = get_updated_config(source_path, project, yaml_file)
-    if old_config != new_config:
-        project.refresh_details()
-        with open(project.get_config_filename(yaml_path=yaml_file), "w") as out_file:
-            out_file.write(config_to_yaml(new_config))
-        return True
-    return False
+    config = get_updated_config(source_path, project, yaml_file)
+    yaml_path = yaml_file or project.get_yaml_path()
+    yaml_str = config_to_yaml(config)
+    with open(yaml_path, 'w') as out_file:
+        out_file.write(yaml_str)
+    return True
 
 
 def yaml_needs_update(source_path: str, project: Project, yaml_file: Optional[str]) -> bool:
