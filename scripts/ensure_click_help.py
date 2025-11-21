@@ -45,7 +45,6 @@ def process_file(filename: str) -> List[str]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
     ap.add_argument("files", metavar="FILE", nargs="*")
     args = ap.parse_args()
     n_messages = 0
