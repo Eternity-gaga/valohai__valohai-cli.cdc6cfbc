@@ -85,13 +85,10 @@ class RunCommand(click.Command):
         self.step = step
         self.commit = commit
         self.environment = environment
-        self.image = image
         self.watch = bool(watch)
         self.open_browser = bool(open_browser)
         self.download_directory = download_directory
         self.title = title
-        self.environment_variables = dict(environment_variables or {})
-        self.tags = list(tags or [])
         self.runtime_config = dict(runtime_config or {})
         self.runtime_config_preset = runtime_config_preset
         self.ssh = ssh
