@@ -26,6 +26,21 @@ class CreationCommand(click.Command):
     A dynamically-generated subcommand that has Click options for files for deployments.
     """
 
+    def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
+        """
+        Convert an endpoint file into a click Option.
+        """
+        name = f"{endpoint_name}.{file.name}"
+        option = click.Option(
+            param_decls=list(generate_sanitized_options(name)),
+            required=True,
+            metavar="URL",
+            help=f'File "{humanize_identifier(name)}"',
+        )
+        option.name = f"^{name}"
+        option.help_group = "File Options"  # type: ignore[attr-defined]
+        return option
+
     def __init__(
         self,
         project: Project,
@@ -60,21 +75,6 @@ class CreationCommand(click.Command):
             if endpoint.name in self.endpoint_names:
                 for file in endpoint.files:
                     self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
-
-    def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
-        """
-        Convert an endpoint file into a click Option.
-        """
-        name = f"{endpoint_name}.{file.name}"
-        option = click.Option(
-            param_decls=list(generate_sanitized_options(name)),
-            required=True,
-            metavar="URL",
-            help=f'File "{humanize_identifier(name)}"',
-        )
-        option.name = f"^{name}"
-        option.help_group = "File Options"  # type: ignore[attr-defined]
-        return option
 
     def execute(self, **kwargs: Any) -> None:
         """
