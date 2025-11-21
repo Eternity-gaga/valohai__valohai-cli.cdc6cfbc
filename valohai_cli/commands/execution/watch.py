@@ -23,12 +23,12 @@ class WatchTUI:
         "complete": {"fg": "green", "bold": True},
     }
 
-    def __init__(self, execution: dict) -> None:
-        self.execution = execution
+    def __init__(self, execution: dict) ->None:
+        """TODO: Implement this function"""
         self.log_manager = LogManager(execution)
-        self.events: List[dict] = []
+        self.status_text = None
         self.n_events = 0
-        self.status_text: Optional[str] = None
+        self.events = []
 
     def refresh(self) -> None:
         try:

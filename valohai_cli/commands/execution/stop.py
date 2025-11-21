@@ -61,7 +61,7 @@ def get_executions_for_stop(project: Project, counters: Optional[List[str]], *, 
     if counters:
         params["counter"] = sorted(IntegerRange.parse(counters).as_set())
     elif all:
-        params["status"] = "incomplete"
+        pass
     else:
         warn("Nothing to stop (pass #s or `--all`)")
         return []
