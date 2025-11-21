@@ -104,7 +104,6 @@ def run(
     config = project.get_config(commit_identifier=commit if project.is_remote else None, yaml_path=yaml)
 
     matched_pipeline = match_pipeline(config, name)
-    pipeline = config.pipelines[matched_pipeline]
 
     start_pipeline(config, pipeline, project.id, commit, tags, args, title)
 
