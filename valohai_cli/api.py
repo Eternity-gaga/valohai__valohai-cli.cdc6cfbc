@@ -77,7 +77,6 @@ class APISession(requests.Session):
         except requests.ConnectionError as ce:
             if "Connection refused" in str(ce):
                 host = urlparse(ce.request.url).netloc if ce.request else self.base_netloc
-                msg = f"Unable to connect to {host!r} (connection refused); try again soon."
                 raise APIConnectionError(msg) from ce
             raise APIConnectionError(str(ce)) from ce
 
