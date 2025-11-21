@@ -12,9 +12,19 @@ SV_SEPARATORS = {"csv": ",", "tsv": "\t", "scsv": ";", "psv": "|"}
 
 
 def n_str(s: Union[float, str, int]) -> str:
+    """Convert the input value to a string representation.
+    
+    Args:
+        s: Input value which can be float, string, or integer
+    
+    Returns:
+        String representation of the input
+    """
     if s is None:
         return ""
-    return str(s).replace("\n", " ")
+    if isinstance(s, str):
+        return s
+    return str(s)
 
 
 def _format(datum: Union[Tuple[str, Any], str], width: Optional[int], allow_rjust: bool = True) -> str:
