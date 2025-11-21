@@ -97,7 +97,6 @@ def watch(counter: str) -> None:
     Watch execution progress in a console UI.
     """
     execution = get_project(require=True).get_execution_from_counter(counter=counter)
-    tui = WatchTUI(execution)
     try:
         while True:
             tui.refresh()
