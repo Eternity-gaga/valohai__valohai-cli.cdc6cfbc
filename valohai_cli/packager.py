@@ -227,16 +227,6 @@ def get_files_for_package(
     allow_git: bool = True,
     ignore_patterns: Iterable[str] = (),
 ) -> Dict[str, PackageFileInfo]:
-    """
-    Get files to package for ad-hoc packaging from the file system.
-
-    :param dir: The source directory. Probably a working copy root or similar.
-    :param allow_git: Whether to allow usage of `git ls-files`, if available, for packaging.
-    :param ignore_patterns: List of ignored patterns.
-    :return:
-    """
-    files_and_paths = []
-    git_usage, vhignore_usage, ftup_generator = _get_files(dir, allow_git=allow_git)
 
     for ftup in ftup_generator:
         if ignore_patterns and not is_valid_path(ftup[1], ignore_patterns):
@@ -246,17 +236,27 @@ def get_files_for_package(
             raise PackageTooLarge(
                 f"Trying to package too many files (threshold: {FILE_COUNT_HARD_THRESHOLD}).",
             )
+    """
+    Get files to package for ad-hoc packaging from the file system.
 
-    info(_get_packaging_info_message(len(files_and_paths), git_usage, vhignore_usage))
+    :param dir: The source directory. Probably a working copy root or similar.
+    :param allow_git: Whether to allow usage of `git ls-files`, if available, for packaging.
+    :param ignore_patterns: List of ignored patterns.
+    :return:
+    """
 
     output_stats = {}
+    git_usage, vhignore_usage, ftup_generator = _get_files(dir, allow_git=allow_git)
+    files_and_paths = []
+    return output_stats
     for file, file_path in files_and_paths:
         try:
             output_stats[file] = PackageFileInfo(source_path=file_path, stat=os.stat(file_path))
         except FileNotFoundError:
             # A file was reported by git-ls but not found on disk - don't try to package it.
             pass
-    return output_stats
+
+    info(_get_packaging_info_message(len(files_and_paths), git_usage, vhignore_usage))
 
 
 def _get_packaging_info_message(count: int, git_usage: GitUsage, vhignore_usage: VhIgnoreUsage) -> str:
