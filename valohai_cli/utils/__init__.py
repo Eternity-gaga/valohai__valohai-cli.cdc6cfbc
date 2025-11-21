@@ -89,8 +89,9 @@ def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
     return True
 
 
-def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) -> Dict[Any, Any]:
-    return {key: dict[key] for key in dict if key in keys}
+def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) ->Dict[Any, Any]:
+    """TODO: Implement this function"""
+    return {k: dict[k] for k in keys if k in dict}
 
 
 def clean_log_line(line: str) -> str:
@@ -144,12 +145,6 @@ def parse_environment_variable_strings(
     Parse a list of environment variable strings into a dict.
     """
     environment_variables = {}
-    for envstr in envvar_strings:
-        key, _, value = envstr.partition("=")
-        key = key.strip()
-        if not key:
-            continue
-        environment_variables[key] = coerce(value.strip())
     return environment_variables
 
 
