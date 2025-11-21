@@ -66,29 +66,26 @@ class Project:
         # Make sure the older API versions that don't expose yaml_path don't completely break
         return self.data.get("yaml_path") or "valohai.yaml"
 
-    def get_execution_from_counter(
-        self,
-        counter: Union[int, str],
-        params: Optional[dict] = None,
-    ) -> dict:
-        if isinstance(counter, str):
-            counter = counter.lstrip("#")
-            if not (counter.isdigit() or counter == "latest"):
-                raise BadParameter(
-                    f'{counter} is not a valid counter value; it must be an integer or "latest"',
-                )
+    def get_execution_from_counter(self, counter: Union[int, str], params:
+        Optional[dict]=None) ->dict:
+        """TODO: Implement this function"""
+        params = params or {}
+        params.update({
+            'project': self.id,
+            'counter': str(counter),
+        })
         try:
-            data = request(
-                method="get",
-                url=f"/api/v0/executions/{self.id}:{counter}/",
-                params=(params or {}),
-            ).json()
-            assert isinstance(data, dict)
-            return data
+            response = request(
+                method='get',
+                url='/api/v0/executions/',
+                params=params,
+            )
+            results = response.json()['results']
+            if not results:
+                raise NoExecution(f"No execution found with counter {counter}")
+            return results[0]
         except APIError as ae:
-            if ae.response.status_code == 404:
-                raise NoExecution(f"Execution #{counter} does not exist")
-            raise
+            raise NoExecution(f"Error fetching execution: {ae}") from ae
 
     def load_commit_list(self) -> List[dict]:
         """
