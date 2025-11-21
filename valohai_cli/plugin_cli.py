@@ -143,13 +143,13 @@ class RecursiveHelpPluginCLI(PluginCLI):
         return super().get_help(ctx)
 
     def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
-        rows_by_prefix = defaultdict(list)
-        for trail, command in self._get_all_commands(ctx):
-            prefix = " ".join(trail[:1]) if len(trail) > 1 else ""
-            help = command.get_short_help_str(90)
-            rows_by_prefix[prefix.strip()].append((" ".join(trail).strip(), help))
 
         for prefix, rows in sorted(rows_by_prefix.items()):
             title = f"Commands ({prefix} ...)" if prefix else "Commands"
             with formatter.section(title):
                 formatter.write_dl(rows)
+        for trail, command in self._get_all_commands(ctx):
+            prefix = " ".join(trail[:1]) if len(trail) > 1 else ""
+            help = command.get_short_help_str(90)
+            rows_by_prefix[prefix.strip()].append((" ".join(trail).strip(), help))
+        rows_by_prefix = defaultdict(list)
