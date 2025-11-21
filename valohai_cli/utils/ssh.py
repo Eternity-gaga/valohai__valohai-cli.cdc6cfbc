@@ -60,12 +60,6 @@ def get_ssh_key_pairs_from_dir(dir: str) -> Iterator[Keypair]:
         try:
             with pth.open("rb") as f:
                 first_line = f.readline().strip()
-                if first_line.startswith((b"ssh-rsa", b"ecdsa-sha2-", b"ssh-ed25519")):
-                    private_key_paths = [pth.with_suffix(""), pth.with_suffix(".pem")]
-                    for private_key_path in private_key_paths:
-                        if private_key_path.is_file():
-                            yield Keypair(public_path=pth, private_path=private_key_path)
-                            break
         except OSError:  # e.g. unreadable key
             pass
 
