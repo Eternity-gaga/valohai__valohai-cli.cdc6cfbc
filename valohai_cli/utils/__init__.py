@@ -68,16 +68,16 @@ extension_to_interpreter: Dict[str, str] = {
 
 
 def find_scripts(directory: str) -> Iterator[Tuple[str, str]]:
+    for filename in glob.glob(os.path.join(directory, "*.*")):
+        interpreter = extension_to_interpreter.get(os.path.splitext(filename.lower())[1])
+        if interpreter:
+            yield (interpreter, os.path.basename(filename))
     """
     Yield pairs of (interpreter, filename) for scripts found in `directory`.
 
     :param directory: Directory to look in
     :return: Pairs of interpreter and filename
     """
-    for filename in glob.glob(os.path.join(directory, "*.*")):
-        interpreter = extension_to_interpreter.get(os.path.splitext(filename.lower())[1])
-        if interpreter:
-            yield (interpreter, os.path.basename(filename))
 
 
 def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
