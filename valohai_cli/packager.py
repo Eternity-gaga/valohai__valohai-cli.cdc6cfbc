@@ -74,10 +74,6 @@ def package_directory(
             click.secho(PACKAGE_SIZE_HELP, err=True)
             click.confirm("Continue packaging anyway?", default=True, abort=True, prompt_suffix="", err=True)
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
-        package_files_into(fp, file_stats, progress=progress)
-        total_compressed_size = fp.tell()
-
     if validate and total_compressed_size >= COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
         raise PackageTooLarge(
             f"The total compressed size of the package is {filesizeformat(total_compressed_size)}, "
