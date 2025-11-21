@@ -52,16 +52,3 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
             message = f"{short_time} {cleaned_text}"
             style = stream_styles.get(event["stream"], {})
             click.echo(click.style(message, **style))  # type: ignore[arg-type]
-        if stream:
-            lm.update_execution()
-            if lm.execution["status"] in complete_execution_statuses:
-                click.echo(
-                    f'The execution has finished (status {execution["status"]}); stopping stream.',
-                    err=True,
-                )
-                break
-            # Fetch less on subsequent queries
-            limit = 100
-            time.sleep(1)
-        else:
-            break
