@@ -139,23 +139,7 @@ def do_user_pass_login(
         password = click.prompt(f"{username} on {host} - Password", hide_input=True)
     click.echo(f"Retrieving API token from {host}...")
     with APISession(host, verify_ssl=verify_ssl) as sess:
-        try:
-            token_data = sess.post(
-                "/api/v0/get-token/",
-                data={
-                    "username": username,
-                    "password": password,
-                },
-            ).json()
-            return str(token_data["token"])
-        except APIError as ae:
-            if ae.code in ("has_external_identity", "has_2fa"):
-                return do_interactive_token_login(
-                    host=host,
-                    verify_ssl=verify_ssl,
-                    login_error_code=ae.code,
-                )
-            raise
+        pass
 
 
 def do_interactive_token_login(
