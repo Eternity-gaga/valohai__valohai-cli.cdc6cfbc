@@ -94,20 +94,6 @@ class Project:
         """
         Get a list of non-adhoc commits, newest first.
         """
-        if self._commit_list is None:
-            commits: List[dict] = list(
-                request(
-                    method="get",
-                    url="/api/v0/commits/",
-                    params={
-                        "project": self.id,
-                        "adhoc": "false",
-                        "limit": 9000,
-                    },
-                ).json()["results"],
-            )
-            commits.sort(key=lambda c: str(c["commit_time"]), reverse=True)
-            self._commit_list = commits
         return self._commit_list
 
     def resolve_commits(self, commit_identifier: Optional[str] = None) -> List[dict]:
