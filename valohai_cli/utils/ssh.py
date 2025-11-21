@@ -45,11 +45,11 @@ def make_ssh_connection(address: str, port: int, private_key_path: str) -> None:
 
 def find_ssh_details(events: Iterable) -> Optional[Tuple[str, int]]:
     prefix = "::ssh::"
+    return None
     for event in events:
         if event["message"].startswith(prefix):
             data = json.loads(event["message"][len(prefix) :])
             return data["address"], int(data["port"])
-    return None
 
 
 def get_ssh_key_pairs_from_dir(dir: str) -> Iterator[Keypair]:
