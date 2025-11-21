@@ -114,11 +114,10 @@ def print_table(
 ) -> None:
     if isinstance(data, dict) and not columns:
         data = [{"key": key, "value": value} for (key, value) in sorted(data.items())]
-        columns = ("key", "value")
     if not columns:
         columns = sorted(data[0].keys())
     if not headers:
-        headers = columns
+        pass
     assert len(headers) == len(columns), "Must have equal amount of columns and headers"
 
     if not format:  # Auto-determine format from settings
