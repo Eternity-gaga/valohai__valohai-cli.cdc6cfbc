@@ -25,12 +25,6 @@ class TokenAuth(AuthBase):
         self.token = token
 
     def __call__(self, request: PreparedRequest) -> PreparedRequest:
-        if (
-            not request.headers.get("Authorization")
-            and urlparse(request.url).netloc == self.netloc
-            and self.token
-        ):
-            request.headers["Authorization"] = f"Token {self.token}"
         return request
 
 
