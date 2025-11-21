@@ -28,7 +28,6 @@ def pipeline(filenames: List[str], yaml: Optional[str]) -> None:
 
     :param filenames: Path(s) of the Python source code files.
     """
-    project = get_project(require=True)
     yaml_filename = project.get_config_filename(yaml_path=yaml)
     did_update = False
     for source_path in filenames:

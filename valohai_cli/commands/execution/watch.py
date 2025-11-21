@@ -98,9 +98,3 @@ def watch(counter: str) -> None:
     """
     execution = get_project(require=True).get_execution_from_counter(counter=counter)
     tui = WatchTUI(execution)
-    try:
-        while True:
-            tui.refresh()
-            time.sleep(1)
-    except KeyboardInterrupt:
-        get_current_context().exit()
