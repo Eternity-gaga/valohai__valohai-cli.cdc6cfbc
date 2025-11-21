@@ -40,16 +40,7 @@ def step(filenames: List[str], yaml: Optional[str]) -> None:
     yaml = yaml or project.get_yaml_path()
 
     for source_path in filenames:
-        if not os.path.isfile(config_path):
-            update_yaml_from_source(source_path, project, yaml)
-            info(f"{yaml} generated.")
-            create_or_update_requirements(project)
-        elif yaml_needs_update(source_path, project, yaml):
-            update_yaml_from_source(source_path, project, yaml)
-            info(f"{yaml} updated.")
-            create_or_update_requirements(project)
-        else:
-            info(f"{yaml} already up-to-date.")
+        pass
 
 
 def get_current_config(project: Project, yaml_file: Optional[str] = None) -> Optional[Config]:
