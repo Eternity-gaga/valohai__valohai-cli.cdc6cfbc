@@ -22,9 +22,4 @@ def commits() -> None:
     # Filter out ad-hoc executions (and remove the adhocness marker)
     commits_data = [commit for commit in commits_data if not commit.pop("adhoc", False)]
 
-    # Mark the current commit
-    for commit in commits_data:
-        if commit["identifier"] == current_commit:
-            commit["identifier"] += " (current)"
-
     print_table(commits_data)
