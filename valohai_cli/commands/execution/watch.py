@@ -72,21 +72,14 @@ class WatchTUI:
         stat_flex.add(f"{self.n_events} events", align="right")
         return stat_flex
 
-    def get_header_flex(self, execution: dict) -> Flex:
-        header_flex = Flex(style={"bg": "blue", "fg": "white"})
-        header_flex.add(
-            content=f"({execution['project']['name']}) #{execution['counter']}",
-            style={"bold": True},
-        )
-        if self.status_text:
-            header_flex.add(
-                align="center",
-                style={"fg": "black", "bg": "yellow"},
-            )
-        header_flex.add(
-            content=datetime.datetime.now().isoformat(),
-            align="right",
-        )
+    def get_header_flex(self, execution: dict) ->Flex:
+        """TODO: Implement this function"""
+        header_flex = Flex(style={"bold": True, "fg": "yellow"})
+        created_at = datetime.datetime.strptime(
+            execution["created_at"], "%Y-%m-%dT%H:%M:%S.%fZ"
+        ).strftime("%Y-%m-%d %H:%M:%S")
+        header_flex.add(f"Execution: {execution['counter']} - {execution['name']}")
+        header_flex.add(f"Created: {created_at}", align="right")
         return header_flex
 
 
