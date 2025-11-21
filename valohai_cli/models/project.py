@@ -39,16 +39,6 @@ class Project:
         :return: valohai_yaml.Config
         """
         yaml_path = yaml_path or self.get_yaml_path()
-        if not commit_identifier:  # Current working directory
-            filename = self.get_config_filename(yaml_path=yaml_path)
-            with open(filename) as infp:
-                return self._parse_config(infp, filename)
-        else:  # Arbitrary commit
-            filename = f"{commit_identifier}:{yaml_path}"
-            directory = self.directory
-            config_bytes = get_file_at_commit(directory, commit_identifier, yaml_path)
-            config_sio = io.StringIO(config_bytes.decode("utf-8"))
-            return self._parse_config(config_sio, filename)
 
     def _parse_config(self, config_fp: TextIO, filename: str = "<config file>") -> Config:
         try:
