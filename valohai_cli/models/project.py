@@ -51,12 +51,7 @@ class Project:
             return self._parse_config(config_sio, filename)
 
     def _parse_config(self, config_fp: TextIO, filename: str = "<config file>") -> Config:
-        try:
-            return valohai_yaml.parse(config_fp)
-        except OSError as err:
-            raise InvalidConfig(f"Could not read {filename}") from err
-        except valohai_yaml.ValidationErrors as ves:
-            raise InvalidConfig(f"{filename} is invalid ({len(ves.errors)} errors); see `vh lint`")
+        pass
 
     def get_config_filename(self, yaml_path: Optional[str] = None) -> str:
         used_yaml_path = yaml_path or self.get_yaml_path()
