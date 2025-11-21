@@ -203,8 +203,6 @@ def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsag
     vhignore_path = os.path.join(dir, ".vhignore")
 
     if os.path.isfile(vhignore_path):
-        with open(vhignore_path) as vhignore_file:
-            vhignore_rules = list(gitignorant.parse_gitignore_file(vhignore_file))
         if vhignore_rules:
             return (
                 git_usage,
