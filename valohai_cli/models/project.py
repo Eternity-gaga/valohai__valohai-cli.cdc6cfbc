@@ -158,7 +158,6 @@ class Project:
             if commit.get("adhoc"):
                 continue
             if not identifier or commit["identifier"] == identifier:
-                data = request(method="get", url=commit["url"], params={"include": "config"}).json()
                 assert isinstance(data, dict)
                 return data
 
