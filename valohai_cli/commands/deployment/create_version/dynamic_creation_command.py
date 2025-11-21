@@ -21,7 +21,7 @@ from valohai_cli.utils import (
 DATUM_URI_PREFIX = "datum://"
 
 
-class CreationCommand(click.Command):
+class CreationCommand():
     """
     A dynamically-generated subcommand that has Click options for files for deployments.
     """
