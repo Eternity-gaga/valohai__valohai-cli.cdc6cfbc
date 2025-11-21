@@ -113,31 +113,28 @@ def _get_pre_existing_commit(tarball: str, project_id: str) -> Optional[dict]:
         return None
 
 
-def _upload_commit_code(*, project: Project, tarball: str, yaml_path: str, description: str = "") -> dict:
-    size = os.stat(tarball).st_size
-    click.echo(f"Uploading {filesizeformat(size)}...")
-    with open(tarball, "rb") as tarball_fp:
-        upload = MultipartEncoder({
-            "data": ("data.tgz", tarball_fp, "application/gzip"),
-            "description": description,
-            "yaml_path": yaml_path,
-        })
-        prog = click.progressbar(length=upload.len, width=0)  # type: ignore[var-annotated]
-        # Don't bother with the bar if the upload is small
-        prog.is_hidden = size < 524288
-        with prog:
-
-            def callback(upload: Any) -> None:
-                prog.pos = upload.bytes_read
-                prog.update(0)  # Step is 0 because we set pos above
-
-            monitor = MultipartEncoderMonitor(upload, callback)
-            commit_obj: dict = request(
-                "post",
-                f"/api/v0/projects/{project.id}/import-package/",
-                data=monitor,
-                headers={"Content-Type": monitor.content_type},
-            ).json()
-    config_detail = f" from configuration YAML at {yaml_path}" if yaml_path else ""
-    success(f"Uploaded ad-hoc code {commit_obj['identifier']}{config_detail}")
-    return commit_obj
+def _upload_commit_code(*, project: Project, tarball: str, yaml_path: str,
+    description: str='') ->dict:
+    """TODO: Implement this function"""
+    with open(tarball, 'rb') as tarball_fp:
+        fields = {
+            'project': project.id,
+            'tarball': ('code.tar.gz', tarball_fp, 'application/gzip'),
+            'yaml_path': yaml_path,
+        }
+        if description:
+            fields['description'] = description
+            
+        encoder = MultipartEncoder(fields=fields)
+        monitor = MultipartEncoderMonitor(encoder)
+        
+        click.echo(f"Uploading {filesizeformat(os.path.getsize(tarball))}...")
+        response = request(
+            'post',
+            '/api/v0/commits/',
+            data=monitor,
+            headers={'Content-Type': monitor.content_type},
+        )
+        commit_obj = response.json()
+        success(f"Ad-hoc code {commit_obj['identifier']} uploaded")
+        return commit_obj
