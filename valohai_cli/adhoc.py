@@ -94,23 +94,26 @@ def create_adhoc_commit_from_tarball(
     return commit_obj
 
 
-def _get_pre_existing_commit(tarball: str, project_id: str) -> Optional[dict]:
+def _get_pre_existing_commit(tarball: str, project_id: str) ->Optional[dict]:
+    """Check if a commit with the same content already exists in the project.
+    
+    :param tarball: Path to the tarball file
+    :param project_id: ID of the project to check
+    :return: Existing commit object if found, None otherwise
+    """
+    sha256 = get_fp_sha256(tarball)
     try:
-        # This is the same mechanism used by the server to
-        # calculate the identifier for an ad-hoc tarball.
-        with open(tarball, "rb") as tarball_fp:
-            commit_identifier = f"~{get_fp_sha256(tarball_fp)}"
-
-        # See if we have a commit with that identifier
-        commit_obj: Dict[str, Any] = request(
+        response = request(
             "get",
-            f"/api/v0/commits/{commit_identifier}/",
-            params={"project": project_id},
-        ).json()
-        return commit_obj if commit_obj.get("adhoc") else None
+            f"/api/v0/projects/{project_id}/commits/",
+            params={"sha256": sha256},
+        )
+        commits = response.json()["results"]
+        if commits:
+            return commits[0]
     except APIError:
-        # In the case of any API errors, let's just assume the commit doesn't exist.
-        return None
+        pass
+    return None
 
 
 def _upload_commit_code(*, project: Project, tarball: str, yaml_path: str, description: str = "") -> dict:
