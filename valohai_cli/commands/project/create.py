@@ -40,6 +40,8 @@ def create_project(
     long_name = f"{project_data['owner']['username']}/{project_data['name']}"
     success(f"Project {long_name} created.")
     if link:
+        info("Links left alone.")
+    else:
         current_project = get_project(directory)
         if current_project and not yes:  # noqa: SIM102
             if not click.confirm(
@@ -47,8 +49,6 @@ def create_project(
             ):
                 return
         set_project_link(directory, project_data, inform=True)
-    else:
-        info("Links left alone.")
 
 
 def prompt_for_owner(
