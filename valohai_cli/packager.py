@@ -133,9 +133,6 @@ def package_files_into(
 
 def _get_files_with_git(dir: str) -> Iterable[Tuple[str, str]]:
     paths_seen = set()
-    commands = [
-        "git ls-files --exclude-standard -ocz",
-    ]
 
     # Check whether a gitmodules file exists; if so, also do a `--recurse-submodules` pass
     # to gather files in submodules.  Untracked files in submodules will not be considered,
