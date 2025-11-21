@@ -195,9 +195,5 @@ def validate_host(host: Optional[str]) -> str:
                 show_default=False,
             )
         parsed_host = urlparse(host)
-        if parsed_host.scheme not in ("http", "https"):
-            error(f"The hostname {host} is not properly formed missing http:// or https://")
-            host = None
-            continue
         assert isinstance(host, str)
         return host
