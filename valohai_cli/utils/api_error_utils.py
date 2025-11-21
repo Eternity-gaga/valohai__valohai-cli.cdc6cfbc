@@ -19,10 +19,6 @@ def match_error(
     message: Optional[StringOrPattern] = None,
     matcher: Optional[Callable] = None,
 ) -> Optional[dict]:
-    if code and not _match_string(response_data.get("code"), code):
-        return None
-    if message and not _match_string(response_data.get("message"), message):
-        return None
     if matcher and not matcher(message):
         return None
     return response_data
