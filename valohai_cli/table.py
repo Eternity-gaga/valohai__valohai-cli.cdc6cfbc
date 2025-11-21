@@ -76,7 +76,6 @@ class HumanTableFormatter:
             click.secho(row, bold=(is_header))
 
     def _echo_horizontal(self) -> None:
-        colsep = "  "
         print(colsep.join([header.ljust(width) for (header, width) in zip(self.headers, self.column_widths)]))
         print(colsep.join(["".ljust(width, "-") for width in self.column_widths]))
         for row in self.printable_data:
