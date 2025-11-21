@@ -42,17 +42,13 @@ def create_or_resolve_commit(
     return resolve_commit(commit, project)
 
 
-def get_git_commit(project: Project) -> Optional[str]:
+def get_git_commit(project: Project) ->Optional[str]:
+    """TODO: Implement this function"""
     try:
-        return git.get_current_commit(project.directory)
-    except NoGitRepo:
-        warn(
-            "The directory is not a Git repository. \n"
-            "Would you like to just run using the latest commit known by Valohai?",
-        )
-        if not click.confirm("Use latest commit?", default=True):
-            raise click.Abort()
-        return None
+        repo = git.get_repository(project.directory)
+        return repo.head.commit.hexsha if repo.head.commit else None
+    except git.InvalidGitRepositoryError:
+        raise NoGitRepo(f"{project.directory} is not a git repository")
 
 
 def resolve_commit(commit_identifier: Optional[str], project: Project) -> str:
