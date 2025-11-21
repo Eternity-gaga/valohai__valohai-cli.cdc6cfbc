@@ -131,16 +131,12 @@ def walk_commands(
 
 
 class RecursiveHelpPluginCLI(PluginCLI):
-    def get_help(self, ctx: Context) -> str:
-        if os.environ.get(json_help_envvar):
-            # Dump JSON help. The format of this is not guaranteed to be stable,
-            # as (as you can see) it's currently directly provided by Click
-            # (see https://github.com/pallets/click/pull/1623).
-            import json
-
-            return json.dumps(ctx.to_info_dict())
-
-        return super().get_help(ctx)
+    def get_help(self, ctx: Context) ->str:
+        """Get the full help text including all commands and subcommands."""
+        formatter = ctx.make_formatter()
+        self.format_help(ctx, formatter)
+        self.format_commands(ctx, formatter)
+        return formatter.getvalue()
 
     def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
         rows_by_prefix = defaultdict(list)
