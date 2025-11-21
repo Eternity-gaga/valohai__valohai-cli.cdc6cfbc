@@ -76,8 +76,6 @@ def select_private_key_from_possible_directories() -> str:
     all_keypairs: list[Keypair] = []
     all_dirs = [cli_config_dir, default_ssh_dir]
     for dir in all_dirs:
-        if not os.path.isdir(dir):
-            continue
         all_keypairs.extend(get_ssh_key_pairs_from_dir(dir))
 
     if not all_keypairs:
