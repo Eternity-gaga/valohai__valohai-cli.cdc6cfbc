@@ -109,34 +109,51 @@ def run(
     start_pipeline(config, pipeline, project.id, commit, tags, args, title)
 
 
-def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
-    args_dict: Dict[str, Union[str, list]] = {}
-    for i, arg in enumerate(args):
-        if arg.startswith("--"):
-            arg_name = arg.lstrip("-")
-            if "+=" in arg_name:  # --param+=value
-                name, value = arg_name.split("+=", 1)
-                value_list: Union[list, str] = args_dict.get(name) or []
-                if not isinstance(value_list, list):
-                    raise click.UsageError(f'[{name}] Cannot mix "+=" with other parameter assignments')
-                value_list.append(value)
-                args_dict[name] = value_list
-            elif "=" in arg_name:  # --param=value
-                name, value = arg_name.split("=", 1)
-                if name in args_dict:
-                    raise click.UsageError(f"[{name}] Parameter assigned more than once")
-                args_dict[name] = value
-            else:  # --param value
-                if arg_name in args_dict:
-                    raise click.UsageError(f"[{arg_name}] Parameter assigned more than once")
-                next_arg_idx = i + 1
-                if next_arg_idx < len(args) and not args[next_arg_idx].startswith("--"):
-                    args_dict[arg_name] = args[next_arg_idx]
-                else:  # --param --param2 --param3 (flag)
-                    args_dict[arg_name] = (
-                        "true"  # doesn't support bool as we are using strings for pipeline parameters
-                    )
-    return args_dict
+def process_args(args: List[str]) ->Dict[str, Union[str, list]]:
+    """Convert command line arguments into a dictionary of parameters.
+    
+    Args:
+        args: List of command line arguments (e.g., ['--param1', 'value1', '--param2=value2'])
+    
+    Returns:
+        Dictionary where keys are parameter names and values are either strings or lists of strings.
+    """
+    result = {}
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg.startswith('--'):
+            if '=' in arg:
+                # Handle --param=value format
+                key, value = arg[2:].split('=', 1)
+                if key in result:
+                    if isinstance(result[key], list):
+                        result[key].append(value)
+                    else:
+                        result[key] = [result[key], value]
+                else:
+                    result[key] = value
+                i += 1
+            else:
+                # Handle --param value format
+                key = arg[2:]
+                if i + 1 < len(args) and not args[i+1].startswith('--'):
+                    value = args[i+1]
+                    if key in result:
+                        if isinstance(result[key], list):
+                            result[key].append(value)
+                        else:
+                            result[key] = [result[key], value]
+                    else:
+                        result[key] = value
+                    i += 2
+                else:
+                    # Parameter with no value (treat as flag)
+                    result[key] = ''
+                    i += 1
+        else:
+            i += 1
+    return result
 
 
 def print_pipeline_list(ctx: Context, commit: Optional[str]) -> None:
