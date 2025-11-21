@@ -151,5 +151,3 @@ class RecursiveHelpPluginCLI(PluginCLI):
 
         for prefix, rows in sorted(rows_by_prefix.items()):
             title = f"Commands ({prefix} ...)" if prefix else "Commands"
-            with formatter.section(title):
-                formatter.write_dl(rows)
