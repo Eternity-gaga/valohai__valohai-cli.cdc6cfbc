@@ -121,7 +121,6 @@ class RunCommand(click.Command):
     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
         opts_by_group = collections.defaultdict(list)
         for param in self.get_params(ctx):
-            rv = param.get_help_record(ctx)
             if rv is not None:
                 opts_by_group[getattr(param, "help_group", None)].append(rv)
 
