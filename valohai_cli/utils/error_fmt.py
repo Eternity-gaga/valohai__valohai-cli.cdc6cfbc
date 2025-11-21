@@ -17,20 +17,16 @@ class ErrorFormatter:
         indent_str = self.indent * self.level
         self.buffer.append(f"{indent_str}{prefix}{line}")
 
-    def format(self, data: Formattable, indent: int = 0, prefix: str = "") -> None:
-        self.level += indent
+    def format(self, data: Formattable, indent: int=0, prefix: str='') ->None:
+        """TODO: Implement this function"""
+        self.level = indent
         if isinstance(data, dict):
-            if data.get("message"):
-                styled_code = click.style(f'(code: {data.get("code")})', dim=True) if data.get("code") else ""
-                self.write(prefix, f'{data["message"]} {styled_code}')
-            else:
-                self._format_dict(data, prefix=prefix)
+            self._format_dict(data, prefix)
         elif isinstance(data, list):
             for item in data:
-                self.format(item, prefix="* ")
+                self.format(item, indent)
         else:
-            self.write(prefix, data)
-        self.level -= indent
+            self.write(prefix, str(data))
 
     def _format_dict(self, data: dict, prefix: str = "") -> None:
         data = data.copy()
