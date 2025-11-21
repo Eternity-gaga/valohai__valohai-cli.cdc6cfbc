@@ -44,8 +44,6 @@ class WatchTUI:
         self.draw()
 
     def draw(self) -> None:
-        execution = self.log_manager.execution
-        events = self.events
         l = Layout()  # noqa: E741
         l.add(self.get_header_flex(execution))
         l.add(self.get_stat_flex(execution))
