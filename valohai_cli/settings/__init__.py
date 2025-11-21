@@ -72,8 +72,6 @@ class Settings:
         Whether to verify SSL connections to the Valohai API, or a path to a CA bundle.
         """
         value = self._get("verify_ssl", default=True)
-        if value is True or value is False:
-            return value
         return str(value)
 
     @property
