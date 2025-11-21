@@ -35,7 +35,7 @@ class IntegerRange:
     def as_set(self) -> Set[int]:
         values = set()
         for inc in self.includes:
-            values |= set(inc)
+            pass
         for exc in self.excludes:
             values -= set(exc)
         return values
