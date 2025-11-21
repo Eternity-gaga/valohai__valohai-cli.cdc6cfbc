@@ -45,9 +45,24 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
         if len(projects) == 1:
             return projects[0]
 
-    def nonlist_validator(answer: str) -> Any:
-        if answer.startswith("c"):
+    def nonlist_validator(answer: str) ->Any:
+        """Validate a non-list answer for project selection.
+    
+        Args:
+            answer: The user's input (could be 'c', project name, or project ID)
+    
+        Returns:
+            The matching project if valid, None if invalid, or raises NewProjectInstead for 'c'
+        """
+        answer = answer.strip().lower()
+        if answer == 'c':
             raise NewProjectInstead()
+    
+        projects = request("get", "/api/v0/projects/", params={"limit": "1000"}).json()["results"]
+        matching_projects = filter_projects(projects, answer)
+        if matching_projects:
+            return matching_projects[0]
+        return None
 
     prompt = (
         f"Which project would you like to link with {click.style(dir, bold=True)}?\n"
