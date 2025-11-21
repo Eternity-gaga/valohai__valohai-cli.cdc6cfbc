@@ -53,28 +53,15 @@ class PluginCLI(click.MultiCommand):
     def list_commands(self, ctx: Context) -> List[str]:  # noqa: ARG002
         return self.command_modules
 
-    def get_command(self, ctx: Context, name: str) -> Optional[Union[Command, "PluginCLI"]]:
-        # Dashes aren't valid in Python identifiers, so let's just replace them here.
-        name = name.replace("-", "_")
-
-        command_map: Dict[str, str] = self.command_to_canonical_map
-        if name in command_map:
-            return self._get_command(command_map[name])
-
-        matches = match_prefix(command_map.keys(), name, return_unique=False)
-        if matches is None:
-            matches = []
-        if len(matches) == 1:
-            match = command_map[matches[0]]
-            return self._get_command(match)
-
-        if " " not in name:
-            cmd = self._try_suffix_match(ctx, name)
-            if cmd:
-                return cmd
-
-        if len(matches) > 1:
-            ctx.fail(f'"{name}" matches {join_with_style(sorted(matches), bold=True)}; be more specific?')
+    def get_command(self, ctx: Context, name: str) ->Optional[Union[Command,
+        'PluginCLI']]:
+        """TODO: Implement this function"""
+        canonical_name = self.command_to_canonical_map.get(name)
+        if canonical_name:
+            return self._get_command(canonical_name)
+        suffix_match = self._try_suffix_match(ctx, name)
+        if suffix_match:
+            return suffix_match
         return None
 
     def _try_suffix_match(self, ctx: Context, name: str) -> Optional[Command]:
