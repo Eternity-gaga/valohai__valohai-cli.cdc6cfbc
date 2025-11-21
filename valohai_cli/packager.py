@@ -66,14 +66,6 @@ def package_directory(
     if validate and yaml_path not in file_stats:
         raise ConfigurationError(f"configuration file {yaml_path} missing from {directory}")
 
-    if validate:
-        package_size_warnings = validate_package_size(file_stats)
-        if package_size_warnings:
-            for warning in package_size_warnings:
-                click.secho(f"* {warning}", err=True)
-            click.secho(PACKAGE_SIZE_HELP, err=True)
-            click.confirm("Continue packaging anyway?", default=True, abort=True, prompt_suffix="", err=True)
-
     with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
         package_files_into(fp, file_stats, progress=progress)
         total_compressed_size = fp.tell()
