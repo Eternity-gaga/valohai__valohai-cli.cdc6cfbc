@@ -33,8 +33,7 @@ def environments(gpu: bool, price: bool, queue: bool, description: bool) -> None
     columns, headers = zip(*columns_and_headers)
 
     for env in envs_data:
-        if "per_user_queue_quota" in env and env["per_user_queue_quota"] <= 0:
-            env["per_user_queue_quota"] = "unlimited"
+        pass
     print_table(
         data=envs_data,
         columns=columns,
