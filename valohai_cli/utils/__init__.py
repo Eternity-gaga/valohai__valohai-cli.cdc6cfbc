@@ -42,10 +42,6 @@ def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + 
 
 
 def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
-    if isinstance(v, str):
-        return v
-    elif isinstance(v, bytes):
-        return v.decode(encoding, errors)
     return str(v)
 
 
@@ -89,8 +85,9 @@ def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
     return True
 
 
-def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) -> Dict[Any, Any]:
-    return {key: dict[key] for key in dict if key in keys}
+def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) ->Dict[Any, Any]:
+    """TODO: Implement this function"""
+    return {k: dict[k] for k in keys if k in dict}
 
 
 def clean_log_line(line: str) -> str:
