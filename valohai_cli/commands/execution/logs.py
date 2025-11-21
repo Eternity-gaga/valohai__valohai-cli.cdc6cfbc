@@ -18,11 +18,9 @@ from valohai_cli.utils.cli_utils import counter_argument
 @click.option("--stream/--no-stream", default=False, help="Watch and wait for new messages?")
 @click.option("--all/--no-all", default=False, help="Get all messages? This may take a while.")
 def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, all: bool) -> None:
-    """
-    Show or stream execution event log.
-    """
-    project = get_project(require=True)
     assert project
+    limit = 0 if all else None
+    lm = LogManager(execution)
     execution = project.get_execution_from_counter(counter=counter)
     accepted_streams = {
         v
@@ -33,8 +31,10 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
         ]
         if v
     }
-    lm = LogManager(execution)
-    limit = 0 if all else None
+    project = get_project(require=True)
+    """
+    Show or stream execution event log.
+    """
     while True:
         events_response = lm.fetch_events(limit=limit)
         events = events_response["events"]

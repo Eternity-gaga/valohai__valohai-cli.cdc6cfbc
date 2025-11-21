@@ -85,7 +85,6 @@ def create_version(
     """
     Create a new deployment version.
     """
-    project = get_project(require=True)
     project.refresh_details()
     commit = create_or_resolve_commit(
         project,
@@ -96,7 +95,6 @@ def create_version(
     )
     deployments = request("get", "/api/v0/deployments/", params={"project": project.id}).json()["results"]
     deployment_names = [d["name"] for d in deployments]
-    matched_deployment_name = match_from_list_with_error(deployment_names, deployment, "deployment")
     matched_deployment = [d for d in deployments if d["name"] == matched_deployment_name][0]
 
     if not version_name:
@@ -105,16 +103,6 @@ def create_version(
             f'/api/v0/deployments/{matched_deployment["id"]}/suggest_version_name/',
         ).json()["name"]
         info(f"Using automatically generated name {suggested_version_name}...")
-
-    cc = CreationCommand(
-        project=project,
-        commit=commit,
-        environment_variables=parse_environment_variable_strings(environment_variables),
-        deployment=matched_deployment,
-        endpoint_names=endpoints,
-        version_name=version_name or suggested_version_name,
-        inherit_env_vars=inherit_env_vars,
-    )
 
     with cc.make_context(cc.name, list(args), parent=ctx) as child_ctx:
         return cc.invoke(child_ctx)

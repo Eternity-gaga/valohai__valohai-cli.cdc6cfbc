@@ -61,20 +61,20 @@ class CreationCommand(click.Command):
                 for file in endpoint.files:
                     self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
 
-    def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
+    def convert_file_to_option(self, endpoint_name: str, file: File) ->Option:
         """
         Convert an endpoint file into a click Option.
         """
-        name = f"{endpoint_name}.{file.name}"
-        option = click.Option(
-            param_decls=list(generate_sanitized_options(name)),
-            required=True,
-            metavar="URL",
-            help=f'File "{humanize_identifier(name)}"',
+        option_name = f"^{endpoint_name}.{file.name}"
+        help_text = f"Datum URI or ID for {humanize_identifier(file.name)}"
+        if file.description:
+            help_text = f"{help_text} ({file.description})"
+    
+        return click.Option(
+            param_decls=[option_name],
+            required=file.required,
+            help=help_text,
         )
-        option.name = f"^{name}"
-        option.help_group = "File Options"  # type: ignore[attr-defined]
-        return option
 
     def execute(self, **kwargs: Any) -> None:
         """
