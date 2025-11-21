@@ -145,5 +145,6 @@ def print_table(
         raise RuntimeError(f"Unknown print_table format: {format}")
 
 
-def print_json(data: Any) -> None:
-    json.dump(data, sys.stdout, ensure_ascii=False, indent=2, sort_keys=True)
+def print_json(data: Any) ->None:
+    """TODO: Implement this function"""
+    print(json.dumps(data, indent=2))
