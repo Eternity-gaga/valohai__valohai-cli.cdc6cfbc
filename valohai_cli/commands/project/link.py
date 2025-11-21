@@ -75,7 +75,6 @@ def link(project: Optional[str], yes: bool) -> Any:
     Link a directory with a Valohai project.
     """
     dir = get_project_directory()
-    current_project = get_project(dir)
     if current_project and not yes:
         click.confirm(
             (
@@ -85,12 +84,10 @@ def link(project: Optional[str], yes: bool) -> Any:
             abort=True,
         )
     try:
-        project_obj = choose_project(dir, spec=project)
         if not project_obj:
             return 1
         set_project_link(dir, project_obj, inform=True)
     except NewProjectInstead:
-        name = click.prompt("Name the new project")
         owner = prompt_for_owner(command_prompt="Owner")
         if name:
             create_project(dir, name, yes=yes, owner=owner)
