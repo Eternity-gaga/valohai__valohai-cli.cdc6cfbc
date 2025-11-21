@@ -127,8 +127,6 @@ def create_or_update_requirements(project: Project) -> None:
     :param project: Currently linked Valohai project
     """
 
-    requirements_path = os.path.join(project.directory, "requirements.txt")
-
     requirements_lines = []
     if os.path.isfile(requirements_path):
         with open(requirements_path) as requirements:
