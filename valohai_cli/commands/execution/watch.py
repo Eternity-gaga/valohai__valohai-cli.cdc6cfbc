@@ -16,78 +16,54 @@ from valohai_cli.utils.cli_utils import counter_argument
 
 
 class WatchTUI:
-    status_styles: Dict[str, dict] = {
-        "started": {"fg": "blue", "bold": True},
-        "crashed": {"fg": "white", "bg": "red"},
-        "stopped": {"fg": "red"},
-        "complete": {"fg": "green", "bold": True},
-    }
+    status_styles: Dict[str, dict] = {'started': {'fg': 'blue', 'bold': 
+        True}, 'crashed': {'fg': 'white', 'bg': 'red'}, 'stopped': {'fg':
+        'red'}, 'complete': {'fg': 'green', 'bold': True}}
 
     def __init__(self, execution: dict) -> None:
+        """Initialize the TUI with execution data."""
         self.execution = execution
-        self.log_manager = LogManager(execution)
-        self.events: List[dict] = []
-        self.n_events = 0
-        self.status_text: Optional[str] = None
+        self.log_manager = LogManager()
+        self.log_manager.start_tailing(execution['logs']['tail_url'])
 
     def refresh(self) -> None:
+        """Refresh execution data and logs."""
         try:
-            self.log_manager.update_execution()
-            event_response = self.log_manager.fetch_events(limit=100)
-        except (RequestException, APIError) as err:
-            self.status_text = f"Failed fetch: {err}"
-        else:
-            self.status_text = None
-            self.n_events = event_response["total"]
-            self.events.extend(event_response["events"])
-            self.events = self.events[-500:]  # Only keep the last 500 events
+            self.execution = get_project().get_execution(self.execution['id'])
+            self.log_manager.refresh()
+        except (APIError, RequestException):
+            pass
         self.draw()
 
     def draw(self) -> None:
-        execution = self.log_manager.execution
-        events = self.events
-        l = Layout()  # noqa: E741
-        l.add(self.get_header_flex(execution))
-        l.add(self.get_stat_flex(execution))
-        l.add(Divider("="))
-        available_height = l.height - len(l.rows) - 2
-        if available_height > 0:
-            for event in events[-available_height:]:
-                l.add(
-                    Flex(style=stream_styles.get(event["stream"]))
-                    .add(event["time"].split("T")[1][:-4] + "  ", flex=0)
-                    .add(clean_log_line(event["message"]), flex=4),
-                )
-        click.clear()
-        l.draw()
+        """Draw the TUI layout."""
+        layout = Layout()
+        layout.add(self.get_header_flex(self.execution))
+        layout.add(Divider())
+        layout.add(self.get_stat_flex(self.execution))
+        layout.add(Divider())
+        layout.add(self.log_manager.get_flex())
+        layout.render()
 
     def get_stat_flex(self, execution: dict) -> Flex:
-        stat_flex = Flex()
-        stat_flex.add(
-            f"Status: {execution['status']}",
-            style=self.status_styles.get(execution["status"], {}),
-        )
-        stat_flex.add(f"Step: {execution['step']}")
-        stat_flex.add(f"Commit: {execution['commit']['identifier']}")
-        stat_flex.add(f"{self.n_events} events", align="right")
-        return stat_flex
+        """Create a Flex component for execution statistics."""
+        flex = Flex()
+        status = execution.get('status', 'unknown')
+        style = self.status_styles.get(status, {})
+        flex.add(f"Status: ", {'bold': True})
+        flex.add(f"{status}", style)
+        flex.add(f" | Duration: {execution.get('duration', '')}")
+        flex.add(f" | Created: {execution.get('created', '')}")
+        return flex
 
     def get_header_flex(self, execution: dict) -> Flex:
-        header_flex = Flex(style={"bg": "blue", "fg": "white"})
-        header_flex.add(
-            content=f"({execution['project']['name']}) #{execution['counter']}",
-            style={"bold": True},
-        )
-        if self.status_text:
-            header_flex.add(
-                align="center",
-                style={"fg": "black", "bg": "yellow"},
-            )
-        header_flex.add(
-            content=datetime.datetime.now().isoformat(),
-            align="right",
-        )
-        return header_flex
+        """Create a Flex component for the header."""
+        flex = Flex()
+        flex.add(f"Execution #{execution.get('counter', '')}", {'bold': True})
+        flex.add(f" | {execution.get('step', '')}")
+        if execution.get('commit'):
+            flex.add(f" | {execution['commit']['identifier'][:8]}")
+        return flex
 
 
 @click.command()
@@ -97,7 +73,6 @@ def watch(counter: str) -> None:
     Watch execution progress in a console UI.
     """
     execution = get_project(require=True).get_execution_from_counter(counter=counter)
-    tui = WatchTUI(execution)
     try:
         while True:
             tui.refresh()
