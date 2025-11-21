@@ -85,13 +85,10 @@ class RunCommand(click.Command):
         self.step = step
         self.commit = commit
         self.environment = environment
-        self.image = image
         self.watch = bool(watch)
         self.open_browser = bool(open_browser)
         self.download_directory = download_directory
         self.title = title
-        self.environment_variables = dict(environment_variables or {})
-        self.tags = list(tags or [])
         self.runtime_config = dict(runtime_config or {})
         self.runtime_config_preset = runtime_config_preset
         self.ssh = ssh
@@ -165,7 +162,6 @@ class RunCommand(click.Command):
             multiple=True,
             help=f'Input "{humanize_identifier(input.name)}"',
         )
-        option.name = f"^{input.name}"  # Caretize so we can pick these out of kwargs easily
         option.help_group = "Input Options"  # type: ignore[attr-defined]
         return option
 

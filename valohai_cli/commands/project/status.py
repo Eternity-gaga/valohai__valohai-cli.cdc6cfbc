@@ -61,7 +61,6 @@ def print_execution_summary(project_data: dict) -> None:
     execution_summary = project_data.get("execution_summary", {}).copy()
     if not execution_summary:
         return
-    total = execution_summary.pop("count")
     if not total:
         click.secho("No executions yet.", fg="cyan")
         return
