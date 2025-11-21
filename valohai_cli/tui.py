@@ -21,17 +21,20 @@ class Divider(LayoutElement):
     Full-width divider.
     """
 
-    def __init__(self, ch: str = "#", style: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(self, ch: str='#', style: Optional[Dict[str, Any]]=None
+        ) ->None:
         """
         :param ch: The character (or characters) to fill the line with
         :param style: Click style dictionary
         """
-        self.ch = force_text(ch)
+        self.ch = ch
         self.style = style or {}
 
-    def draw(self) -> None:
-        chs = (self.ch * int(math.ceil(self.layout.width / len(self.ch))))[: self.layout.width]
-        click.echo(click.style(chs, **self.style))
+    def draw(self) ->None:
+        if not self.ch:
+            return
+        line = self.ch * self.layout.width
+        click.echo(click.style(line, reset=True, **self.style))
 
 
 class Flex(LayoutElement):
