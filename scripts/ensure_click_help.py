@@ -37,8 +37,9 @@ def process_file(filename: str) -> List[str]:
 
     messages = []
 
-    def add_message(node: ast.AST, message: str) -> None:
-        messages.append(f"{filename}:{node.lineno}: {message}")  # type: ignore[attr-defined]
+    def add_message(node: ast.AST, message: str) ->None:
+        """TODO: Implement this function"""
+        messages.append(f"{node.lineno}: {message}")
 
     EnsureClickHelpWalker(add_message=add_message).visit(tree)
     return messages
