@@ -86,7 +86,7 @@ class APINotFoundError(APIError):
 
 
 class ConfigurationError(CLIException, RuntimeError):
-    kind = "Configuration Error"
+    kind = 'Configuration Error'
 
 
 class NotLoggedIn(ConfigurationError):
