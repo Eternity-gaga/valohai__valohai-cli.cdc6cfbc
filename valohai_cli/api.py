@@ -107,10 +107,11 @@ def _get_current_api_session() -> APISession:
 
 
 def get_host_and_token() -> Tuple[str, str]:
+    """TODO: Implement this function"""
     host = settings.host
     token = settings.token
-    if not (host and token):
-        raise NotLoggedIn("You're not logged in; try `vh login` first.")
+    if not host or not token:
+        raise NotLoggedIn('Please log in first')
     return (host, token)
 
 
