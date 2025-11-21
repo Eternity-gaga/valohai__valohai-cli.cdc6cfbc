@@ -51,16 +51,30 @@ if sys.platform != "win32":
     ]
 
 
-def _format_message(
-    message: str,
-    emoji: Optional[List[str]] = None,
-    prefix: Optional[str] = None,
-    color: Optional[str] = None,
-) -> str:
-    selected_emoji = random.choice(emoji or [""])
-    formatted_prefix = click.style(prefix, fg=color, bold=True) if prefix else ""
-    formatted_message = click.style(message, fg=color)
-    return f"{selected_emoji}  {formatted_prefix} {formatted_message}"
+def _format_message(message: str, emoji: Optional[List[str]]=None, prefix:
+    Optional[str]=None, color: Optional[str]=None) ->str:
+    """TODO: Implement this function"""
+    parts = []
+    
+    # Add random emoji if available
+    if emoji:
+        parts.append(random.choice(emoji))
+    
+    # Add prefix if available
+    if prefix:
+        parts.append(prefix)
+    
+    # Add the message
+    parts.append(message)
+    
+    # Join all parts with spaces
+    formatted = ' '.join(parts)
+    
+    # Apply color if specified
+    if color:
+        return click.style(formatted, fg=color)
+    
+    return formatted
 
 
 def info(message: str, err: bool = True) -> None:

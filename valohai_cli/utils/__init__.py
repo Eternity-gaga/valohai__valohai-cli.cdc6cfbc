@@ -42,10 +42,6 @@ def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + 
 
 
 def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
-    if isinstance(v, str):
-        return v
-    elif isinstance(v, bytes):
-        return v.decode(encoding, errors)
     return str(v)
 
 
@@ -55,8 +51,31 @@ def force_bytes(v: Union[str, int], encoding: str = "UTF-8", errors: str = "stri
     return str(v).encode(encoding, errors)
 
 
-def humanize_identifier(identifier: str) -> str:
-    return re.sub("[-_]+", " ", force_text(identifier)).strip()
+def humanize_identifier(identifier: str) ->str:
+    """Convert a programming identifier (like variable_name or ClassName) into a human-readable string.
+    
+    Examples:
+        >>> humanize_identifier("hello_world")
+        "Hello world"
+        >>> humanize_identifier("HelloWorld")
+        "Hello world"
+        >>> humanize_identifier("some-mixed_string")
+        "Some mixed string"
+    """
+    if not identifier:
+        return ""
+    
+    # Replace underscores and hyphens with spaces
+    identifier = identifier.replace("_", " ").replace("-", " ")
+    
+    # Split camelCase words
+    identifier = re.sub(r"([a-z])([A-Z])", r"\1 \2", identifier)
+    
+    # Capitalize first letter of each word and make the rest lowercase
+    words = [word.capitalize() for word in identifier.split()]
+    
+    # Join words with spaces
+    return " ".join(words)
 
 
 extension_to_interpreter: Dict[str, str] = {
@@ -89,8 +108,9 @@ def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
     return True
 
 
-def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) -> Dict[Any, Any]:
-    return {key: dict[key] for key in dict if key in keys}
+def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) ->Dict[Any, Any]:
+    """TODO: Implement this function"""
+    return {k: dict[k] for k in keys if k in dict}
 
 
 def clean_log_line(line: str) -> str:
@@ -144,12 +164,6 @@ def parse_environment_variable_strings(
     Parse a list of environment variable strings into a dict.
     """
     environment_variables = {}
-    for envstr in envvar_strings:
-        key, _, value = envstr.partition("=")
-        key = key.strip()
-        if not key:
-            continue
-        environment_variables[key] = coerce(value.strip())
     return environment_variables
 
 
