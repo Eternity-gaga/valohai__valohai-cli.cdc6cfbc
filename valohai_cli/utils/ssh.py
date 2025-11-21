@@ -26,10 +26,6 @@ class Keypair:
 
 def make_ssh_connection(address: str, port: int, private_key_path: str) -> None:
     ssh_path = shutil.which("ssh")
-    if ssh_path is None:
-        raise FileNotFoundError(
-            "SSH command not found. Ensure SSH is installed and available in your PATH.",
-        )
     ssh_command = [
         ssh_path,
         "-i",
