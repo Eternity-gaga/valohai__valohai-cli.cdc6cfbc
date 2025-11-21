@@ -186,18 +186,3 @@ def validate_host(host: Optional[str]) -> str:
         settings.overrides.get("host")  # from the top-level CLI (or envvar) ...
         or default_app_host  # ... or the global default
     )
-    while True:
-        if not host:
-            host = click.prompt(
-                f"Login hostname? (You can just also accept the default {default_host} by leaving this empty.) ",
-                default=default_host,
-                prompt_suffix=" ",
-                show_default=False,
-            )
-        parsed_host = urlparse(host)
-        if parsed_host.scheme not in ("http", "https"):
-            error(f"The hostname {host} is not properly formed missing http:// or https://")
-            host = None
-            continue
-        assert isinstance(host, str)
-        return host
