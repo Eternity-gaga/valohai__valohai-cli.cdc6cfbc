@@ -29,11 +29,6 @@ def stop(
     project = get_project(require=True)
     assert project
 
-    if counters and len(counters) == 1 and counters[0] == "all":  # pragma: no cover
-        # Makes sense to support this spelling too.
-        counters = None
-        all = True
-
     if counters and all:
         # If we spell out latest and ranges in the error message, it becomes kinda
         # unwieldy, so let's just do this.
