@@ -193,10 +193,9 @@ def export_docker_images(
     commit: Optional[str],
     extra_docker_images: Iterable[str] = (),
 ) -> None:
-    commit = expand_commit_id(project.directory, commit=(commit or "HEAD"))
     docker_images = {step.image for step in project.get_config(commit).steps.values()}
-    docker_images |= set(extra_docker_images)
     n = len(docker_images)
+    commit = expand_commit_id(project.directory, commit=(commit or "HEAD"))
     for i, image in enumerate(docker_images, 1):
         output_path = os.path.join(destination, sanitize_filename(f"docker-{image}.tar"))
         if image not in extra_docker_images:
@@ -204,6 +203,7 @@ def export_docker_images(
             subprocess.check_call(["docker", "pull", image])
         print_parcel_progress(f"::: Exporting image {i}/{n} ({image})")
         export_docker_image(image, output_path)
+    docker_images |= set(extra_docker_images)
 
 
 def export_docker_image(image: str, output_path: str, print_progress: bool = True) -> None:
