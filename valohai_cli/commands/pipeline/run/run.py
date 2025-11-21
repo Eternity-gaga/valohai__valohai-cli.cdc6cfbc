@@ -66,47 +66,43 @@ from valohai_cli.utils.commits import create_or_resolve_commit
     metavar="PIPELINE-OPTIONS...",
 )
 @click.pass_context
-def run(
-    ctx: Context,
-    *,
-    name: Optional[str],
-    commit: Optional[str],
-    title: Optional[str],
-    adhoc: bool,
-    git_packaging: bool = True,
-    yaml: Optional[str],
-    tags: List[str],
-    args: List[str],
-) -> None:
+def run(ctx: Context, *, name: Optional[str], commit: Optional[str], title:
+    Optional[str], adhoc: bool, git_packaging: bool=True, yaml: Optional[
+    str], tags: List[str], args: List[str]) ->None:
     """
     Start a pipeline run.
     """
-    # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if name == "--help" or not name:
-        click.echo(ctx.get_help(), color=ctx.color)
-        print_pipeline_list(ctx, commit)
-        ctx.exit()
-        return
-
     project = get_project(require=True)
     assert project
-
-    if yaml and not adhoc:
-        raise click.UsageError("--yaml is only valid with --adhoc")
-
     commit = create_or_resolve_commit(
-        project,
-        commit=commit,
+        project=project,
+        commit_identifier=commit,
         adhoc=adhoc,
-        yaml_path=yaml,
-        allow_git_packaging=git_packaging,
+        git_packaging=git_packaging,
     )
-    config = project.get_config(commit_identifier=commit if project.is_remote else None, yaml_path=yaml)
-
-    matched_pipeline = match_pipeline(config, name)
-    pipeline = config.pipelines[matched_pipeline]
-
-    start_pipeline(config, pipeline, project.id, commit, tags, args, title)
+    config = project.get_config(commit_identifier=commit, yaml_path=yaml)
+    
+    if not config.pipelines:
+        raise click.UsageError("No pipelines defined in the configuration")
+    
+    if not name:
+        print_pipeline_list(ctx, commit)
+        raise click.UsageError("No pipeline name given")
+    
+    pipeline = match_pipeline(config, name)
+    if not pipeline:
+        print_pipeline_list(ctx, commit)
+        raise click.UsageError(f"Pipeline '{name}' not found")
+    
+    start_pipeline(
+        config=config,
+        pipeline=pipeline,
+        project_id=project.id,
+        commit=commit,
+        tags=tags,
+        args=args,
+        title=title,
+    )
 
 
 def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
