@@ -32,7 +32,6 @@ def init() -> None:
     """
     Interactively initialize a Valohai project.
     """
-    current_project = get_project()
     if current_project:
         error(
             f"The directory {current_project.directory} is already linked to {current_project.name}. "
