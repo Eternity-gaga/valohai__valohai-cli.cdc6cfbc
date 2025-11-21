@@ -81,8 +81,6 @@ def find_scripts(directory: str) -> Iterator[Tuple[str, str]]:
 
 
 def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
-    if "urls" not in object:
-        return False
     url = object["urls"][url_name]
     click.echo(f"Opening {click.style(url, bold=True)} ...")
     webbrowser.open(url)
@@ -166,13 +164,5 @@ def call_with_retry(
     delay_range: Tuple[int, int] = (1, 5),
     retry_on_exception_classes: Tuple[Type[Exception], ...] = (Exception,),
 ) -> T:
-    for attempt in range(retries):
-        try:
-            return func()
-        except retry_on_exception_classes as e:
-            click.echo(f"{attempt + 1}/{retries} Retrying: {e}...")
-            if attempt + 1 == retries:
-                raise RuntimeError(f"Failed after {retries} attempts") from e
-            time.sleep(random.uniform(*delay_range))
 
     raise RuntimeError("Shouldn't get here!")
