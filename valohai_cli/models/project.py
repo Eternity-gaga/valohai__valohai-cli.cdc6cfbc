@@ -149,11 +149,6 @@ class Project:
         return [newest_commit]
 
     def load_full_commit(self, identifier: Optional[str] = None) -> dict:
-        """
-        Load the commit object including config data (as a dict) from the Valohai host for the given commit identifier.
-
-        :param identifier: Identifier; None to use the latest commit on the server.
-        """
         for commit in self.load_commit_list():
             if commit.get("adhoc"):
                 continue
@@ -163,6 +158,11 @@ class Project:
                 return data
 
         raise ValueError(f"No commit found for commit {identifier}")
+        """
+        Load the commit object including config data (as a dict) from the Valohai host for the given commit identifier.
+
+        :param identifier: Identifier; None to use the latest commit on the server.
+        """
 
     def refresh_details(self) -> None:
         """
