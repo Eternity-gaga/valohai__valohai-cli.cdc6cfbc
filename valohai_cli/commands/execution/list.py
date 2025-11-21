@@ -37,38 +37,40 @@ from valohai_cli.table import print_json, print_table
     is_flag=True,
     help="Show only executions that I've created",
 )
-def list(status: str, count: int, deleted: bool, owned: bool) -> None:
+def list(status: str, count: int, deleted: bool, owned: bool) ->None:
     """
     Show a list of executions for the project.
     """
-    project = get_project(require=True)
-    assert project
+    project = get_project()
+    if not project:
+        info('No project linked.')
+        return
+
     params = {
-        "project": project.id,
-        "limit": count,
-        "ordering": "-counter",
-        "deleted": "false",
+        'limit': min(count, 9001),
+        'project': project.id,
     }
     if status:
-        params["status"] = set(status)
+        params['status'] = ','.join(status)
     if deleted:
-        params["deleted"] = deleted
-    if owned and settings.user:
-        params["creator"] = settings.user["id"]
-    executions = request("get", "/api/v0/executions/", params=params).json()["results"]
-    if settings.output_format == "json":
-        return print_json(executions)
-    if not executions:
-        info(f"{project}: No executions.")
-        return
-    for execution in executions:
-        execution["url"] = execution["urls"]["display"]
-        execution["duration"] = str(
-            timedelta(seconds=round(execution["duration"])) if execution["duration"] else "",
-        ).rjust(10)
+        params['deleted'] = 'true'
+    if owned:
+        params['user'] = settings.user_id
 
-    print_table(
-        executions,
-        columns=["counter", "status", "step", "duration", "url"],
-        headers=["#", "Status", "Step", "Duration", "URL"],
-    )
+    executions = request('get', '/api/v0/executions/', params=params).json()['results']
+    if settings.output_format == 'json':
+        print_json(executions)
+        return
+
+    headers = ['#', 'Status', 'Step', 'Duration', 'Created']
+    rows = []
+    for exec in executions:
+        duration = str(timedelta(seconds=exec['duration'])).split('.')[0] if exec['duration'] else ''
+        rows.append([
+            exec['counter'],
+            exec['status'],
+            exec['step'],
+            duration,
+            exec['created_at'].split('T')[0],
+        ])
+    print_table(rows, headers)
