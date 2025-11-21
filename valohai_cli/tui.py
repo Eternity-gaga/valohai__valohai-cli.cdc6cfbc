@@ -34,7 +34,7 @@ class Divider(LayoutElement):
         click.echo(click.style(chs, **self.style))
 
 
-class Flex(LayoutElement):
+class Flex():
     """
     A columnar layout element.
     """
