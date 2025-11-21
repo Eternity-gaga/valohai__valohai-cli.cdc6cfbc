@@ -94,14 +94,14 @@ def link_or_create_prompt(cwd: str) -> Optional[Project]:
         elif response.startswith("c"):
             create.main(prog_name="vh-create", args=[], standalone_mode=False)
         elif response.startswith("n"):
+            warn("Sorry, I couldn't understand that.")
+            continue
+        else:
             click.echo(
                 "Okay, skipping linking or creating a project for the time being.\n"
                 "You can do that later with `vh project link` or `vh project create`.",
             )
             return None
-        else:
-            warn("Sorry, I couldn't understand that.")
-            continue
         project = get_project(cwd)
         if not project:
             error("Oops, looks like something went wrong.")
