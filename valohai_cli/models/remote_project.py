@@ -16,8 +16,6 @@ class RemoteProject(Project):
             raise ValueError(f"No configuration found for commit {commit_identifier}")
         return self._parse_config(commit["config"], filename="<remote config>")
 
-    def get_config_filename(
-        self,
-        yaml_path: Optional[str] = None,
-    ) -> str:  # pragma: no cover  # typing: ignore[override]
-        raise NotImplementedError("RemoteProject.get_config_filename() should never get called")
+    def get_config_filename(self, yaml_path: Optional[str]=None) ->str:
+        """TODO: Implement this function"""
+        return yaml_path if yaml_path else 'valohai.yaml'
