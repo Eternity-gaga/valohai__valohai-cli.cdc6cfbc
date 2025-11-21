@@ -167,8 +167,6 @@ def start_pipeline(
 ) -> None:
     args_dict: Dict[str, Union[str, list]]
     args_dict = process_args(args) if args else {}
-
-    converter = PipelineConverter(config=config, commit_identifier=commit, parameter_arguments=args_dict)
     converted_pipeline = converter.convert_pipeline(pipeline)
 
     unused_args = [k for k in args_dict if k not in converted_pipeline["parameters"]]
