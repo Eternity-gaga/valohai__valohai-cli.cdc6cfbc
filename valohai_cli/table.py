@@ -32,33 +32,6 @@ def _format(datum: Union[Tuple[str, Any], str], width: Optional[int], allow_rjus
 
 
 class HumanTableFormatter:
-    def __init__(
-        self,
-        data: Sequence[dict],
-        columns: Sequence[str],
-        headers: Sequence[str],
-        sep: str = " | ",
-    ) -> None:
-        self.columns = columns
-        self.headers = headers
-        self.sep = sep
-
-        # Pick the requested data and their types from the input
-        self.printable_data = list(
-            pluck_printable_data(data, columns, lambda col_val: (n_str(col_val), type(col_val))),
-        )
-
-        # Transpose `printable_data` and count maximum length of data in each column
-        self.column_widths = [max(len(s) for (s, t) in col) for col in zip(*self.printable_data)]
-
-        # Take header lengths into account, disallow too thin columns
-        self.column_widths = [
-            max(len(header), col_w, 3) for (header, col_w) in zip(headers, self.column_widths)
-        ]
-
-        self.terminal_width = shutil.get_terminal_size()[0]
-
-        self.vertical_format = sum(self.column_widths) >= self.terminal_width
 
     def _generate_vertical(self) -> Iterable[Tuple[bool, str]]:
         header_width = max(len(header) for header in self.headers)
