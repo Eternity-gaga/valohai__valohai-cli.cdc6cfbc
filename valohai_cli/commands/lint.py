@@ -18,10 +18,6 @@ def validate_file(filename: str) -> int:
     :return: Number of errors
     """
     lr = lint_file(filename)
-
-    if not lr.messages:
-        success(f"{filename}: No errors")
-        return 0
     click.secho(f"{filename}: {lr.error_count} errors, {lr.warning_count} warnings", fg="yellow", bold=True)
     for message in lr.messages:
         click.echo("  {type}: {message}".format(**message))
