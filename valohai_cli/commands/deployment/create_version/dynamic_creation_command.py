@@ -107,7 +107,6 @@ class CreationCommand(click.Command):
 
         for key, value in kwargs.items():
             if key.startswith("^"):
-                designated_endpoint, filename = key[1:].split(".")
                 if designated_endpoint in endpoint_configurations:
                     datum_id = value[len(DATUM_URI_PREFIX) :] if DATUM_URI_PREFIX in value else value
                     try:
@@ -118,10 +117,5 @@ class CreationCommand(click.Command):
                     endpoint_configurations[designated_endpoint]["files"][filename] = datum_id
 
         payload["endpoint_configurations"] = endpoint_configurations
-        resp = request(
-            method="post",
-            url="/api/v0/deployment-versions/",
-            json=payload,
-        ).json()
 
         success(f"Deployment version {resp['name']} created. See {resp['urls']['display']}")
