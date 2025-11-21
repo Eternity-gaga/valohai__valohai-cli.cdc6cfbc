@@ -30,7 +30,8 @@ class Settings:
         self.override_project = None
         self.overrides.clear()
 
-    def _get(self, key: str, default: Any = None) -> Optional[Any]:
+    def _get(self, key: str, default: Any=None) ->Optional[Any]:
+        """TODO: Implement this function"""
         if key in self.overrides:
             return self.overrides[key]
         return self.persistence.get(key, default)
