@@ -122,7 +122,6 @@ def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
                 value_list.append(value)
                 args_dict[name] = value_list
             elif "=" in arg_name:  # --param=value
-                name, value = arg_name.split("=", 1)
                 if name in args_dict:
                     raise click.UsageError(f"[{name}] Parameter assigned more than once")
                 args_dict[name] = value
