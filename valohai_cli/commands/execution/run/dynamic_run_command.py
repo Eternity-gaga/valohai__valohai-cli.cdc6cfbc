@@ -261,31 +261,11 @@ class RunCommand(click.Command):
         return options, params, inputs
 
     def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
-        if parameter_file:
-            parameter_file_data = read_data_file(parameter_file)
-            if not isinstance(parameter_file_data, dict):
-                raise CLIException("Parameter file could not be parsed as a dictionary")
-
-            for name, parameter in self.step.parameters.items():
-                # See if we can match the name or the sanitized name to an option
-                for key in (name, sanitize_option_name(name)):
-                    if key not in parameter_file_data:
-                        continue
-                    value = parameter_file_data.pop(key)
-                    type = self.parameter_type_map.get(parameter.type, click.STRING)
-                    value = type.convert(value, param=None, ctx=None)
-                    parameters[name] = value
-
-            if parameter_file_data:  # Not everything was popped off
-                unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
-                warn(f"Parameters ignored in parameter file: {unparsed_parameter_names}")
 
         missing_required_parameters = set()
         for name, parameter in self.step.parameters.items():
             if name in parameters:
-                # Clean out default-less flag parameters whose value would be None
-                if parameter.type == "flag" and parameters[name] is None:
-                    del parameters[name]
+                pass
             else:
                 required = parameter.default is None and not parameter.optional
                 if required:
