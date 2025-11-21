@@ -57,13 +57,13 @@ class APIError(CLIException):
         return None
 
     @property
-    def code(self) -> Optional[Any]:
+    def code(self) ->Optional[Any]:
         """
         Attempt to retrieve a top-level error code from the response.
         """
         error_json = self.error_json
         if isinstance(error_json, dict):
-            return error_json.get("code")
+            return error_json.get('code') or error_json.get('error_code') or error_json.get('status_code')
         return None
 
     def format_message(self) -> str:
