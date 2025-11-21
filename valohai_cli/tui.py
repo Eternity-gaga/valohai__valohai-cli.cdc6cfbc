@@ -45,10 +45,6 @@ class Flex(LayoutElement):
         "center": lambda content, width: content.center(width),
     }
 
-    def __init__(self, style: Optional[Dict[str, Any]] = None) -> None:
-        self.cells: List[dict] = []
-        self.style = style or {}
-
     def add(
         self,
         content: str = "",
@@ -96,6 +92,10 @@ class Flex(LayoutElement):
             row.append(click.style(aligned_content, reset=True, **style))
             used_width += width
         click.echo("".join(row))
+
+    def __init__(self, style: Optional[Dict[str, Any]] = None) -> None:
+        self.cells: List[dict] = []
+        self.style = style or {}
 
 
 class Layout:
