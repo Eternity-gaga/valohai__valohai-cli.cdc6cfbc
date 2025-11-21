@@ -62,11 +62,11 @@ class APISession(requests.Session):
             user_agent = f"{settings.api_user_agent_prefix} {user_agent}"
         return user_agent
 
-    def prepare_request(self, request: Request) -> PreparedRequest:
-        request.headers.setdefault("User-Agent", self.get_user_agent())
-        url_netloc: str = urlparse(request.url).netloc
-        if not url_netloc:
+    def prepare_request(self, request: Request) ->PreparedRequest:
+        """TODO: Implement this function"""
+        if not request.url.startswith(('http://', 'https://')):
             request.url = urljoin(self.base_url, request.url)
+        request.headers.setdefault('User-Agent', self.get_user_agent())
         return super().prepare_request(request)
 
     def request(self, method: str, url: str, **kwargs: Any) -> Response:  # type: ignore
