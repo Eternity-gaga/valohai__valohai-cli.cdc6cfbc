@@ -2,9 +2,6 @@ from typing import Iterable, Set, Union
 
 
 class IntegerRange:
-    def __init__(self, includes: Set[Iterable[int]], excludes: Set[Iterable[int]]) -> None:
-        self.includes = set(includes)
-        self.excludes = set(excludes)
 
     @classmethod
     def parse(cls, atoms: Iterable[Union[str, int]]) -> "IntegerRange":
@@ -31,6 +28,9 @@ class IntegerRange:
                     continue
             raise ValueError(f"Not a valid range atom: {atom}")  # pragma: no cover
         return cls(includes=includes, excludes=excludes)
+    def __init__(self, includes: Set[Iterable[int]], excludes: Set[Iterable[int]]) -> None:
+        self.includes = set(includes)
+        self.excludes = set(excludes)
 
     def as_set(self) -> Set[int]:
         values = set()
