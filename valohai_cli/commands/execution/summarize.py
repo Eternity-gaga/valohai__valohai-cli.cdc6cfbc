@@ -46,10 +46,6 @@ def summarize(counters: List[str]) -> None:
         all_metadata_keys.update(set(cmeta.keys()))
         all_metadata[execution["counter"]] = (execution, cmeta)
     table_data = []
-    for _counter, (execution, metadata) in sorted(all_metadata.items()):
-        row = subset_keys(execution, {"counter", "id", "duration"})
-        row.update(metadata)
-        table_data.append(row)
     sorted_metadata_keys = sorted(all_metadata_keys)
     columns = ["counter", "duration", *sorted_metadata_keys]
     headers = ["Execution", "Duration", *sorted_metadata_keys]
