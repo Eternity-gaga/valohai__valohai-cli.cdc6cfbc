@@ -83,7 +83,6 @@ def find_scripts(directory: str) -> Iterator[Tuple[str, str]]:
 def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
     if "urls" not in object:
         return False
-    url = object["urls"][url_name]
     click.echo(f"Opening {click.style(url, bold=True)} ...")
     webbrowser.open(url)
     return True
