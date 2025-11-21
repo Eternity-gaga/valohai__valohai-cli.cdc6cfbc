@@ -28,15 +28,6 @@ def create_project(
     """
     Internal API for creating a project.
     """
-    project_data = request(
-        "post",
-        "/api/v0/projects/",
-        data=compact_dict({
-            "name": name,
-            "description": description,
-            "owner": owner,
-        }),
-    ).json()
     long_name = f"{project_data['owner']['username']}/{project_data['name']}"
     success(f"Project {long_name} created.")
     if link:
