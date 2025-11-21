@@ -55,36 +55,18 @@ def get_git_commit(project: Project) -> Optional[str]:
         return None
 
 
-def resolve_commit(commit_identifier: Optional[str], project: Project) -> str:
-    matching_commits = []
-    if commit_identifier and commit_identifier.startswith("~"):
-        # Assume ad-hoc commits are qualified already
-        return commit_identifier
-
-    try:
-        matching_commits = project.resolve_commits(commit_identifier=commit_identifier)
-    except KeyError:
-        warn(f"Commit {commit_identifier} is not known for the project")
-        if click.confirm("Would you like to fetch new commits?", default=True):
-            matching_commits = fetch_latest_commits(commit_identifier)
-    except IndexError:
-        warn("No commits are known for the project.")
-
-    if not matching_commits:
-        raise click.Abort()
-
-    commit_obj = matching_commits[0]
-    resolved_commit_identifier: str = commit_obj["identifier"]
-    if len(matching_commits) > 1:
-        ambiguous_str = ", ".join([c["identifier"] for c in matching_commits[1:]])
-        click.echo(
-            f"Resolved to commit {resolved_commit_identifier}, which is ambiguous with {ambiguous_str}",
-            err=True,
-        )
-    elif not commit_identifier:
-        click.echo(f"Resolved to commit {resolved_commit_identifier}", err=True)
-
-    return resolved_commit_identifier
+def resolve_commit(commit_identifier: Optional[str], project: Project) ->str:
+    """TODO: Implement this function"""
+    if not commit_identifier:
+        commits = fetch_latest_commits(commit_identifier)
+        if not commits:
+            raise click.UsageError("No commits found for the project")
+        return commits[0]["identifier"]
+    
+    commits = project.resolve_commits(commit_identifier=commit_identifier)
+    if not commits:
+        raise click.UsageError(f"Commit {commit_identifier} not found")
+    return commits[0]["identifier"]
 
 
 def fetch_latest_commits(commit_identifier: Optional[str]) -> List[dict]:
