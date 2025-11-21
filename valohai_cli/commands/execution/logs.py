@@ -23,7 +23,6 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
     """
     project = get_project(require=True)
     assert project
-    execution = project.get_execution_from_counter(counter=counter)
     accepted_streams = {
         v
         for v in [
@@ -34,7 +33,6 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
         if v
     }
     lm = LogManager(execution)
-    limit = 0 if all else None
     while True:
         events_response = lm.fetch_events(limit=limit)
         events = events_response["events"]
@@ -60,8 +58,6 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
                     err=True,
                 )
                 break
-            # Fetch less on subsequent queries
-            limit = 100
             time.sleep(1)
         else:
             break
