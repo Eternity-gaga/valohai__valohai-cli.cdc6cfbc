@@ -9,9 +9,10 @@ class ErrorFormatter:
     indent = "  "
     generic_dict_keys = ["non_field_errors", "detail", "error"]
 
-    def __init__(self) -> None:
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
         self.buffer: List[str] = []
-        self.level: int = 0
+        self.level = 0
 
     def write(self, prefix: str, line: str) -> None:
         indent_str = self.indent * self.level
