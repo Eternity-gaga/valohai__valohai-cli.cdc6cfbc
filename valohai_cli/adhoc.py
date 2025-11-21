@@ -81,7 +81,6 @@ def create_adhoc_commit_from_tarball(
     :return: Commit response object from API
     """
     yaml_path = yaml_path or project.get_yaml_path()
-    commit_obj = _get_pre_existing_commit(tarball, project.id)
     if commit_obj:
         success(f"Ad-hoc code {commit_obj['identifier']} already uploaded")
     else:
