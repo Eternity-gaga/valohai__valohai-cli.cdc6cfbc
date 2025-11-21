@@ -22,13 +22,23 @@ class EnsureClickHelpWalker(ast.NodeVisitor):
         for deco in node.decorator_list:
             self.process_decorator(deco)
 
-    def process_decorator(self, deco: ast.AST) -> None:
+    def process_decorator(self, deco: ast.AST) ->None:
+        """TODO: Implement this function"""
         if isinstance(deco, ast.Call):
-            deco_name = stringify_name(deco.func)
-            if deco_name in ("click.option",):
-                kwargs = {stringify_name(kw.arg): kw.value for kw in deco.keywords}
-                if "help" not in kwargs:
-                    self.add_message(deco, "missing `help=`")
+            # Check if this is a click.command() decorator
+            func = deco.func
+            if stringify_name(func) in ('click.command', 'command'):
+                # Check if there's a help parameter
+                has_help = False
+                for kw in deco.keywords:
+                    if kw.arg == 'help':
+                        has_help = True
+                        break
+                if not has_help:
+                    self.add_message(deco, "Click command missing help parameter")
+        elif isinstance(deco, ast.Name) and deco.id == 'command':
+            # Handle bare @command case
+            self.add_message(deco, "Click command missing help parameter")
 
 
 def process_file(filename: str) -> List[str]:
