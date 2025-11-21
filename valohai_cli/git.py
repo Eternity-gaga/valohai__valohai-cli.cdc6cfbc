@@ -60,7 +60,7 @@ def get_file_at_commit(directory: str, commit: str, path: str) -> bytes:
     return check_git_output(args, directory)
 
 
-def expand_commit_id(directory: str, commit: str) -> str:
+def expand_commit_id(directory: str, commit: str) ->str:
     """
     Expand the possibly abbreviated (or otherwise referred to, i.e. "HEAD")
     commit ID, and verify it exists.
@@ -69,4 +69,5 @@ def expand_commit_id(directory: str, commit: str) -> str:
     :param commit: Commit ID
     :return: Expanded commit ID.
     """
-    return check_git_output(["git", "rev-parse", "--verify", commit], directory).decode().strip()
+    args = ["git", "rev-parse", "--verify", f"{commit}^{{commit}}"]
+    return check_git_output(args, directory).strip().decode()
