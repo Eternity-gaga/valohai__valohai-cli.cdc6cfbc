@@ -187,22 +187,28 @@ def get_docker_image_size(image: str) -> Optional[int]:
     return None
 
 
-def export_docker_images(
-    project: Project,
-    destination: str,
-    commit: Optional[str],
-    extra_docker_images: Iterable[str] = (),
-) -> None:
-    commit = expand_commit_id(project.directory, commit=(commit or "HEAD"))
-    docker_images = {step.image for step in project.get_config(commit).steps.values()}
-    docker_images |= set(extra_docker_images)
-    n = len(docker_images)
-    for i, image in enumerate(docker_images, 1):
-        output_path = os.path.join(destination, sanitize_filename(f"docker-{image}.tar"))
-        if image not in extra_docker_images:
-            print_parcel_progress(f"::: Pulling image {i}/{n} ({image})")
-            subprocess.check_call(["docker", "pull", image])
-        print_parcel_progress(f"::: Exporting image {i}/{n} ({image})")
+def export_docker_images(project: Project, destination: str, commit:
+    Optional[str], extra_docker_images: Iterable[str]=()) ->None:
+    """Export all Docker images required by the project to the destination directory."""
+    docker_images = set(extra_docker_images)
+    
+    if commit:
+        commit_id = expand_commit_id(project.directory, commit)
+        print_parcel_progress(f"Looking up Docker images from commit {commit_id}")
+        config = project.get_config(commit_id)
+        for step in config.steps.values():
+            if step.image:
+                docker_images.add(step.image)
+    
+    if not docker_images:
+        print_parcel_progress("No Docker images to export")
+        return
+    
+    print_parcel_progress(f"Exporting {len(docker_images)} Docker images")
+    for i, image in enumerate(sorted(docker_images), 1):
+        output_filename = f"docker-{sanitize_filename(image)}.tar"
+        output_path = os.path.join(destination, output_filename)
+        print_parcel_progress(f"Exporting image {i}/{len(docker_images)}: {image}")
         export_docker_image(image, output_path)
 
 
