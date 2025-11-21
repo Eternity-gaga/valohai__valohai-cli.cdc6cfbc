@@ -200,7 +200,6 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
 
 def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsage, Iterable[Tuple[str, str]]]:
     git_usage, ftup_gen = _get_files_inner(dir, allow_git=allow_git)
-    vhignore_path = os.path.join(dir, ".vhignore")
 
     if os.path.isfile(vhignore_path):
         with open(vhignore_path) as vhignore_file:
