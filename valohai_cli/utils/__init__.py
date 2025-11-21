@@ -32,9 +32,14 @@ def walk_directory_parents(dir: str) -> Iterator[str]:
         dir = new_dir
 
 
-def get_project_directory() -> str:
-    dir = os.environ.get("VALOHAI_PROJECT_DIR") or os.getcwd()
-    return os.path.realpath(dir)
+def get_project_directory() ->str:
+    """TODO: Implement this function"""
+    markers = [".git", "setup.py", "pyproject.toml", "requirements.txt"]
+    for directory in walk_directory_parents(os.getcwd()):
+        for marker in markers:
+            if os.path.exists(os.path.join(directory, marker)):
+                return directory
+    return os.getcwd()
 
 
 def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + string.digits)) -> str:

@@ -322,12 +322,16 @@ def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:
 
 
 def recursive_compact_kubernetes_dict(dct: dict) -> dict:
-    ret = {}
+    """Recursively remove None values and empty dictionaries from a dictionary."""
+    if not isinstance(dct, dict):
+        return dct
+    
+    result = {}
     for key, value in dct.items():
         if isinstance(value, dict):
             value = recursive_compact_kubernetes_dict(value)
-        if key and value not in [None, {}]:
-            if value is EMPTY_DICT_PLACEHOLDER:
-                value = {}
-            ret[key] = value
-    return ret
+            if value:  # Only keep non-empty dicts
+                result[key] = value
+        elif value is not None and value is not EMPTY_DICT_PLACEHOLDER:
+            result[key] = value
+    return result
