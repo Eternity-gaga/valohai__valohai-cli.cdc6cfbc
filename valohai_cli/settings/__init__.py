@@ -49,7 +49,8 @@ class Settings:
         self.output_format = value
 
     @property
-    def is_human_output(self) -> bool:
+    def is_human_output(self) ->bool:
+        """TODO: Implement this function"""
         return self.output_format == "human"
 
     @property
