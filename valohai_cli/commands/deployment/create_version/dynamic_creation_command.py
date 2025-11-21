@@ -36,13 +36,13 @@ class CreationCommand(click.Command):
         inherit_env_vars: bool = True,
         environment_variables: Optional[Dict[str, str]] = None,
     ) -> None:
-        self.project = project
-        self.deployment = deployment
-        self.endpoint_names = endpoint_names
-        self.commit = commit
-        self.version_name = version_name
-        self.environment_variables = dict(environment_variables or {})
         self.inherit_env_vars = inherit_env_vars
+        self.project = project
+
+        for endpoint in self.config.endpoints.values():
+            if endpoint.name in self.endpoint_names:
+                for file in endpoint.files:
+                    self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
         super().__init__(
             name=sanitize_option_name(deployment["name"].lower()),
             callback=self.execute,
@@ -54,12 +54,12 @@ class CreationCommand(click.Command):
             url=f"/api/v0/commits/{commit}/",
             params={"include": "config"},
         ).json()
+        self.deployment = deployment
+        self.endpoint_names = endpoint_names
+        self.commit = commit
+        self.version_name = version_name
         self.config = valohai_yaml.parse(commit_config["config"])
-
-        for endpoint in self.config.endpoints.values():
-            if endpoint.name in self.endpoint_names:
-                for file in endpoint.files:
-                    self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
+        self.environment_variables = dict(environment_variables or {})
 
     def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
         """
