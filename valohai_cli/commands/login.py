@@ -158,27 +158,29 @@ def do_user_pass_login(
             raise
 
 
-def do_interactive_token_login(
-    *,
-    host: str,
-    verify_ssl: Union[bool, str] = True,
-    login_error_code: Optional[str] = None,
-) -> str:
-    banner(
+def do_interactive_token_login(*, host: str, verify_ssl: Union[bool, str]=
+    True, login_error_code: Optional[str]=None) ->str:
+    """Guide user through getting an API token interactively."""
+    token_url = urljoin(host, "/account/tokens/")
+    info(
         TOKEN_LOGIN_HELP.format(
-            code=login_error_code or "(unknown)",
-            host=click.style(host, bold=True),
-            token_url=click.style(urljoin(host, "/auth/tokens/"), bold=True),
-        ),
+            code=login_error_code or "unknown",
+            host=host,
+            token_url=token_url,
+        )
     )
     while True:
-        token = click.prompt("Enter generated token", hide_input=True)
+        token = click.prompt("Please paste your token here", hide_input=True).strip()
+        if not token:
+            error("Token cannot be empty")
+            continue
         try:
             verify_token(host=host, token=token, verify_ssl=verify_ssl)
-        except APIError as ae:
-            error(f"That didn't work: {ae}")
-            continue
-        return token
+            return token
+        except Exception as exc:
+            error(f"Token verification failed: {exc}")
+            if not click.confirm("Try again with a different token?"):
+                raise Exit(1)
 
 
 def validate_host(host: Optional[str]) -> str:
