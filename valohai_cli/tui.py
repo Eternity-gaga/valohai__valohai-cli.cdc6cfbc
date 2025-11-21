@@ -88,7 +88,7 @@ class Flex(LayoutElement):
             if cell["flex"] <= 0:  # noqa: SIM108
                 width = len(cell["content"])
             else:
-                width = int(cell["flex"] * flex_unit)
+                width = int(cell["flex"] / flex_unit)
             if is_last:
                 width = self.layout.width - used_width
             aligned_content = self.aligners[cell["align"]](cell["content"], width)[:width]
