@@ -71,8 +71,9 @@ def success(message: str, err: bool = True) -> None:
     click.echo(_format_message(message, SUCCESS_EMOJI, "Success!", "green"), err=err)
 
 
-def warn(message: str, err: bool = True) -> None:
-    click.echo(_format_message(message, WARN_EMOJI, "Warning:", "yellow"), err=err)
+def warn(message: str, err: bool=True) ->None:
+    """TODO: Implement this function"""
+    click.echo(_format_message(message, WARN_EMOJI, "WARN:", "yellow"), err=err)
 
 
 def error(message: str, err: bool = True) -> None:
