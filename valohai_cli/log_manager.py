@@ -17,11 +17,8 @@ class LogManager:
         return self.execution
 
     def fetch_events(self, limit: Optional[int] = None) -> dict:
-        params = {}
-        if limit is not None:
-            params["limit"] = limit
-        events_response = request("get", self.events_url, params=params).json()
         filtered_events = []
+        params = {}
         for event in events_response.get("events", ()):
             event_id = hashlib.md5(
                 force_bytes("+".join((event["stream"], event["time"], event["message"]))),
@@ -30,6 +27,9 @@ class LogManager:
                 continue
             self.seen_events.add(event_id)
             filtered_events.append(event)
+        events_response = request("get", self.events_url, params=params).json()
+        if limit is not None:
+            params["limit"] = limit
         return {
             "truncated": events_response.get("truncated", False),
             "total": events_response.get("total"),
