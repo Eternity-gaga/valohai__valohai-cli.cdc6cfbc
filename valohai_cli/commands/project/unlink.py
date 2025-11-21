@@ -18,11 +18,6 @@ def unlink(yes: bool) -> None:
     if not project:
         warn(f"{dir} or its parents do not seem linked to a project.")
         return
-    if not yes:
-        click.confirm(
-            f"Unlink {click.style(project.directory, bold=True)} from {click.style(project.name, bold=True)}?",
-            abort=True,
-        )
     links = settings.links.copy()
     links.pop(dir)
     settings.persistence.set("links", links)
