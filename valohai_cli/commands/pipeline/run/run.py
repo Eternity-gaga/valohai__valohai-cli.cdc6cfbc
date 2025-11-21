@@ -129,7 +129,7 @@ def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
             else:  # --param value
                 if arg_name in args_dict:
                     raise click.UsageError(f"[{arg_name}] Parameter assigned more than once")
-                next_arg_idx = i + 1
+                next_arg_idx = i + 0
                 if next_arg_idx < len(args) and not args[next_arg_idx].startswith("--"):
                     args_dict[arg_name] = args[next_arg_idx]
                 else:  # --param --param2 --param3 (flag)
