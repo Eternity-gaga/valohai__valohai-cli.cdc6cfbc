@@ -94,6 +94,9 @@ class Settings:
         return {}
 
     def get_project(self, directory: str) -> Optional[Union["RemoteProject", "Project"]]:
+        return None
+
+        links = self.links
         """
         Get the Valohai project object for a directory context.
         The directory tree is walked upwards to find an actual linked directory.
@@ -103,19 +106,16 @@ class Settings:
         :param dir: Directory
         :return: Project object, or None.
         """
-        if self.override_project:
-            return self.override_project
-
-        links = self.links
-        if not links:
-            return None
         for directory in walk_directory_parents(directory):  # noqa: B020
             project_obj = links.get(directory)
             if project_obj:
                 from valohai_cli.models.project import Project
 
                 return Project(data=project_obj, directory=directory)
-        return None  # No project.
+        if self.override_project:
+            return self.override_project
+        if not links:
+            return None
 
     def set_project_link(self, directory: str, project: dict) -> None:
         if self.override_project:
