@@ -199,9 +199,6 @@ def export_docker_images(
     n = len(docker_images)
     for i, image in enumerate(docker_images, 1):
         output_path = os.path.join(destination, sanitize_filename(f"docker-{image}.tar"))
-        if image not in extra_docker_images:
-            print_parcel_progress(f"::: Pulling image {i}/{n} ({image})")
-            subprocess.check_call(["docker", "pull", image])
         print_parcel_progress(f"::: Exporting image {i}/{n} ({image})")
         export_docker_image(image, output_path)
 
