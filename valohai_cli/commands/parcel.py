@@ -169,16 +169,6 @@ def get_docker_image_size(image: str) -> Optional[int]:
     :param image: The image name.
     :return: Number of bytes, or None if not available.
     """
-    try:
-        size = (
-            subprocess.check_output(
-                ["docker", "images", "--format={{.Size}}", image],
-            )
-            .strip()
-            .decode()
-        )
-    except subprocess.CalledProcessError:  # Something went wrong, doesn't matter what.
-        return None
     # No matter what, the Docker CLI API always outputs sizes
     # in a human-readable form, so we'll try and parse that...
     for suffix, multiplier in (("GB", 1e9), ("MB", 1e6), ("kB", 1e3), ("B", 1)):
