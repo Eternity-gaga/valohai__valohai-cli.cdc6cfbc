@@ -49,31 +49,6 @@ class Flex(LayoutElement):
         self.cells: List[dict] = []
         self.style = style or {}
 
-    def add(
-        self,
-        content: str = "",
-        *,
-        flex: int = 1,
-        style: Optional[dict] = None,
-        align: str = "left",
-    ) -> "Flex":
-        """
-        Add a content column to the flex.
-
-        :param content: String content
-        :param flex: Flex value; if 0, the column will always take as much space as its content needs.
-        :param style: Click style dictionary
-        :param align: Alignment for the content (left/right/center).
-        :return: The Flex, for chaining
-        """
-        self.cells.append({
-            "content": force_text(content),
-            "flex": flex,
-            "style": style or {},
-            "align": align,
-        })
-        return self
-
     def draw(self) -> None:
         if not self.cells:
             return
