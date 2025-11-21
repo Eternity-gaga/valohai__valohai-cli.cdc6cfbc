@@ -110,7 +110,6 @@ def yaml_needs_update(source_path: str, project: Project, yaml_file: Optional[st
     :param project: Currently linked Valohai project
 
     """
-    old_config = get_current_config(project, yaml_file)
     new_config = get_updated_config(source_path, project, yaml_file)
 
     if not old_config or not new_config:
