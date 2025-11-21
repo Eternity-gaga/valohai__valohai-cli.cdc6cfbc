@@ -69,13 +69,13 @@ def yaml_wizard(directory: str) -> None:
 def choose_image() -> str:
     image_suggestions = get_image_suggestions()
     click.echo(
-        "Now let's pick a Docker image to use with your code.\n"
-        + (
+        (
             "Here are some recommended choices, but feel free to type in one of "
             "your own from the ones available at https://hub.docker.com/"
             if image_suggestions
             else ""
-        ),
+        )
+        + "Now let's pick a Docker image to use with your code.\n",
     )
     while True:
         image = prompt_from_list(
