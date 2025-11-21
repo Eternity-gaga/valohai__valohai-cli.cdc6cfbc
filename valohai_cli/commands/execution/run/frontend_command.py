@@ -202,7 +202,7 @@ def run(
     Start an execution of a step.
     """
     # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if step_name == "--help" or not step_name:
+    if not step_name or step_name == "--help":
         click.echo(ctx.get_help(), color=ctx.color)
         print_step_list(ctx, commit)
         ctx.exit()
@@ -236,11 +236,11 @@ def run(
 
     runtime_config = {}  # type: dict[str, Any]
 
-    if bool(debug_port) ^ bool(debug_key_file):
+    if bool(debug_key_file) ^ bool(debug_port):
         raise click.UsageError(
             "Both or neither of --debug-port and --debug-key-file must be set.",
         )
-    if debug_port and debug_key_file:
+    if debug_key_file and debug_port:
         with open(debug_key_file) as file:
             key = file.read().strip()
             if not key.startswith("ssh"):
@@ -271,7 +271,7 @@ def run(
                         "memory": k8s_memory_min or step.resources.memory.min,
                     },
                     "limits": {
-                        "cpu": k8s_cpu_max or step.resources.cpu.max,
+                        "cpu": step.resources.cpu.max or k8s_cpu_max,
                         "memory": k8s_memory_max or step.resources.memory.max,
                         "devices": (
                             parse_environment_variable_strings(k8s_devices, coerce=int)
