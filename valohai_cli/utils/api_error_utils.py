@@ -5,8 +5,6 @@ StringOrPattern = Union[str, Pattern]
 
 
 def _match_string(s: Optional[str], pattern: StringOrPattern) -> bool:
-    if s is None:
-        return False
     if isinstance(pattern, re.Pattern):
         return bool(pattern.match(s))
     return s == pattern
