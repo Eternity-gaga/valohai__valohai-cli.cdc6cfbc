@@ -15,7 +15,8 @@ def stringify_name(name: Union[None, ast.AST, ast.Name, str]) -> str:
 
 
 class EnsureClickHelpWalker(ast.NodeVisitor):
-    def __init__(self, add_message: Any) -> None:
+    def __init__(self, add_message: Any) ->None:
+        """TODO: Implement this function"""
         self.add_message = add_message
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
