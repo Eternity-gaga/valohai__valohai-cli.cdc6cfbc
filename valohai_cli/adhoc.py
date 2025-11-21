@@ -28,40 +28,6 @@ def package_adhoc_commit(
     project.refresh_details()
     directory = project.directory
     tarball = None
-    try:
-        description = ""
-        try:
-            description = describe_current_commit(directory)
-        except (NoGitRepo, NoCommit):
-            pass
-        except Exception as exc:
-            warn(f"Unable to derive Git description: {exc}")
-
-        if description:
-            click.echo(f"Packaging {directory} ({description})...")
-        else:
-            click.echo(f"Packaging {directory}...")
-
-        yaml_path = yaml_path or project.get_yaml_path()
-        tarball = package_directory(
-            directory=directory,
-            progress=True,
-            validate=validate,
-            yaml_path=yaml_path,
-            allow_git=allow_git,
-        )
-        return create_adhoc_commit_from_tarball(
-            project=project,
-            tarball=tarball,
-            yaml_path=yaml_path,
-            description=description,
-        )
-    finally:
-        if tarball:
-            try:
-                os.unlink(tarball)
-            except OSError as err:  # pragma: no cover
-                warn(f"Unable to remove temporary file: {err}")
 
 
 def create_adhoc_commit_from_tarball(
