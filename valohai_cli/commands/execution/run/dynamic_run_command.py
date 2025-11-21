@@ -45,79 +45,6 @@ class RunCommand(click.Command):
         "flag": click.BOOL,
     }
 
-    def __init__(
-        self,
-        project: Project,
-        step: Step,
-        commit: str,
-        environment: Optional[str] = None,
-        image: Optional[str] = None,
-        title: Optional[str] = None,
-        watch: bool = False,
-        open_browser: bool = False,
-        download_directory: Optional[str] = None,
-        environment_variables: Optional[Dict[str, str]] = None,
-        tags: Optional[Sequence[str]] = None,
-        runtime_config: Optional[dict] = None,
-        runtime_config_preset: Optional[str] = None,
-        ssh: bool = False,
-        priority: Optional[int] = None,
-    ) -> None:
-        """
-        Initialize the dynamic run command.
-
-        :param environment_variables:
-        :param project: Project object
-        :param step: YAML step object
-        :param commit: Commit identifier
-        :param environment: Environment identifier (slug or UUID)
-        :param environment_variables: Mapping of environment variables
-        :param tags: Tags to apply
-        :param watch: Whether to chain to `exec watch` afterward
-        :param image: Image override
-        :param download_directory: Where to (if somewhere) to download execution outputs (sync mode)
-        :param runtime_config: Runtime config dict
-        :param runtime_config_preset: Runtime config preset identifier (UUID)
-        :param ssh: Whether to chain to `exec ssh` afterward
-        """
-        assert isinstance(step, Step)
-        self.project = project
-        self.step = step
-        self.commit = commit
-        self.environment = environment
-        self.image = image
-        self.watch = bool(watch)
-        self.open_browser = bool(open_browser)
-        self.download_directory = download_directory
-        self.title = title
-        self.environment_variables = dict(environment_variables or {})
-        self.tags = list(tags or [])
-        self.runtime_config = dict(runtime_config or {})
-        self.runtime_config_preset = runtime_config_preset
-        self.ssh = ssh
-        self.priority = priority
-        super().__init__(
-            name=sanitize_option_name(step.name.lower()),
-            callback=self.execute,
-            epilog="Multiple styled parameters: --my-parameter=value1 --my-parameter=value2\n\n"
-            "Multiple files per input: --my-input=myurl --my-input=myotherurl",
-            add_help_option=True,
-        )
-        self.params.append(
-            click.Option(
-                ["--parameter-file"],
-                type=click.Path(exists=True, dir_okay=False),
-                help="Read parameter values from JSON/YAML file",
-            ),
-        )
-        for parameter in step.parameters.values():
-            self.params.append(self.convert_param_to_option(parameter))
-        for input in step.inputs.values():
-            self.params.append(self.convert_input_to_option(input))
-        for name, value in step.environment_variables.items():
-            if name not in self.environment_variables and value.default is not None:
-                self.environment_variables[name] = value.default
-
     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
         opts_by_group = collections.defaultdict(list)
         for param in self.get_params(ctx):
@@ -128,27 +55,6 @@ class RunCommand(click.Command):
         for group_name, opts in sorted(opts_by_group.items(), key=lambda pair: (pair[0] or "")):
             with formatter.section(group_name or "Options"):
                 formatter.write_dl(opts)
-
-    def convert_param_to_option(self, parameter: Parameter) -> Option:
-        """
-        Convert a Parameter into a click Option.
-        """
-        assert isinstance(parameter, Parameter)
-        help = parameter.description
-        is_multiple = parameter.multiple is not None
-        if is_multiple:
-            help = "(Multiple) " + (help or "")
-        option = click.Option(
-            param_decls=list(generate_sanitized_options(parameter.name)),
-            required=False,  # This is done later
-            default=parameter.default,
-            help=help,
-            type=self.parameter_type_map.get(parameter.type, click.STRING),
-            multiple=is_multiple,
-        )
-        option.name = f"~{parameter.name}"  # Tildify so we can pick these out of kwargs easily
-        option.help_group = "Parameter Options"  # type: ignore[attr-defined]
-        return option
 
     @staticmethod
     def convert_input_to_option(input: Input) -> Option:
