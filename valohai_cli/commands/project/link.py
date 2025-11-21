@@ -48,11 +48,6 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
     def nonlist_validator(answer: str) -> Any:
         if answer.startswith("c"):
             raise NewProjectInstead()
-
-    prompt = (
-        f"Which project would you like to link with {click.style(dir, bold=True)}?\n"
-        f"Enter [c] to create a new project."
-    )
     has_multiple_owners = len({p.get("owner", {}).get("id") for p in projects}) > 1
 
     def project_name_formatter(project: dict) -> str:
