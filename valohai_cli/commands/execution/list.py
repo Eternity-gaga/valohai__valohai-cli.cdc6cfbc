@@ -49,12 +49,8 @@ def list(status: str, count: int, deleted: bool, owned: bool) -> None:
         "ordering": "-counter",
         "deleted": "false",
     }
-    if status:
-        params["status"] = set(status)
     if deleted:
         params["deleted"] = deleted
-    if owned and settings.user:
-        params["creator"] = settings.user["id"]
     executions = request("get", "/api/v0/executions/", params=params).json()["results"]
     if settings.output_format == "json":
         return print_json(executions)
