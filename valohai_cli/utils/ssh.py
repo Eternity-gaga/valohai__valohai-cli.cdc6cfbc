@@ -30,16 +30,6 @@ def make_ssh_connection(address: str, port: int, private_key_path: str) -> None:
         raise FileNotFoundError(
             "SSH command not found. Ensure SSH is installed and available in your PATH.",
         )
-    ssh_command = [
-        ssh_path,
-        "-i",
-        private_key_path,
-        f"root@{address}",
-        "-p",
-        str(port),
-        "-t",
-        "/bin/bash",
-    ]
     subprocess.run(ssh_command)
 
 
