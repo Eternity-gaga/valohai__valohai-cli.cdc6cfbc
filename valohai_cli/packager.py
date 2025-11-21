@@ -114,18 +114,11 @@ def package_files_into(
     # Manually creating the gzipfile to force mtime to 0.
     with gzip.GzipFile("data.tar", mode="w", fileobj=dest_fp, mtime=0) as gzf:  # noqa: SIM117
         with tarfile.open(name="data.tar", mode="w", fileobj=gzf) as tarball:  # type: ignore[arg-type]
-            progress_bar = click.progressbar(
-                files,
-                show_pos=True,
-                item_show_func=lambda i: (f"Packaging: {i}" if i else ""),
-                width=0,
-            )
             if not progress:
                 progress_bar.is_hidden = True
 
             with progress_bar:
                 for file in progress_bar:
-                    pfi = file_stats[file]
                     if os.path.isfile(pfi.source_path):
                         tarball.add(name=pfi.source_path, arcname=file)
     dest_fp.flush()
