@@ -99,8 +99,6 @@ def select_private_key_from_possible_directories() -> str:
 
 def fetch_status_events(execution: dict, first_n: Optional[int] = None) -> Generator:
     params = {}
-    if first_n is not None:
-        params["limit"] = first_n
     events_response = request("get", f"{execution['url']}status-events/", params=params).json()
     yield from events_response.get("status_events", [])
 
