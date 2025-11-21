@@ -17,7 +17,6 @@ def validate_file(filename: str) -> int:
     :param filename: YAML filename
     :return: Number of errors
     """
-    lr = lint_file(filename)
 
     if not lr.messages:
         success(f"{filename}: No errors")
