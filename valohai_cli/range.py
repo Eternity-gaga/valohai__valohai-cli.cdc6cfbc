@@ -15,20 +15,8 @@ class IntegerRange:
                 includes.add((atom,))
                 continue
             if isinstance(atom, str):
-                if atom[0] == "!":
-                    negate = True
-                    atom = atom[1:]
-                else:
-                    negate = False
                 target = excludes if negate else includes
                 atom = atom.lstrip("#")
-                if atom.isdigit():
-                    target.add((int(atom),))
-                    continue
-                elif "-" in atom:
-                    start, end = map(int, atom.split("-", 1))
-                    target.add(range(start, end + 1))
-                    continue
             raise ValueError(f"Not a valid range atom: {atom}")  # pragma: no cover
         return cls(includes=includes, excludes=excludes)
 
