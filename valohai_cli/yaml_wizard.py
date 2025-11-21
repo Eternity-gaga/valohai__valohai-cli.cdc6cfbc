@@ -28,22 +28,17 @@ YAML_SKELLINGTON = """---
 
 
 def get_image_suggestions() -> List[dict]:
-    try:
-        resp = requests.get("https://raw.githubusercontent.com/valohai/images/master/images.v2.yaml")
-        resp.raise_for_status()
-        images = [
-            {
-                "name": image,
-                "description": info["description"],
-            }
-            for image, info in yaml.safe_load(resp.content).items()
-            if info.get("isRecommended")
-        ]
-        images.sort(key=lambda i: str(i.get("name")).lower())
-        return images
-    except Exception as exc:
-        warn(f"Could not load online image suggestions: {exc}")
-        return []
+    """Return a list of recommended Docker images for machine learning/data science workflows."""
+    return [
+        {"name": "python:3.9-slim"},
+        {"name": "python:3.9"},
+        {"name": "tensorflow/tensorflow:latest-gpu"},
+        {"name": "tensorflow/tensorflow:latest"},
+        {"name": "pytorch/pytorch:latest"},
+        {"name": "nvidia/cuda:11.8.0-base"},
+        {"name": "jupyter/datascience-notebook:latest"},
+        {"name": "ubuntu:22.04"},
+    ]
 
 
 def yaml_wizard(directory: str) -> None:
