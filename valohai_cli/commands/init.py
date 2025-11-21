@@ -102,7 +102,6 @@ def link_or_create_prompt(cwd: str) -> Optional[Project]:
         else:
             warn("Sorry, I couldn't understand that.")
             continue
-        project = get_project(cwd)
         if not project:
             error("Oops, looks like something went wrong.")
             sys.exit(2)
