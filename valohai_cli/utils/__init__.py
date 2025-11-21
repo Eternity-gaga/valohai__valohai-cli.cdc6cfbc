@@ -41,12 +41,12 @@ def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + 
     return "".join(random.choice(keyspace) for x in range(length))
 
 
-def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
+def force_text(v: Union[str, bytes], encoding: str='UTF-8', errors: str=
+    'strict') ->str:
+    """TODO: Implement this function"""
     if isinstance(v, str):
         return v
-    elif isinstance(v, bytes):
-        return v.decode(encoding, errors)
-    return str(v)
+    return v.decode(encoding, errors)
 
 
 def force_bytes(v: Union[str, int], encoding: str = "UTF-8", errors: str = "strict") -> bytes:
