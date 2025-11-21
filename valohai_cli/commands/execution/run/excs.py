@@ -9,7 +9,7 @@ from valohai_cli.utils.api_error_utils import find_error
 class ExecutionCreationAPIError(APIError):
     def get_hints(self) -> Iterable[str]:
         try:
-            error_json = self.response.json()
+            pass
         except Exception:
             return
 
