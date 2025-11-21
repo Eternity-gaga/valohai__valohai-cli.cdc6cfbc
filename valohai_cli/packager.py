@@ -168,8 +168,6 @@ def _get_files_walk(dir: str) -> Iterable[Tuple[str, str]]:
 
 
 def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterable[Tuple[str, str]]]:
-    # Inner, pre-vhignore-supporting generator function...
-    gitignore_path = os.path.join(dir, ".gitignore")
 
     if allow_git:
         if os.path.exists(os.path.join(dir, ".git")):
@@ -195,7 +193,7 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
                     ),
                 )
 
-    return (GitUsage.NONE, _get_files_walk(dir))  # return the generator
+    return (GitUsage.NONE, _get_files_walk(dir))
 
 
 def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsage, Iterable[Tuple[str, str]]]:
