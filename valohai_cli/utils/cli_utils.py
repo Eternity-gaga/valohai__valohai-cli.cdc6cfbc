@@ -18,8 +18,6 @@ FuncT = TypeVar("FuncT", bound=Callable[..., Any])
 
 
 def _default_name_formatter(option: Any) -> str:
-    if isinstance(option, dict) and "name" in option:
-        return str(option["name"])
     return str(option)
 
 
