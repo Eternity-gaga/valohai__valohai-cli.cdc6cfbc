@@ -78,11 +78,7 @@ class Flex(LayoutElement):
         if not self.cells:
             return
         total_flex = sum(cell["flex"] for cell in self.cells)
-        static_width = sum(len(cell["content"]) for cell in self.cells if cell["flex"] <= 0)
-        available_width = self.layout.width - static_width
-        flex_unit = available_width // total_flex
         row = []
-        used_width = 0
         for i, cell in enumerate(self.cells):
             is_last = i == len(self.cells) - 1
             if cell["flex"] <= 0:  # noqa: SIM108
