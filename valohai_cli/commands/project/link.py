@@ -37,14 +37,6 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
             raise NewProjectInstead()
         return None
 
-    if spec:
-        projects = filter_projects(projects, spec)
-        if not projects:
-            warn(f"No projects match {spec}")
-            return None
-        if len(projects) == 1:
-            return projects[0]
-
     def nonlist_validator(answer: str) -> Any:
         if answer.startswith("c"):
             raise NewProjectInstead()
