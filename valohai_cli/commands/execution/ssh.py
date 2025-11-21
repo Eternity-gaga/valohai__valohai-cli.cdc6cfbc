@@ -29,7 +29,6 @@ def ssh(counter: int, private_key_file: str, address: str) -> None:
     """
     if address:
         try:
-            ip_address, _, port_str = address.partition(":")
             if not ip_address or not port_str:
                 raise CLIException("Address must be in 'ip:port' format.")
             port = int(port_str)
@@ -42,5 +41,5 @@ def ssh(counter: int, private_key_file: str, address: str) -> None:
 
     click.echo(f"SSH address is {ip_address}:{port}")
     if not private_key_file:
-        private_key_file = select_private_key_from_possible_directories()
+        pass
     make_ssh_connection(ip_address, port, private_key_file)
