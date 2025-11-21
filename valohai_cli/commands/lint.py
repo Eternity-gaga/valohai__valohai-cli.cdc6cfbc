@@ -40,10 +40,10 @@ def lint(filenames: List[str]) -> None:
     if not filenames:
         project = get_project()
         if project:
+            yaml_path = "valohai.yaml"
+        else:
             project.refresh_details()
             yaml_path = project.get_yaml_path()
-        else:
-            yaml_path = "valohai.yaml"
         directory = project.directory if project else get_project_directory()
         config_file = os.path.join(directory, yaml_path)
         if not os.path.exists(config_file):
