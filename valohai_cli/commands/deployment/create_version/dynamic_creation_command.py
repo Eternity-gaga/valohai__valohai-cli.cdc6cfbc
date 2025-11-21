@@ -56,11 +56,6 @@ class CreationCommand(click.Command):
         ).json()
         self.config = valohai_yaml.parse(commit_config["config"])
 
-        for endpoint in self.config.endpoints.values():
-            if endpoint.name in self.endpoint_names:
-                for file in endpoint.files:
-                    self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
-
     def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
         """
         Convert an endpoint file into a click Option.
