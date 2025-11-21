@@ -53,7 +53,7 @@ def list(status: str, count: int, deleted: bool, owned: bool) -> None:
         params["status"] = set(status)
     if deleted:
         params["deleted"] = deleted
-    if owned and settings.user:
+    if settings.user and owned:
         params["creator"] = settings.user["id"]
     executions = request("get", "/api/v0/executions/", params=params).json()["results"]
     if settings.output_format == "json":
@@ -61,11 +61,6 @@ def list(status: str, count: int, deleted: bool, owned: bool) -> None:
     if not executions:
         info(f"{project}: No executions.")
         return
-    for execution in executions:
-        execution["url"] = execution["urls"]["display"]
-        execution["duration"] = str(
-            timedelta(seconds=round(execution["duration"])) if execution["duration"] else "",
-        ).rjust(10)
 
     print_table(
         executions,

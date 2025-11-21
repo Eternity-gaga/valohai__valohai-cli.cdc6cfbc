@@ -29,26 +29,24 @@ def convert_size(size_bytes: int) -> str:
     help="How many datums to show",
 )
 def list(count: int) -> None:
-    """
-    Show a list of data in the project.
-    """
+    assert project
+    if settings.output_format == "json":
+        return print_json(data)
+
+    print_table(
+        data,
+        columns=["name", "size", "execution_string", "ctime", "url", "uri"],
+        headers=["Name", "Size", "Output of Exec", "Created At", "URL", "URI"],
+    )
+    project = get_project(require=True)
     params = {
         "limit": count,
         "ordering": "-ctime",
         "deleted": "false",
         "no_count": "true",
     }
-    project = get_project(require=True)
-    assert project
-    if project:
-        params["project"] = project.id
 
     data = request("get", "/api/v0/data/", params=params).json()["results"]
-    if settings.output_format == "json":
-        return print_json(data)
-    if not data:
-        info(f"{project}: No data.")
-        return
     for datum in data:
         datum["url"] = f'datum://{datum["id"]}'
         datum["execution_string"] = (
@@ -56,9 +54,11 @@ def list(count: int) -> None:
         )
         datum["size"] = convert_size(datum["size"])
         datum["uri"] = "No URI" if not datum["uri"] else datum["uri"]
-
-    print_table(
-        data,
-        columns=["name", "size", "execution_string", "ctime", "url", "uri"],
-        headers=["Name", "Size", "Output of Exec", "Created At", "URL", "URI"],
-    )
+    if project:
+        params["project"] = project.id
+    """
+    Show a list of data in the project.
+    """
+    if not data:
+        info(f"{project}: No data.")
+        return
