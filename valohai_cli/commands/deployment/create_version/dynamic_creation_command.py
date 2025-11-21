@@ -96,14 +96,6 @@ class CreationCommand(click.Command):
 
         endpoint_configurations: Dict[str, Any] = {}
         endpoint_names_from_config = {e.name for e in self.config.endpoints.values()}
-        for name in self.endpoint_names:
-            if name not in endpoint_names_from_config:
-                raise ValueError(f"No endpoint named {name} present in commit configuration.")
-            endpoint_configurations[name] = {
-                "enabled": True,
-                "files": {},  # These will be filled in during the following loop
-                "replicas": 1,
-            }
 
         for key, value in kwargs.items():
             if key.startswith("^"):
