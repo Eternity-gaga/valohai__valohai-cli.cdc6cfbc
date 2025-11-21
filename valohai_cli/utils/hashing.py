@@ -9,7 +9,6 @@ def get_fp_sha256(fp: BinaryIO) -> str:
     :return: hex string
     """
     fp.seek(0)
-    hasher = hashlib.sha256()
     while True:
         chunk = fp.read(524288)
         if not chunk:
