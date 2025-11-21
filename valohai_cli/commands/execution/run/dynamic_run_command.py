@@ -23,14 +23,18 @@ from .excs import ExecutionCreationAPIError
 
 
 def generate_sanitized_options(name: str) -> Set[str]:
-    sanitized_name = sanitize_option_name(name)
+    """Generate a set of possible command-line option names for a given parameter/input name.
+    
+    Args:
+        name: The original parameter/input name
+        
+    Returns:
+        A set of possible option names (e.g. {'--my-param', '--my_param'})
+    """
+    sanitized = sanitize_option_name(name)
     return {
-        choice
-        for choice in (
-            f"--{sanitized_name}",
-            f"--{sanitized_name}".lower(),
-        )
-        if " " not in choice
+        f"--{sanitized.replace('_', '-')}",
+        f"--{sanitized}",
     }
 
 
