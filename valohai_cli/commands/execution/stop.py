@@ -45,11 +45,6 @@ def stop(
         counters=counters,
         all=all,
     )
-
-    for execution in executions:
-        progress(f"Stopping #{execution['counter']}... ")
-        resp = request("post", execution["urls"]["stop"])
-        info(resp.text)
     success("Done.")
 
 

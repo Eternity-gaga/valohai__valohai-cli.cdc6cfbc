@@ -118,16 +118,21 @@ class RunCommand(click.Command):
             if name not in self.environment_variables and value.default is not None:
                 self.environment_variables[name] = value.default
 
-    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
-        opts_by_group = collections.defaultdict(list)
+    def format_options(self, ctx: Context, formatter: HelpFormatter) ->None:
+        """Format the command's options into help text sections."""
+        # Group options by their help_group
+        groups = collections.defaultdict(list)
         for param in self.get_params(ctx):
-            rv = param.get_help_record(ctx)
-            if rv is not None:
-                opts_by_group[getattr(param, "help_group", None)].append(rv)
-
-        for group_name, opts in sorted(opts_by_group.items(), key=lambda pair: (pair[0] or "")):
-            with formatter.section(group_name or "Options"):
-                formatter.write_dl(opts)
+            if not hasattr(param, 'help_group'):
+                continue
+            groups[param.help_group].append(param)
+    
+        # Write each group in order
+        for group_name, opts in groups.items():
+            with formatter.section(group_name):
+                formatter.write_dl(
+                    (param.get_help_record(ctx) for param in opts)
+                )
 
     def convert_param_to_option(self, parameter: Parameter) -> Option:
         """

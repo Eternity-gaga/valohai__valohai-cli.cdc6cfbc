@@ -92,15 +92,23 @@ class WatchTUI:
 
 @click.command()
 @counter_argument
-def watch(counter: str) -> None:
+def watch(counter: str) ->None:
     """
     Watch execution progress in a console UI.
     """
-    execution = get_project(require=True).get_execution_from_counter(counter=counter)
+    project = get_project()
+    if not project:
+        raise click.ClickException('No project linked')
+    
+    try:
+        execution = project.get_execution_from_counter(counter)
+    except APIError as ae:
+        raise click.ClickException(str(ae))
+    
     tui = WatchTUI(execution)
     try:
         while True:
             tui.refresh()
             time.sleep(1)
     except KeyboardInterrupt:
-        get_current_context().exit()
+        click.echo('\nStopping watch...')
