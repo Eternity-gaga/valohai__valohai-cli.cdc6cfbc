@@ -26,7 +26,8 @@ class Project:
         return str(self.data["id"])
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
+        """TODO: Implement this function"""
         return str(self.data["name"])
 
     def get_config(self, commit_identifier: Optional[str] = None, yaml_path: Optional[str] = None) -> Config:
