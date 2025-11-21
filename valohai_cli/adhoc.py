@@ -64,13 +64,8 @@ def package_adhoc_commit(
                 warn(f"Unable to remove temporary file: {err}")
 
 
-def create_adhoc_commit_from_tarball(
-    *,
-    project: Project,
-    tarball: str,
-    yaml_path: Optional[str] = None,
-    description: str = "",
-) -> Dict[str, Any]:
+def create_adhoc_commit_from_tarball(*, project: Project, tarball: str,
+    yaml_path: Optional[str]=None, description: str='') ->Dict[str, Any]:
     """
     Using a precreated ad-hoc tarball, create or retrieve an ad-hoc commit of it on the Valohai host.
 
@@ -80,18 +75,19 @@ def create_adhoc_commit_from_tarball(
     :param description: Optional description for the commit
     :return: Commit response object from API
     """
+    # First check if we already have a commit for this tarball
+    existing_commit = _get_pre_existing_commit(tarball, project.id)
+    if existing_commit:
+        return existing_commit
+        
+    # If no existing commit, proceed with upload
     yaml_path = yaml_path or project.get_yaml_path()
-    commit_obj = _get_pre_existing_commit(tarball, project.id)
-    if commit_obj:
-        success(f"Ad-hoc code {commit_obj['identifier']} already uploaded")
-    else:
-        commit_obj = _upload_commit_code(
-            project=project,
-            tarball=tarball,
-            yaml_path=yaml_path,
-            description=description,
-        )
-    return commit_obj
+    return _upload_commit_code(
+        project=project,
+        tarball=tarball,
+        yaml_path=yaml_path,
+        description=description,
+    )
 
 
 def _get_pre_existing_commit(tarball: str, project_id: str) -> Optional[dict]:
