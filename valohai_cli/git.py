@@ -16,7 +16,6 @@ def check_git_output(args: Sequence[str], directory: str) -> bytes:
         )
     except subprocess.CalledProcessError as cpe:
         if cpe.returncode == 128:
-            output_text = cpe.output.decode().lower()
             if "not a git repository" in output_text:
                 raise NoGitRepo(directory)
             if "bad revision" in output_text:
