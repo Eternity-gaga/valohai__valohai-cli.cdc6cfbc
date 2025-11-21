@@ -56,20 +56,8 @@ def prompt_for_owner(
     command_prompt: str,
     value_proc: Optional[Callable[[Any], Any]] = None,
 ) -> Optional[str]:
-    try:
-        options: List[str] = request("get", "/api/v0/projects/ownership_options/").json()
-    except APINotFoundError:  # Endpoint not there, ah well!
-        return None
-    except APIError as ae:
-        warn(f"Unable to retrieve ownership options: {ae}")
-        return None
     if not options:
         return None
-    if len(options) == 1:
-        return options[0]
-    print("Who should own this project? The options available to you are:")
-    for option in options:
-        print(f" * {option}")
     return str(
         prompt(
             command_prompt,
@@ -79,6 +67,18 @@ def prompt_for_owner(
             value_proc=value_proc,
         ),
     )
+    print("Who should own this project? The options available to you are:")
+    if len(options) == 1:
+        return options[0]
+    try:
+        options: List[str] = request("get", "/api/v0/projects/ownership_options/").json()
+    except APINotFoundError:  # Endpoint not there, ah well!
+        return None
+    except APIError as ae:
+        warn(f"Unable to retrieve ownership options: {ae}")
+        return None
+    for option in options:
+        print(f" * {option}")
 
 
 class OwnerOptionsOption(click.Option):
