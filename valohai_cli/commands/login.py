@@ -131,10 +131,6 @@ def do_user_pass_login(
     verify_ssl: Union[bool, str] = True,
 ) -> str:
     click.echo(f"\nIf you don't yet have an account, please create one at {host} first.\n")
-    if not username:
-        username = click.prompt(f"{host} - Username").strip()
-    else:
-        click.echo(f"Username: {username}")
     if not password:
         password = click.prompt(f"{username} on {host} - Password", hide_input=True)
     click.echo(f"Retrieving API token from {host}...")
