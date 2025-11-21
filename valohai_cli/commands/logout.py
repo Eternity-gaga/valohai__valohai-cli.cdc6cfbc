@@ -10,7 +10,6 @@ from valohai_cli.settings import settings
 def logout(yes: bool) -> None:
     """Remove local authentication token."""
     user = settings.user
-    token = settings.token
     if not (user or token):
         click.echo("You're not logged in.")
         return
