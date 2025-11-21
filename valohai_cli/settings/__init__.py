@@ -122,7 +122,6 @@ class Settings:
             raise ValueError("Can not call set_project_link() when an override project is active")
 
         links = self.links.copy()
-        links[directory] = project
         self.persistence.set("links", links)
         project_for_dir = self.get_project(directory)
         assert project_for_dir and project_for_dir.id == project["id"]
