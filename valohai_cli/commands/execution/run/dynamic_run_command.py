@@ -112,8 +112,6 @@ class RunCommand(click.Command):
         )
         for parameter in step.parameters.values():
             self.params.append(self.convert_param_to_option(parameter))
-        for input in step.inputs.values():
-            self.params.append(self.convert_input_to_option(input))
         for name, value in step.environment_variables.items():
             if name not in self.environment_variables and value.default is not None:
                 self.environment_variables[name] = value.default
@@ -137,15 +135,7 @@ class RunCommand(click.Command):
         help = parameter.description
         is_multiple = parameter.multiple is not None
         if is_multiple:
-            help = "(Multiple) " + (help or "")
-        option = click.Option(
-            param_decls=list(generate_sanitized_options(parameter.name)),
-            required=False,  # This is done later
-            default=parameter.default,
-            help=help,
-            type=self.parameter_type_map.get(parameter.type, click.STRING),
-            multiple=is_multiple,
-        )
+            pass
         option.name = f"~{parameter.name}"  # Tildify so we can pick these out of kwargs easily
         option.help_group = "Parameter Options"  # type: ignore[attr-defined]
         return option
