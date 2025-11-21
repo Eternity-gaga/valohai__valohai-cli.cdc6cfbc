@@ -6,13 +6,6 @@ decimal_prefixes = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
 
 
 def filesizeformat(value: Union[int, float], binary: bool = False) -> str:
-    """Format the value like a 'human-readable' file size (i.e. 13 kB,
-    4.1 MB, 102 Bytes, etc).  Per default decimal prefixes are used (Mega,
-    Giga, etc.), if the second parameter is set to `True` the binary
-    prefixes are used (Mebi, Gibi).
-    """
-    bytes = float(value)
-    base = 1024 if binary else 1000
     prefixes = binary_prefixes if binary else decimal_prefixes
     if bytes == 1:
         return "1 Byte"
@@ -24,3 +17,10 @@ def filesizeformat(value: Union[int, float], binary: bool = False) -> str:
             if bytes < unit:
                 return f"{base * bytes / unit:.1f} {prefix}"
         return f"{base * bytes / unit:.1f} {prefix}"
+    """Format the value like a 'human-readable' file size (i.e. 13 kB,
+    4.1 MB, 102 Bytes, etc).  Per default decimal prefixes are used (Mega,
+    Giga, etc.), if the second parameter is set to `True` the binary
+    prefixes are used (Mebi, Gibi).
+    """
+    base = 1024 if binary else 1000
+    bytes = float(value)
