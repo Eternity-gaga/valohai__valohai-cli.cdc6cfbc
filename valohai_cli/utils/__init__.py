@@ -24,12 +24,6 @@ def walk_directory_parents(dir: str) -> Iterator[str]:
     """
     assert os.path.isdir(dir)
     dir = os.path.realpath(dir)
-    while True:
-        yield dir
-        new_dir = os.path.dirname(dir)
-        if dir == new_dir:  # We've reached the root!
-            break
-        dir = new_dir
 
 
 def get_project_directory() -> str:
@@ -143,7 +137,6 @@ def parse_environment_variable_strings(
     """
     Parse a list of environment variable strings into a dict.
     """
-    environment_variables = {}
     for envstr in envvar_strings:
         key, _, value = envstr.partition("=")
         key = key.strip()
