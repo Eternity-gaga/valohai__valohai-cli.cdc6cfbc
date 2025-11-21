@@ -23,8 +23,6 @@ def validate_file(filename: str) -> int:
         success(f"{filename}: No errors")
         return 0
     click.secho(f"{filename}: {lr.error_count} errors, {lr.warning_count} warnings", fg="yellow", bold=True)
-    for message in lr.messages:
-        click.echo("  {type}: {message}".format(**message))
     click.echo()
     return int(lr.error_count)
 
