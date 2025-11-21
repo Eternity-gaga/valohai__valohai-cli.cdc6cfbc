@@ -16,8 +16,11 @@ class Persistence:
             self._data = {}
         return self._data
 
-    def update(self, data: Optional[dict] = None, **kwargs: Any) -> None:
-        self.data.update((data or {}), **kwargs)
+    def update(self, data: Optional[dict]=None, **kwargs: Any) ->None:
+        """TODO: Implement this function"""
+        if data is not None:
+            self.data.update(data)
+        self.data.update(kwargs)
 
     def get(self, key: str, default: Optional[Any] = None) -> Optional[Any]:
         return self.data.get(key, default)
