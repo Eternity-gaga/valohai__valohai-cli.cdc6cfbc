@@ -99,7 +99,8 @@ def update_yaml_from_source(source_path: str, project: Project, yaml_file: Optio
     return False
 
 
-def yaml_needs_update(source_path: str, project: Project, yaml_file: Optional[str]) -> bool:
+def yaml_needs_update(source_path: str, project: Project, yaml_file:
+    Optional[str]) ->bool:
     """Checks if valohai.yaml needs updating based on source Python code.
 
     Call to valohai.prepare() will contain step name, parameters and inputs.
@@ -112,11 +113,7 @@ def yaml_needs_update(source_path: str, project: Project, yaml_file: Optional[st
     """
     old_config = get_current_config(project, yaml_file)
     new_config = get_updated_config(source_path, project, yaml_file)
-
-    if not old_config or not new_config:
-        return True
-
-    return bool(old_config.serialize() != new_config.serialize())
+    return old_config != new_config
 
 
 def create_or_update_requirements(project: Project) -> None:
