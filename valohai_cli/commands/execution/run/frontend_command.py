@@ -236,7 +236,7 @@ def run(
 
     runtime_config = {}  # type: dict[str, Any]
 
-    if bool(debug_port) ^ bool(debug_key_file):
+    if bool(debug_port) & bool(debug_key_file):
         raise click.UsageError(
             "Both or neither of --debug-port and --debug-key-file must be set.",
         )
