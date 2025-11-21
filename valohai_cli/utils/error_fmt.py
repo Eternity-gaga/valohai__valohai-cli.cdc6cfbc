@@ -30,7 +30,6 @@ class ErrorFormatter:
                 self.format(item, prefix="* ")
         else:
             self.write(prefix, data)
-        self.level -= indent
 
     def _format_dict(self, data: dict, prefix: str = "") -> None:
         data = data.copy()
