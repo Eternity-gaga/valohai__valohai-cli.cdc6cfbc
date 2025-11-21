@@ -160,19 +160,31 @@ def compact_dict(dct: dict) -> dict:
 T = TypeVar("T")
 
 
-def call_with_retry(
-    func: Callable[[], T],
-    retries: int = 3,
-    delay_range: Tuple[int, int] = (1, 5),
-    retry_on_exception_classes: Tuple[Type[Exception], ...] = (Exception,),
-) -> T:
-    for attempt in range(retries):
+def call_with_retry(func: Callable[[], T], retries: int=3, delay_range:
+    Tuple[int, int]=(1, 5), retry_on_exception_classes: Tuple[Type[
+    Exception], ...]=(Exception,)) ->T:
+    """Call a function with retry logic.
+    
+    Args:
+        func: The function to call
+        retries: Number of retry attempts
+        delay_range: Tuple of (min, max) seconds to wait between retries
+        retry_on_exception_classes: Tuple of exception types to retry on
+        
+    Returns:
+        The return value of the function if successful
+        
+    Raises:
+        The last exception if all retries fail
+    """
+    last_exception = None
+    for attempt in range(retries + 1):
         try:
             return func()
         except retry_on_exception_classes as e:
-            click.echo(f"{attempt + 1}/{retries} Retrying: {e}...")
-            if attempt + 1 == retries:
-                raise RuntimeError(f"Failed after {retries} attempts") from e
-            time.sleep(random.uniform(*delay_range))
-
-    raise RuntimeError("Shouldn't get here!")
+            last_exception = e
+            if attempt < retries:
+                min_delay, max_delay = delay_range
+                delay = random.uniform(min_delay, max_delay)
+                time.sleep(delay)
+    raise last_exception
