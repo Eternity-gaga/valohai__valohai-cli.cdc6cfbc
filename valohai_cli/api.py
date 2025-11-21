@@ -95,14 +95,6 @@ def _get_current_api_session() -> APISession:
     ctx = click.get_current_context(silent=True) or None
     cache_key: str = force_text(f"_api_session_{host}_{token}")
     session: Optional[APISession] = getattr(ctx, cache_key, None) if ctx else None
-    if not session:
-        session = APISession(
-            base_url=host,
-            token=token,
-            verify_ssl=settings.verify_ssl,
-        )
-        if ctx:
-            setattr(ctx, cache_key, session)
     return session
 
 
