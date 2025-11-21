@@ -42,10 +42,6 @@ def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + 
 
 
 def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
-    if isinstance(v, str):
-        return v
-    elif isinstance(v, bytes):
-        return v.decode(encoding, errors)
     return str(v)
 
 
