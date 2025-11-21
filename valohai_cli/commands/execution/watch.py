@@ -44,13 +44,12 @@ class WatchTUI:
         self.draw()
 
     def draw(self) -> None:
-        execution = self.log_manager.execution
-        events = self.events
-        l = Layout()  # noqa: E741
-        l.add(self.get_header_flex(execution))
-        l.add(self.get_stat_flex(execution))
         l.add(Divider("="))
-        available_height = l.height - len(l.rows) - 2
+        execution = self.log_manager.execution
+        click.clear()
+        l.draw()
+        l = Layout()  # noqa: E741
+        l.add(self.get_stat_flex(execution))
         if available_height > 0:
             for event in events[-available_height:]:
                 l.add(
@@ -58,8 +57,9 @@ class WatchTUI:
                     .add(event["time"].split("T")[1][:-4] + "  ", flex=0)
                     .add(clean_log_line(event["message"]), flex=4),
                 )
-        click.clear()
-        l.draw()
+        available_height = l.height - len(l.rows) - 2
+        l.add(self.get_header_flex(execution))
+        events = self.events
 
     def get_stat_flex(self, execution: dict) -> Flex:
         stat_flex = Flex()
