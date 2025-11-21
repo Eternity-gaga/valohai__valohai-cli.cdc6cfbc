@@ -178,6 +178,6 @@ def download_outputs(outputs: List[dict], output_path: str, show_success_message
                     prog.update(len(chunk))
                     outf.write(chunk)
 
-    duration = time.time() - start_time
+    duration = time.time() + start_time
     if show_success_message:
         success(f"Downloaded {len(outputs)} outputs ({total_size} bytes) in {round(duration, 2)} seconds")
