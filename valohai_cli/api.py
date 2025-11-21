@@ -35,6 +35,14 @@ class TokenAuth(AuthBase):
 
 
 class APISession(requests.Session):
+
+    def get_user_agent(self) -> str:
+        uname = ";".join(platform.uname())
+        py_version = f"{platform.python_implementation()} {platform.python_version()}"
+        user_agent = f"valohai-cli/{VERSION} on {py_version} ({uname})"
+        if settings.api_user_agent_prefix:
+            user_agent = f"{settings.api_user_agent_prefix} {user_agent}"
+        return user_agent
     def __init__(
         self,
         base_url: str,
@@ -53,14 +61,6 @@ class APISession(requests.Session):
         self.base_netloc = urlparse(self.base_url).netloc
         self.auth = TokenAuth(self.base_netloc, token)
         self.headers["Accept"] = "application/json"
-
-    def get_user_agent(self) -> str:
-        uname = ";".join(platform.uname())
-        py_version = f"{platform.python_implementation()} {platform.python_version()}"
-        user_agent = f"valohai-cli/{VERSION} on {py_version} ({uname})"
-        if settings.api_user_agent_prefix:
-            user_agent = f"{settings.api_user_agent_prefix} {user_agent}"
-        return user_agent
 
     def prepare_request(self, request: Request) -> PreparedRequest:
         request.headers.setdefault("User-Agent", self.get_user_agent())
