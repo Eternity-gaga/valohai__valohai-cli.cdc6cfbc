@@ -149,35 +149,35 @@ def filter_outputs(
     return outputs
 
 
-def download_outputs(outputs: List[dict], output_path: str, show_success_message: bool = True) -> None:
-    total_size = sum(o["size"] for o in outputs)
-    num_width = len(str(len(outputs)))  # How many digits required to print the number of outputs
-    start_time = time.time()
-    with click.progressbar(
-        length=total_size,
-        show_pos=True,
-        item_show_func=str,
-    ) as prog, requests.Session() as dl_sess:
-        for i, output in enumerate(outputs, 1):
-            name = output["name"]
-            url = request(
-                method="get",
-                url=f"/api/v0/data/{output['id']}/download/",
-            ).json()["url"]
-            out_path = os.path.join(output_path, name)
-            out_dir = os.path.dirname(out_path)
-            if not os.path.isdir(out_dir):
-                os.makedirs(out_dir)
-            resp = dl_sess.get(url, stream=True)
-            resp.raise_for_status()
-            prog.current_item = f"({str(i).rjust(num_width)}/{str(len(outputs)).ljust(num_width)}) {name}"
-            # Force visible bar for the smallest of files:
-            prog.short_limit = 0  # type: ignore[attr-defined]
-            with open(out_path, "wb") as outf:
-                for chunk in resp.iter_content(chunk_size=131072):
-                    prog.update(len(chunk))
-                    outf.write(chunk)
-
-    duration = time.time() - start_time
-    if show_success_message:
-        success(f"Downloaded {len(outputs)} outputs ({total_size} bytes) in {round(duration, 2)} seconds")
+def download_outputs(outputs: List[dict], output_path: str,
+    show_success_message: bool=True) ->None:
+    """Download execution outputs to the specified directory."""
+    if not outputs:
+        return
+        
+    os.makedirs(output_path, exist_ok=True)
+    
+    for output in outputs:
+        url = output.get('url')
+        if not url:
+            continue
+            
+        name = output.get('name')
+        if not name:
+            continue
+            
+        dest_path = os.path.join(output_path, name)
+        try:
+            response = requests.get(url, stream=True)
+            response.raise_for_status()
+            
+            with open(dest_path, 'wb') as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
+        except Exception as e:
+            warn(f"Failed to download {name}: {str(e)}")
+            continue
+            
+    if show_success_message and outputs:
+        success(f"Downloaded {len(outputs)} file(s) to {output_path}")
