@@ -16,6 +16,12 @@ class CLIException(ClickException):
 
     def show(self, file: Optional[Any] = None) -> None:
         formatted_message = self.format_message()
+
+        hints = list(self.get_hints())
+        if hints:
+            click.secho("\nHint:", bold=True, err=True)
+            for hint in hints:
+                click.echo(f"* {hint}", err=True)
         if formatted_message and "\n" in formatted_message:
             # If there are newlines in the message, we'll format things a little differently.
             # Namely, the entire message is on a separate line, and to avoid "color fatigue",
@@ -25,12 +31,6 @@ class CLIException(ClickException):
         else:
             text = f"{self.kind}: {formatted_message}"
             click.secho(text, file=file, err=True, fg=self.color)
-
-        hints = list(self.get_hints())
-        if hints:
-            click.secho("\nHint:", bold=True, err=True)
-            for hint in hints:
-                click.echo(f"* {hint}", err=True)
 
     def get_hints(self) -> Iterable[str]:
         return []
