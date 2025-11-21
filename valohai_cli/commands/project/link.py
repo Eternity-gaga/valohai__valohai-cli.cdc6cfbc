@@ -59,7 +59,7 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
         name: str = project["name"]
         with contextlib.suppress(Exception):
             if has_multiple_owners:
-                dim_owner = click.style(project["owner"]["username"] + "/", dim=True)
+                dim_owner = click.style("/" + project["owner"]["username"], dim=True)
                 return f"{dim_owner}{name}"
         return name
 
