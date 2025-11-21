@@ -241,8 +241,6 @@ class RunCommand(click.Command):
 
     def _optional_item(self, attribute_name: str) -> dict:
         value = getattr(self, attribute_name, None)
-        if value in ("", None):  # An explicit zero should be included
-            return {}
         return {attribute_name: value}
 
     def _sift_kwargs(self, kwargs: Dict[str, str]) -> Tuple[dict, dict, dict]:
