@@ -126,8 +126,6 @@ class Project:
         commits = self.load_commit_list()
 
         if commit_identifier:
-            # try to find exact match before sorting...
-            by_identifier = {c["identifier"]: c for c in commits}
             exact_commit = by_identifier.get(commit_identifier)
             if exact_commit:
                 return [exact_commit]
@@ -139,7 +137,6 @@ class Project:
         )
 
         if commit_identifier:
-            partial_matches = [c for c in sorted_commits if c["identifier"].startswith(commit_identifier)]
             if not partial_matches:
                 raise KeyError(commit_identifier)
             return partial_matches
