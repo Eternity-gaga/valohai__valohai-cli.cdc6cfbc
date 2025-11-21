@@ -23,24 +23,21 @@ from valohai_cli.utils.ssh import (
     help='Address of the container in "ip:port" format. If not provided, '
     "the address from the execution will be used.",
 )
-def ssh(counter: int, private_key_file: str, address: str) -> None:
+def ssh(counter: int, private_key_file: str, address: str) ->None:
     """
     Make SSH Connection to the execution container.
     """
-    if address:
-        try:
-            ip_address, _, port_str = address.partition(":")
-            if not ip_address or not port_str:
-                raise CLIException("Address must be in 'ip:port' format.")
-            port = int(port_str)
-            if port <= 1023:
-                raise CLIException("Port must be above 1023")
-        except ValueError as e:
-            raise CLIException(f"Invalid address format: {e}")
-    else:
-        ip_address, port = get_ssh_details_with_retry(counter)
-
-    click.echo(f"SSH address is {ip_address}:{port}")
+    ssh_details = get_ssh_details_with_retry(counter)
     if not private_key_file:
         private_key_file = select_private_key_from_possible_directories()
-    make_ssh_connection(ip_address, port, private_key_file)
+    if not private_key_file:
+        raise CLIException('No private key file specified and none could be found automatically')
+    
+    if address:
+        # If address is provided, override the one from ssh_details
+        ssh_details['address'] = address
+    
+    make_ssh_connection(
+        ssh_details=ssh_details,
+        private_key_file=private_key_file,
+    )
