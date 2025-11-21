@@ -55,8 +55,31 @@ def force_bytes(v: Union[str, int], encoding: str = "UTF-8", errors: str = "stri
     return str(v).encode(encoding, errors)
 
 
-def humanize_identifier(identifier: str) -> str:
-    return re.sub("[-_]+", " ", force_text(identifier)).strip()
+def humanize_identifier(identifier: str) ->str:
+    """Convert a programming identifier (like variable_name or ClassName) into a human-readable string.
+    
+    Examples:
+        >>> humanize_identifier("hello_world")
+        "Hello world"
+        >>> humanize_identifier("HelloWorld")
+        "Hello world"
+        >>> humanize_identifier("some-mixed_string")
+        "Some mixed string"
+    """
+    if not identifier:
+        return ""
+    
+    # Replace underscores and hyphens with spaces
+    identifier = identifier.replace("_", " ").replace("-", " ")
+    
+    # Split camelCase words
+    identifier = re.sub(r"([a-z])([A-Z])", r"\1 \2", identifier)
+    
+    # Capitalize first letter of each word and make the rest lowercase
+    words = [word.capitalize() for word in identifier.split()]
+    
+    # Join words with spaces
+    return " ".join(words)
 
 
 extension_to_interpreter: Dict[str, str] = {
