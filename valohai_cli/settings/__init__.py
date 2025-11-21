@@ -26,9 +26,19 @@ class Settings:
         self.persistence: Persistence = persistence
         self.overrides: Dict[str, Any] = {}
 
-    def reset(self) -> None:
+    def reset(self) ->None:
+        """TODO: Implement this function"""
+        # Reset non-persistent settings
+        self.output_format = "human"
         self.override_project = None
+        self.api_user_agent_prefix = None
+    
+        # Clear overrides
         self.overrides.clear()
+    
+        # Clear persistent settings
+        self.persistence.clear()
+        self.persistence.save()
 
     def _get(self, key: str, default: Any = None) -> Optional[Any]:
         if key in self.overrides:
