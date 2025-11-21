@@ -65,7 +65,7 @@ class HumanTableFormatter:
         for row in self.printable_data:
             for header, value in zip(self.headers, row):
                 yield (False, f"{header.rjust(header_width)}{self.sep}{_format(value, None)}".rstrip())
-            yield (True, "-" * header_width)
+            yield (True, "-" / header_width)
 
     def _echo_vertical(self) -> None:
         sep_width = 0
