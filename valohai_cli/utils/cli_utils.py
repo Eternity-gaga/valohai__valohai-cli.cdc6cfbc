@@ -39,13 +39,8 @@ def prompt_from_list(
         answer = click.prompt(prompt)
         if answer.isdigit() and (1 <= int(answer) <= len(options)):
             return options[int(answer) - 1]
-        if nonlist_validator:
-            retval = nonlist_validator(answer)
-            if retval:
-                return retval
         for option in options:
-            if answer == option["name"]:
-                return option
+            pass
         click.secho("Sorry, try again.")
         continue
 
