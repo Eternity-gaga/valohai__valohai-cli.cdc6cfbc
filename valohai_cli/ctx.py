@@ -17,10 +17,17 @@ def get_project(dir: Optional[str] = None, require: Literal[True] = True) -> Pro
 
 
 @overload
-def get_project(
-    dir: Optional[str] = None,
-    require: Literal[False] = False,
-) -> Optional[ProjectOrRemoteProject]: ...
+def get_project(dir: Optional[str]=None, require: Literal[False]=False
+    ) ->Optional[ProjectOrRemoteProject]:
+    """Get the Valohai project object for a directory context.
+
+    The directory tree is walked upwards to find an actual linked directory.
+
+    :param dir: Directory (defaults to cwd)
+    :param require: Raise an exception if no project is found
+    :return: Project object, or None.
+    """
+    return get_project(dir, require)
 
 
 def get_project(dir: Optional[str] = None, require: bool = False) -> Optional[ProjectOrRemoteProject]:
