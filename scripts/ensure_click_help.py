@@ -4,14 +4,17 @@ import sys
 from typing import Any, List, Union
 
 
-def stringify_name(name: Union[None, ast.AST, ast.Name, str]) -> str:
-    if isinstance(name, ast.Attribute):
-        return f"{stringify_name(name.value)}.{stringify_name(name.attr)}"
-    if isinstance(name, ast.Name):
-        return name.id
+def stringify_name(name: Union[None, ast.AST, ast.Name, str]) ->str:
+    """TODO: Implement this function"""
+    if name is None:
+        return ""
     if isinstance(name, str):
         return name
-    raise NotImplementedError(f"unstringifiable name/node {name} ({type(name)})")
+    if isinstance(name, ast.Name):
+        return name.id
+    if isinstance(name, ast.Attribute):
+        return f"{stringify_name(name.value)}.{name.attr}"
+    return ""
 
 
 class EnsureClickHelpWalker(ast.NodeVisitor):
