@@ -66,32 +66,35 @@ def yaml_wizard(directory: str) -> None:
             break
 
 
-def choose_image() -> str:
-    image_suggestions = get_image_suggestions()
-    click.echo(
-        "Now let's pick a Docker image to use with your code.\n"
-        + (
-            "Here are some recommended choices, but feel free to type in one of "
-            "your own from the ones available at https://hub.docker.com/"
-            if image_suggestions
-            else ""
-        ),
-    )
+def choose_image() ->str:
+    """TODO: Implement this function"""
+    suggestions = get_image_suggestions()
     while True:
-        image = prompt_from_list(
-            image_suggestions,
-            (
-                "Choose a number or enter a Docker image name."
-                if image_suggestions
-                else "Enter a Docker image name."
-            ),
-            nonlist_validator=lambda s: s.strip(),
-        )
-        image_name = str(image["name"]) if isinstance(image, dict) else str(image)
-        if click.confirm(f"Is {click.style(image_name, bold=True)} correct?"):
+        if suggestions:
+            click.echo(
+                "Here are some recommended Docker images you can use.\n"
+                "If you'd like to use one of these, type its number.\n"
+                "Otherwise, you can enter any custom Docker image name.",
+            )
+            image = prompt_from_list(
+                suggestions,
+                "Choose a number or enter an image name.",
+                nonlist_validator=lambda s: s.strip(),
+            )
+            if isinstance(image, dict):
+                image = image["name"]
+        else:  # pragma: no cover
+            image = click.prompt(
+                "Please enter the Docker image you'd like to use in the Valohai platform.\n"
+                "For example: python:3.9\n",
+            )
+        if not image:  # pragma: no cover
+            error("Please try again.")
+            continue
+        if click.confirm(f"Is {click.style(image, bold=True)} correct?"):
             break
-    success(f"Great! Using {image_name}.")
-    return image_name
+    success(f"Got it! Using {image} as the Docker image.")
+    return str(image)
 
 
 def choose_command(directory: str) -> str:
