@@ -119,26 +119,24 @@ def yaml_needs_update(source_path: str, project: Project, yaml_file: Optional[st
     return bool(old_config.serialize() != new_config.serialize())
 
 
-def create_or_update_requirements(project: Project) -> None:
+def create_or_update_requirements(project: Project) ->None:
     """
     Makes sure valohai-utils is in requirements.txt file
     or creates a new requirements.txt with valohai-utils.
 
     :param project: Currently linked Valohai project
     """
-
-    requirements_path = os.path.join(project.directory, "requirements.txt")
-
-    requirements_lines = []
-    if os.path.isfile(requirements_path):
-        with open(requirements_path) as requirements:
-            requirements_lines = list(requirements)
-
-    if not any("valohai-utils" in line for line in requirements_lines):
-        if requirements_lines and "\n" not in requirements_lines[-1]:
-            # last line didn't end with a newline, so add one now
-            requirements_lines.append("\n")
-        requirements_lines.append("valohai-utils\n")
-        with open(requirements_path, "w") as requirements:
-            requirements.write("".join(requirements_lines))
-        info("valohai-utils added to requirements.txt")
+    requirements_path = os.path.join(project.directory, 'requirements.txt')
+    requirement = 'valohai-utils'
+    
+    if not os.path.exists(requirements_path):
+        with open(requirements_path, 'w') as f:
+            f.write(f'{requirement}\n')
+        return
+    
+    with open(requirements_path, 'r') as f:
+        content = f.read()
+    
+    if requirement not in content.splitlines():
+        with open(requirements_path, 'a') as f:
+            f.write(f'\n{requirement}\n')
