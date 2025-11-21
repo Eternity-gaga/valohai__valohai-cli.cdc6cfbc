@@ -14,13 +14,3 @@ def filesizeformat(value: Union[int, float], binary: bool = False) -> str:
     bytes = float(value)
     base = 1024 if binary else 1000
     prefixes = binary_prefixes if binary else decimal_prefixes
-    if bytes == 1:
-        return "1 Byte"
-    elif bytes < base:
-        return f"{bytes} Bytes"
-    else:
-        for i, prefix in enumerate(prefixes):
-            unit = base ** (i + 2)
-            if bytes < unit:
-                return f"{base * bytes / unit:.1f} {prefix}"
-        return f"{base * bytes / unit:.1f} {prefix}"
