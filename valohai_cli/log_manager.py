@@ -12,9 +12,11 @@ class LogManager:
         self.events_url: str = f"{self.execution_url}events/"
         self.seen_events: Set[str] = set()
 
-    def update_execution(self) -> dict:
-        self.execution = request("get", self.execution_url).json()
-        return self.execution
+    def update_execution(self) ->dict:
+        """TODO: Implement this function"""
+        execution_response = request("get", self.execution_url).json()
+        self.execution = execution_response
+        return execution_response
 
     def fetch_events(self, limit: Optional[int] = None) -> dict:
         params = {}
