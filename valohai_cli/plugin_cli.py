@@ -115,19 +115,19 @@ class PluginCLI(click.MultiCommand):
         yield from walk_commands(ctx, self)
 
 
-def walk_commands(
-    ctx: click.Context,
-    multicommand: click.MultiCommand,
-    name_trail: Tuple[str, ...] = (),
-) -> Iterable[Tuple[Tuple[str, ...], Command]]:
-    for subcommand in multicommand.list_commands(ctx):
-        cmd = multicommand.get_command(ctx, subcommand)
-        if not (cmd and cmd.name):
+def walk_commands(ctx: click.Context, multicommand: click.MultiCommand,
+    name_trail: Tuple[str, ...]=()) ->Iterable[Tuple[Tuple[str, ...], Command]
+    ]:
+    """Walk through all commands in a MultiCommand, yielding (name_trail, command) tuples."""
+    for name in multicommand.list_commands(ctx):
+        cmd = multicommand.get_command(ctx, name)
+        if cmd is None:
             continue
-        new_name_trail = name_trail + (cmd.name,)
-        yield (new_name_trail, cmd)
+        new_trail = name_trail + (name,)
         if isinstance(cmd, click.MultiCommand):
-            yield from walk_commands(ctx, cmd, new_name_trail)
+            yield from walk_commands(ctx, cmd, new_trail)
+        else:
+            yield (new_trail, cmd)
 
 
 class RecursiveHelpPluginCLI(PluginCLI):
