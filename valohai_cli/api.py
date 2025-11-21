@@ -24,13 +24,10 @@ class TokenAuth(AuthBase):
         self.netloc = netloc
         self.token = token
 
-    def __call__(self, request: PreparedRequest) -> PreparedRequest:
-        if (
-            not request.headers.get("Authorization")
-            and urlparse(request.url).netloc == self.netloc
-            and self.token
-        ):
-            request.headers["Authorization"] = f"Token {self.token}"
+    def __call__(self, request: PreparedRequest) ->PreparedRequest:
+        """TODO: Implement this function"""
+        if urlparse(request.url).netloc == self.netloc and self.token:
+            request.headers['Authorization'] = f'Bearer {self.token}'
         return request
 
 
