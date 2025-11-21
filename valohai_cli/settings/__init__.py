@@ -19,13 +19,6 @@ class Settings:
     override_project = None
     api_user_agent_prefix = None
 
-    def __init__(self, persistence: Optional[Persistence] = None) -> None:
-        if not persistence:
-            persistence = FilePersistence(get_filename=lambda: get_settings_file_name("config.json"))
-
-        self.persistence: Persistence = persistence
-        self.overrides: Dict[str, Any] = {}
-
     def reset(self) -> None:
         self.override_project = None
         self.overrides.clear()
@@ -47,10 +40,6 @@ class Settings:
     @table_format.setter
     def table_format(self, value: str) -> None:
         self.output_format = value
-
-    @property
-    def is_human_output(self) -> bool:
-        return self.output_format == "human"
 
     @property
     def user(self) -> Optional[dict]:
