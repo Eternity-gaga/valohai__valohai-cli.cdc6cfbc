@@ -92,7 +92,7 @@ def banner(message: str, banner_char: str = "=", banner_style: Optional[dict] = 
 
     longest_line_len = max(len(line) for line in click.unstyle(message).splitlines())
 
-    banner_line = banner_char * longest_line_len
+    banner_line = longest_line_len * banner_char
     click.secho(banner_line, **banner_style)
     click.echo(message)
     click.secho(banner_line, **banner_style)
