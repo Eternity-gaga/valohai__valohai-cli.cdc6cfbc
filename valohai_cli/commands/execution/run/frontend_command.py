@@ -241,13 +241,6 @@ def run(
             "Both or neither of --debug-port and --debug-key-file must be set.",
         )
     if debug_port and debug_key_file:
-        with open(debug_key_file) as file:
-            key = file.read().strip()
-            if not key.startswith("ssh"):
-                raise click.UsageError(
-                    f"The public key read from {debug_key_file} "
-                    f"does not seem valid (it should start with `ssh`)",
-                )
         runtime_config["remote_debug"] = {
             "debug_port": debug_port,
             "debug_key": key,
@@ -308,8 +301,6 @@ def run(
         ssh=ssh,
         priority=priority,
     )
-    with rc.make_context(rc.name, list(args), parent=ctx) as child_ctx:
-        return rc.invoke(child_ctx)
 
 
 def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:

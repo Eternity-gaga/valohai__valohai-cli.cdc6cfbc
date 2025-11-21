@@ -151,21 +151,24 @@ class RunCommand(click.Command):
         return option
 
     @staticmethod
-    def convert_input_to_option(input: Input) -> Option:
+    def convert_input_to_option(input: Input) ->Option:
         """
         Convert an Input into a click Option.
         """
         assert isinstance(input, Input)
-
+        help = input.description
+        is_multiple = input.multiple
+        if is_multiple:
+            help = "(Multiple) " + (help or "")
         option = click.Option(
             param_decls=list(generate_sanitized_options(input.name)),
-            required=(input.default is None and not input.optional),
-            default=listify(input.default),
-            metavar="URL",
-            multiple=True,
-            help=f'Input "{humanize_identifier(input.name)}"',
+            required=False,  # This is done later
+            default=None,
+            help=help,
+            type=click.STRING,
+            multiple=is_multiple,
         )
-        option.name = f"^{input.name}"  # Caretize so we can pick these out of kwargs easily
+        option.name = f"^{input.name}"  # Caretify so we can pick these out of kwargs easily
         option.help_group = "Input Options"  # type: ignore[attr-defined]
         return option
 
@@ -246,10 +249,7 @@ class RunCommand(click.Command):
         return {attribute_name: value}
 
     def _sift_kwargs(self, kwargs: Dict[str, str]) -> Tuple[dict, dict, dict]:
-        # Sift kwargs into params, options, and inputs
-        options = {}
-        params = {}
-        inputs = {}
+        self._process_parameters(params, parameter_file=options.get("parameter_file"))
         for key, value in kwargs.items():
             if key.startswith("~"):
                 params[key[1:]] = value
@@ -257,8 +257,11 @@ class RunCommand(click.Command):
                 inputs[key[1:]] = value
             else:
                 options[key] = value
-        self._process_parameters(params, parameter_file=options.get("parameter_file"))
+        params = {}
+        inputs = {}
         return options, params, inputs
+        # Sift kwargs into params, options, and inputs
+        options = {}
 
     def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
         if parameter_file:
