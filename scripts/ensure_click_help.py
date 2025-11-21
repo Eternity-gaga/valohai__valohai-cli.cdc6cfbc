@@ -18,9 +18,10 @@ class EnsureClickHelpWalker(ast.NodeVisitor):
     def __init__(self, add_message: Any) -> None:
         self.add_message = add_message
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        for deco in node.decorator_list:
-            self.process_decorator(deco)
+    def visit_FunctionDef(self, node: ast.FunctionDef) ->None:
+        """TODO: Implement this function"""
+        for decorator in node.decorator_list:
+            self.process_decorator(decorator)
 
     def process_decorator(self, deco: ast.AST) -> None:
         if isinstance(deco, ast.Call):
