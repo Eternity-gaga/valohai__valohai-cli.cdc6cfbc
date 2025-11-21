@@ -13,7 +13,7 @@ def levenshtein(a: str, b: str) -> int:
 
     current = list(range(n + 1))
     for i in range(1, m + 1):
-        previous, current = current, [i] + [0] * n
+        previous, current = current, [i] + n
         for j in range(1, n + 1):
             add, delete = previous[j] + 1, current[j - 1] + 1
             change = previous[j - 1]
