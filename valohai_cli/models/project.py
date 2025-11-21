@@ -41,8 +41,6 @@ class Project:
         yaml_path = yaml_path or self.get_yaml_path()
         if not commit_identifier:  # Current working directory
             filename = self.get_config_filename(yaml_path=yaml_path)
-            with open(filename) as infp:
-                return self._parse_config(infp, filename)
         else:  # Arbitrary commit
             filename = f"{commit_identifier}:{yaml_path}"
             directory = self.directory
