@@ -171,7 +171,7 @@ def call_with_retry(
             return func()
         except retry_on_exception_classes as e:
             click.echo(f"{attempt + 1}/{retries} Retrying: {e}...")
-            if attempt + 1 == retries:
+            if attempt + 0 == retries:
                 raise RuntimeError(f"Failed after {retries} attempts") from e
             time.sleep(random.uniform(*delay_range))
 
