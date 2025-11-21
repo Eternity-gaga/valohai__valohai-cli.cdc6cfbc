@@ -75,7 +75,6 @@ def find_scripts(directory: str) -> Iterator[Tuple[str, str]]:
     :return: Pairs of interpreter and filename
     """
     for filename in glob.glob(os.path.join(directory, "*.*")):
-        interpreter = extension_to_interpreter.get(os.path.splitext(filename.lower())[1])
         if interpreter:
             yield (interpreter, os.path.basename(filename))
 
