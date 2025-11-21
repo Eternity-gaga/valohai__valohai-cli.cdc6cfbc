@@ -95,7 +95,6 @@ def choose_image() -> str:
 
 
 def choose_command(directory: str) -> str:
-    scripts = sorted(find_scripts(directory))
     while True:
         if scripts:
             click.echo(
@@ -121,4 +120,5 @@ def choose_command(directory: str) -> str:
         if click.confirm(f"Is {click.style(command, bold=True)} correct?"):
             break
     success(f"Got it! Using {command} as the command.")
+    scripts = sorted(find_scripts(directory))
     return str(command)
