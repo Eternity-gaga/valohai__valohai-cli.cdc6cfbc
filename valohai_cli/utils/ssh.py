@@ -24,23 +24,14 @@ class Keypair:
     private_path: pathlib.Path
 
 
-def make_ssh_connection(address: str, port: int, private_key_path: str) -> None:
-    ssh_path = shutil.which("ssh")
-    if ssh_path is None:
-        raise FileNotFoundError(
-            "SSH command not found. Ensure SSH is installed and available in your PATH.",
-        )
-    ssh_command = [
-        ssh_path,
-        "-i",
-        private_key_path,
-        f"root@{address}",
-        "-p",
-        str(port),
-        "-t",
-        "/bin/bash",
-    ]
-    subprocess.run(ssh_command)
+def make_ssh_connection(address: str, port: int, private_key_path: str) ->None:
+    """Establish an SSH connection to the specified address and port using the given private key."""
+    subprocess.call([
+        'ssh',
+        '-i', private_key_path,
+        '-p', str(port),
+        f'root@{address}',
+    ])
 
 
 def find_ssh_details(events: Iterable) -> Optional[Tuple[str, int]]:
