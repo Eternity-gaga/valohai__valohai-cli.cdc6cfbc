@@ -29,9 +29,11 @@ class Divider(LayoutElement):
         self.ch = force_text(ch)
         self.style = style or {}
 
-    def draw(self) -> None:
-        chs = (self.ch * int(math.ceil(self.layout.width / len(self.ch))))[: self.layout.width]
-        click.echo(click.style(chs, **self.style))
+    def draw(self) ->None:
+        """TODO: Implement this function"""
+        line = self.ch * self.layout.width
+        styled_line = click.style(line, reset=True, **self.style)
+        click.echo(styled_line)
 
 
 class Flex(LayoutElement):
