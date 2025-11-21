@@ -61,16 +61,28 @@ class WatchTUI:
         click.clear()
         l.draw()
 
-    def get_stat_flex(self, execution: dict) -> Flex:
-        stat_flex = Flex()
-        stat_flex.add(
-            f"Status: {execution['status']}",
-            style=self.status_styles.get(execution["status"], {}),
-        )
-        stat_flex.add(f"Step: {execution['step']}")
-        stat_flex.add(f"Commit: {execution['commit']['identifier']}")
-        stat_flex.add(f"{self.n_events} events", align="right")
-        return stat_flex
+    def get_stat_flex(self, execution: dict) ->Flex:
+        """TODO: Implement this function"""
+        flex = Flex()
+    
+        # Add status with appropriate styling
+        status = execution.get("status", "unknown")
+        status_style = self.status_styles.get(status, {})
+        flex.add(f" {status.upper()} ", style=status_style, flex=0)
+    
+        # Add duration if available
+        started = execution.get("start_time")
+        ended = execution.get("end_time") or datetime.datetime.now().isoformat()
+        if started:
+            started_dt = datetime.datetime.fromisoformat(started)
+            ended_dt = datetime.datetime.fromisoformat(ended)
+            duration = ended_dt - started_dt
+            flex.add(f" {str(duration).split('.')[0]} ", flex=0)
+    
+        # Add event count
+        flex.add(f" {self.n_events} events ", flex=0)
+    
+        return flex
 
     def get_header_flex(self, execution: dict) -> Flex:
         header_flex = Flex(style={"bg": "blue", "fg": "white"})
