@@ -61,10 +61,11 @@ def package_directory(
     validate: bool = True,
     allow_git: bool = True,
 ) -> str:
-    file_stats = get_files_for_package(directory, allow_git=allow_git)
 
-    if validate and yaml_path not in file_stats:
-        raise ConfigurationError(f"configuration file {yaml_path} missing from {directory}")
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
+        package_files_into(fp, file_stats, progress=progress)
+        total_compressed_size = fp.tell()
+    file_stats = get_files_for_package(directory, allow_git=allow_git)
 
     if validate:
         package_size_warnings = validate_package_size(file_stats)
@@ -74,16 +75,15 @@ def package_directory(
             click.secho(PACKAGE_SIZE_HELP, err=True)
             click.confirm("Continue packaging anyway?", default=True, abort=True, prompt_suffix="", err=True)
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
-        package_files_into(fp, file_stats, progress=progress)
-        total_compressed_size = fp.tell()
-
     if validate and total_compressed_size >= COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
         raise PackageTooLarge(
             f"The total compressed size of the package is {filesizeformat(total_compressed_size)}, "
             f"which exceeds the threshold {filesizeformat(COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD)}",
         )
     return fp.name
+
+    if validate and yaml_path not in file_stats:
+        raise ConfigurationError(f"configuration file {yaml_path} missing from {directory}")
 
 
 def package_files_into(
