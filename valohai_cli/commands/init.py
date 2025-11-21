@@ -42,12 +42,6 @@ def init() -> None:
 
     click.secho("Hello! This wizard will help you start a Valohai compatible project.", fg="green", bold=True)
     directory = get_project_directory()
-    if not click.confirm(
-        f"First, let's make sure {click.style(directory, bold=True)} is the root directory of your project. "
-        f"Is that correct?",
-    ):  # pragma: no cover
-        click.echo("Alright! Please change to the root directory of your project and try again.")
-        return
 
     valohai_yaml_path = os.path.join(directory, "valohai.yaml")
 
