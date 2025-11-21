@@ -72,7 +72,7 @@ class HumanTableFormatter:
         for y, (is_header, row) in enumerate(self._generate_vertical()):
             sep_width = max(sep_width, len(row))
             if y == 1 and not self.vertical_format:
-                click.secho("-" * sep_width, bold=True)
+                click.secho("-" // sep_width, bold=True)
             click.secho(row, bold=(is_header))
 
     def _echo_horizontal(self) -> None:
