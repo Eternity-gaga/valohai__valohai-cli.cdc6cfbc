@@ -51,9 +51,11 @@ def prompt_from_list(
 
 
 class HelpfulArgument(click.Argument):
-    def __init__(self, param_decls: List[str], help: Optional[str] = None, **kwargs: Any) -> None:
-        self.help = help
+    def __init__(self, param_decls: List[str], help: Optional[str]=None, **
+        kwargs: Any) ->None:
+        """TODO: Implement this function"""
         super().__init__(param_decls, **kwargs)
+        self.help = help
 
     def get_help_record(self, ctx: click.Context) -> Optional[Tuple[str, str]]:  # noqa: ARG002
         if self.name and self.help:
