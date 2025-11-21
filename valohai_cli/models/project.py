@@ -21,14 +21,6 @@ class Project:
         self.directory = directory
         self._commit_list: Optional[List[dict]] = None
 
-    @property
-    def id(self) -> str:
-        return str(self.data["id"])
-
-    @property
-    def name(self) -> str:
-        return str(self.data["name"])
-
     def get_config(self, commit_identifier: Optional[str] = None, yaml_path: Optional[str] = None) -> Config:
         """
         Get the `valohai_yaml.Config` object from the current working directory,
@@ -50,45 +42,9 @@ class Project:
             config_sio = io.StringIO(config_bytes.decode("utf-8"))
             return self._parse_config(config_sio, filename)
 
-    def _parse_config(self, config_fp: TextIO, filename: str = "<config file>") -> Config:
-        try:
-            return valohai_yaml.parse(config_fp)
-        except OSError as err:
-            raise InvalidConfig(f"Could not read {filename}") from err
-        except valohai_yaml.ValidationErrors as ves:
-            raise InvalidConfig(f"{filename} is invalid ({len(ves.errors)} errors); see `vh lint`")
-
-    def get_config_filename(self, yaml_path: Optional[str] = None) -> str:
-        used_yaml_path = yaml_path or self.get_yaml_path()
-        return os.path.join(self.directory, used_yaml_path)
-
     def get_yaml_path(self) -> str:
         # Make sure the older API versions that don't expose yaml_path don't completely break
         return self.data.get("yaml_path") or "valohai.yaml"
-
-    def get_execution_from_counter(
-        self,
-        counter: Union[int, str],
-        params: Optional[dict] = None,
-    ) -> dict:
-        if isinstance(counter, str):
-            counter = counter.lstrip("#")
-            if not (counter.isdigit() or counter == "latest"):
-                raise BadParameter(
-                    f'{counter} is not a valid counter value; it must be an integer or "latest"',
-                )
-        try:
-            data = request(
-                method="get",
-                url=f"/api/v0/executions/{self.id}:{counter}/",
-                params=(params or {}),
-            ).json()
-            assert isinstance(data, dict)
-            return data
-        except APIError as ae:
-            if ae.response.status_code == 404:
-                raise NoExecution(f"Execution #{counter} does not exist")
-            raise
 
     def load_commit_list(self) -> List[dict]:
         """
@@ -148,6 +104,18 @@ class Project:
         assert newest_commit["identifier"]
         return [newest_commit]
 
+    @property
+    def name(self) -> str:
+        return str(self.data["name"])
+
+    def get_config_filename(self, yaml_path: Optional[str] = None) -> str:
+        used_yaml_path = yaml_path or self.get_yaml_path()
+        return os.path.join(self.directory, used_yaml_path)
+
+    @property
+    def id(self) -> str:
+        return str(self.data["id"])
+
     def load_full_commit(self, identifier: Optional[str] = None) -> dict:
         """
         Load the commit object including config data (as a dict) from the Valohai host for the given commit identifier.
@@ -164,6 +132,17 @@ class Project:
 
         raise ValueError(f"No commit found for commit {identifier}")
 
+    def _parse_config(self, config_fp: TextIO, filename: str = "<config file>") -> Config:
+        try:
+            return valohai_yaml.parse(config_fp)
+        except OSError as err:
+            raise InvalidConfig(f"Could not read {filename}") from err
+        except valohai_yaml.ValidationErrors as ves:
+            raise InvalidConfig(f"{filename} is invalid ({len(ves.errors)} errors); see `vh lint`")
+
+    def __str__(self) -> str:
+        return self.name
+
     def refresh_details(self) -> None:
         """
         Refresh the project details from the API.
@@ -174,5 +153,26 @@ class Project:
         ).json()
         self.data.update(data)
 
-    def __str__(self) -> str:
-        return self.name
+    def get_execution_from_counter(
+        self,
+        counter: Union[int, str],
+        params: Optional[dict] = None,
+    ) -> dict:
+        if isinstance(counter, str):
+            counter = counter.lstrip("#")
+            if not (counter.isdigit() or counter == "latest"):
+                raise BadParameter(
+                    f'{counter} is not a valid counter value; it must be an integer or "latest"',
+                )
+        try:
+            data = request(
+                method="get",
+                url=f"/api/v0/executions/{self.id}:{counter}/",
+                params=(params or {}),
+            ).json()
+            assert isinstance(data, dict)
+            return data
+        except APIError as ae:
+            if ae.response.status_code == 404:
+                raise NoExecution(f"Execution #{counter} does not exist")
+            raise
