@@ -118,8 +118,6 @@ class Settings:
         return None  # No project.
 
     def set_project_link(self, directory: str, project: dict) -> None:
-        if self.override_project:
-            raise ValueError("Can not call set_project_link() when an override project is active")
 
         links = self.links.copy()
         links[directory] = project
