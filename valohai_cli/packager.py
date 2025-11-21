@@ -276,21 +276,23 @@ def _get_packaging_info_message(count: int, git_usage: GitUsage, vhignore_usage:
     )
 
 
-def validate_package_size(file_stats: Dict[str, PackageFileInfo]) -> List[str]:
+def validate_package_size(file_stats: Dict[str, PackageFileInfo]) ->List[str]:
+    """TODO: Implement this function"""
     warnings = []
-    total_uncompressed_size = 0
-    for file, pfi in sorted(file_stats.items()):
-        stat = pfi.stat
-        total_uncompressed_size += stat.st_size
-        if stat.st_size >= FILE_SIZE_WARN_THRESHOLD:
-            warnings.append(f"Large file {file}: {filesizeformat(stat.st_size)}")
-    if total_uncompressed_size >= UNCOMPRESSED_PACKAGE_SIZE_SOFT_THRESHOLD:
+    total_size = 0
+    
+    for filename, pfi in file_stats.items():
+        file_size = pfi.stat.st_size
+        total_size += file_size
+        if file_size >= FILE_SIZE_WARN_THRESHOLD:
+            warnings.append(
+                f"Large file: {filename} ({filesizeformat(file_size)})"
+            )
+    
+    if total_size >= UNCOMPRESSED_PACKAGE_SIZE_SOFT_THRESHOLD:
         warnings.append(
-            f"The total uncompressed size of the package is {filesizeformat(total_uncompressed_size)}",
+            f"Total uncompressed package size is {filesizeformat(total_size)}, "
+            f"which exceeds the recommended threshold of {filesizeformat(UNCOMPRESSED_PACKAGE_SIZE_SOFT_THRESHOLD)}"
         )
-    if total_uncompressed_size >= UNCOMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
-        raise PackageTooLarge(
-            f"The total uncompressed size of the package is {filesizeformat(total_uncompressed_size)}, "
-            f"which exceeds the threshold {filesizeformat(UNCOMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD)}",
-        )
+    
     return warnings
