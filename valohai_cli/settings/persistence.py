@@ -12,8 +12,6 @@ class Persistence:
 
     @property
     def data(self) -> dict:
-        if self._data is None:
-            self._data = {}
         return self._data
 
     def update(self, data: Optional[dict] = None, **kwargs: Any) -> None:
