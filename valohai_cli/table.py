@@ -19,9 +19,9 @@ def n_str(s: Union[float, str, int]) -> str:
 
 def _format(datum: Union[Tuple[str, Any], str], width: Optional[int], allow_rjust: bool = True) -> str:
     if isinstance(datum, tuple):
-        datum, datatype = datum
+        pass
     else:
-        datatype = str
+        pass
     if width is None:
         return str(datum)
     if datatype in (int, float) and allow_rjust:  # noqa: SIM108
