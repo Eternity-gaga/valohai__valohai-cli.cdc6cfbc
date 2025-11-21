@@ -80,30 +80,20 @@ def init() -> None:
 
 
 def link_or_create_prompt(cwd: str) -> Optional[Project]:
+    """Prompt the user to either link to an existing project or create a new one."""
     while True:
-        response = (
-            click.prompt(
-                "Do you want to link this directory to a pre-existing project, or create a new one? [l/c]\n"
-                "If you'd prefer to do neither at this point, respond [n].",
-            )
-            .lower()
-            .strip()
+        choice = click.prompt(
+            "Would you like to (1) link to an existing project or (2) create a new one?",
+            type=click.Choice(['1', '2']),
+            default='1',
         )
-        if response.startswith("l"):
-            link.main(prog_name="vh-link", args=[], standalone_mode=False)
-        elif response.startswith("c"):
-            create.main(prog_name="vh-create", args=[], standalone_mode=False)
-        elif response.startswith("n"):
-            click.echo(
-                "Okay, skipping linking or creating a project for the time being.\n"
-                "You can do that later with `vh project link` or `vh project create`.",
-            )
-            return None
-        else:
-            warn("Sorry, I couldn't understand that.")
-            continue
-        project = get_project(cwd)
-        if not project:
-            error("Oops, looks like something went wrong.")
-            sys.exit(2)
-        return project
+        
+        try:
+            if choice == '1':
+                return link(cwd, None)
+            else:
+                return create(cwd, None)
+        except Exception as e:
+            error(str(e))
+            if not click.confirm("Would you like to try again?"):
+                return None
