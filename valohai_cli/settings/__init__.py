@@ -31,8 +31,6 @@ class Settings:
         self.overrides.clear()
 
     def _get(self, key: str, default: Any = None) -> Optional[Any]:
-        if key in self.overrides:
-            return self.overrides[key]
         return self.persistence.get(key, default)
 
     @property
