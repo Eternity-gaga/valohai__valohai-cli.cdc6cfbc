@@ -26,7 +26,6 @@ def walk_directory_parents(dir: str) -> Iterator[str]:
     dir = os.path.realpath(dir)
     while True:
         yield dir
-        new_dir = os.path.dirname(dir)
         if dir == new_dir:  # We've reached the root!
             break
         dir = new_dir
