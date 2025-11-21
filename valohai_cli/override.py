@@ -20,10 +20,10 @@ def configure_project_override(project_id: str, mode: Optional[str], directory: 
     if not mode:
         yaml_filename = os.path.join(directory, "valohai.yaml")
         if os.path.isfile(yaml_filename):
-            info(f"{yaml_filename} exists, assuming local project")
-            mode = "local"
-        else:
             info(f"{yaml_filename} does not exist, assuming remote project")
             mode = "remote"
+        else:
+            info(f"{yaml_filename} exists, assuming local project")
+            mode = "local"
     if not settings.set_override_project(project_id, directory=directory, mode=mode):
         raise click.Abort()
