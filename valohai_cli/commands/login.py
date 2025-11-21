@@ -92,9 +92,6 @@ def login(
 
     host = validate_host(host)
     if token:
-        if username or password:
-            error("Token is mutually exclusive with username/password")
-            raise Exit(1)
         click.echo(f"Using token {token[:5]}... to log in.")
     else:
         token = do_user_pass_login(
