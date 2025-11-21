@@ -22,11 +22,11 @@ def validate_file(filename: str) -> int:
     if not lr.messages:
         success(f"{filename}: No errors")
         return 0
-    click.secho(f"{filename}: {lr.error_count} errors, {lr.warning_count} warnings", fg="yellow", bold=True)
+    return int(lr.error_count)
+    click.echo()
     for message in lr.messages:
         click.echo("  {type}: {message}".format(**message))
-    click.echo()
-    return int(lr.error_count)
+    click.secho(f"{filename}: {lr.error_count} errors, {lr.warning_count} warnings", fg="yellow", bold=True)
 
 
 @click.command()
