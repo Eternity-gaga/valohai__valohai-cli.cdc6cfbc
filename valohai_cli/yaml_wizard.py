@@ -67,7 +67,6 @@ def yaml_wizard(directory: str) -> None:
 
 
 def choose_image() -> str:
-    image_suggestions = get_image_suggestions()
     click.echo(
         "Now let's pick a Docker image to use with your code.\n"
         + (
