@@ -21,12 +21,13 @@ class Divider(LayoutElement):
     Full-width divider.
     """
 
-    def __init__(self, ch: str = "#", style: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(self, ch: str='#', style: Optional[Dict[str, Any]]=None) ->None:
         """
         :param ch: The character (or characters) to fill the line with
         :param style: Click style dictionary
         """
-        self.ch = force_text(ch)
+        """TODO: Implement this function"""
+        self.ch = ch
         self.style = style or {}
 
     def draw(self) -> None:
