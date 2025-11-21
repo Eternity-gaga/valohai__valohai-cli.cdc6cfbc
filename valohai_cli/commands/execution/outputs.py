@@ -103,32 +103,42 @@ def outputs(
         download_outputs(outputs, download_directory, show_success_message=True)
 
 
-def watch(
-    counter: str,
-    force: bool,
-    filter_download: Optional[str],
-    download_directory: Optional[str],
-) -> None:
-    if download_directory:
-        info(f"Downloading to: {download_directory}\nWaiting for new outputs...")
-    else:
-        warn("Target folder is not set. Use --download to set it.")
-        return
-
+def watch(counter: str, force: bool, filter_download: Optional[str],
+    download_directory: Optional[str]) ->None:
+    """Continuously watch for new execution outputs and download them as they appear."""
     project = get_project(require=True)
-    execution = project.get_execution_from_counter(
-        counter=counter,
-        params={"exclude": "outputs"},
-    )
+    assert project
+    seen_output_ids = set()
+    
     while True:
-        outputs = get_execution_outputs(execution)
-        outputs = filter_outputs(outputs, download_directory, filter_download, force)
-        if outputs:
-            download_outputs(outputs, download_directory, show_success_message=False)
+        execution = project.get_execution_from_counter(
+            counter=counter,
+            params={"exclude": "outputs"},
+        )
+        
         if execution["status"] in complete_execution_statuses:
-            info("Execution has finished.")
-            return
-        time.sleep(1)
+            info(f"Execution {counter} has completed with status {execution['status']}")
+            break
+            
+        outputs = get_execution_outputs(execution)
+        if not outputs:
+            time.sleep(2)
+            continue
+            
+        new_outputs = [o for o in outputs if o['id'] not in seen_output_ids]
+        if new_outputs:
+            for output in new_outputs:
+                output["datum_url"] = f"datum://{output['id']}"
+            print_table(new_outputs, ("name", "datum_url", "size"))
+            
+            if download_directory:
+                filtered_outputs = filter_outputs(new_outputs, download_directory, filter_download, force)
+                if filtered_outputs:
+                    download_outputs(filtered_outputs, download_directory, show_success_message=True)
+            
+            seen_output_ids.update(o['id'] for o in new_outputs)
+            
+        time.sleep(2)
 
 
 def filter_outputs(
