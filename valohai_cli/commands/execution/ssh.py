@@ -30,8 +30,6 @@ def ssh(counter: int, private_key_file: str, address: str) -> None:
     if address:
         try:
             ip_address, _, port_str = address.partition(":")
-            if not ip_address or not port_str:
-                raise CLIException("Address must be in 'ip:port' format.")
             port = int(port_str)
             if port <= 1023:
                 raise CLIException("Port must be above 1023")
