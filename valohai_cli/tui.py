@@ -38,25 +38,17 @@ class Flex(LayoutElement):
     """
     A columnar layout element.
     """
+    aligners: Dict[str, Callable[[str, int], str]] = {'left': lambda
+        content, width: content.ljust(width), 'right': lambda content,
+        width: content.rjust(width), 'center': lambda content, width:
+        content.center(width)}
 
-    aligners: Dict[str, Callable[[str, int], str]] = {
-        "left": lambda content, width: content.ljust(width),
-        "right": lambda content, width: content.rjust(width),
-        "center": lambda content, width: content.center(width),
-    }
-
-    def __init__(self, style: Optional[Dict[str, Any]] = None) -> None:
-        self.cells: List[dict] = []
+    def __init__(self, style: Optional[Dict[str, Any]]=None) ->None:
         self.style = style or {}
+        self.columns: List[Dict[str, Any]] = []
 
-    def add(
-        self,
-        content: str = "",
-        *,
-        flex: int = 1,
-        style: Optional[dict] = None,
-        align: str = "left",
-    ) -> "Flex":
+    def add(self, content: str='', *, flex: int=1, style: Optional[dict]=
+        None, align: str='left') ->'Flex':
         """
         Add a content column to the flex.
 
@@ -66,36 +58,57 @@ class Flex(LayoutElement):
         :param align: Alignment for the content (left/right/center).
         :return: The Flex, for chaining
         """
-        self.cells.append({
-            "content": force_text(content),
-            "flex": flex,
-            "style": style or {},
-            "align": align,
+        self.columns.append({
+            'content': force_text(content),
+            'flex': flex,
+            'style': style or {},
+            'align': align,
         })
         return self
 
-    def draw(self) -> None:
-        if not self.cells:
+    def draw(self) ->None:
+        if not self.columns:
             return
-        total_flex = sum(cell["flex"] for cell in self.cells)
-        static_width = sum(len(cell["content"]) for cell in self.cells if cell["flex"] <= 0)
-        available_width = self.layout.width - static_width
-        flex_unit = available_width // total_flex
-        row = []
-        used_width = 0
-        for i, cell in enumerate(self.cells):
-            is_last = i == len(self.cells) - 1
-            if cell["flex"] <= 0:  # noqa: SIM108
-                width = len(cell["content"])
+
+        # Calculate fixed width (flex=0) columns first
+        fixed_width = 0
+        flex_total = 0
+        for col in self.columns:
+            if col['flex'] == 0:
+                fixed_width += len(col['content'])
             else:
-                width = int(cell["flex"] * flex_unit)
-            if is_last:
-                width = self.layout.width - used_width
-            aligned_content = self.aligners[cell["align"]](cell["content"], width)[:width]
-            style = dict(self.style, **cell["style"])
-            row.append(click.style(aligned_content, reset=True, **style))
-            used_width += width
-        click.echo("".join(row))
+                flex_total += col['flex']
+
+        if flex_total == 0:
+            # All columns are fixed width
+            total_width = fixed_width
+            if total_width > self.layout.width:
+                # Truncate fixed-width columns if they exceed terminal width
+                for col in self.columns:
+                    col['content'] = col['content'][:self.layout.width]
+                    self.layout.width = 0
+            else:
+                self.layout.width -= total_width
+        else:
+            # Calculate remaining width for flexible columns
+            remaining_width = max(0, self.layout.width - fixed_width)
+            if remaining_width == 0:
+                return  # No space left for flexible columns
+
+            # Distribute remaining width proportionally to flex values
+            for col in self.columns:
+                if col['flex'] > 0:
+                    col_width = int(remaining_width * (col['flex'] / flex_total))
+                    col['content'] = col['content'][:col_width]
+
+        # Draw the columns
+        parts = []
+        for col in self.columns:
+            aligner = self.aligners.get(col['align'], self.aligners['left'])
+            aligned = aligner(col['content'], len(col['content']))
+            styled = click.style(aligned, **{**self.style, **col['style']})
+            parts.append(styled)
+        click.echo(''.join(parts))
 
 
 class Layout:
