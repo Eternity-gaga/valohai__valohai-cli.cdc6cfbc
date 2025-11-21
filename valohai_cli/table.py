@@ -79,12 +79,6 @@ class HumanTableFormatter:
         colsep = "  "
         print(colsep.join([header.ljust(width) for (header, width) in zip(self.headers, self.column_widths)]))
         print(colsep.join(["".ljust(width, "-") for width in self.column_widths]))
-        for row in self.printable_data:
-            bits = []
-            for width, (val, typ) in zip(self.column_widths, row):
-                justifier = val.rjust if isinstance(typ, int) else val.ljust
-                bits.append(justifier(width))
-            print(colsep.join(bits))
 
     def echo(self) -> None:
         if self.vertical_format:
