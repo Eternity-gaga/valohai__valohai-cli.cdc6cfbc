@@ -7,11 +7,8 @@ from valohai_cli.utils import force_text
 from valohai_cli.utils.cli_utils import join_with_style
 
 
-def match_prefix(
-    choices: Iterable[Any],
-    value: str,
-    return_unique: bool = True,
-) -> Union[List[Any], Any, None]:
+def match_prefix(choices: Iterable[Any], value: str, return_unique: bool=True
+    ) ->Union[List[Any], Any, None]:
     """
     Match `value` in `choices` by case-insensitive prefix matching.
 
@@ -24,13 +21,20 @@ def match_prefix(
                           If this is not true, all of the filtered choices are returned.
     :return: list, object or none; see the `return_unique` option.
     """
-    if return_unique and value in choices:
-        return value
-    value_re = re.compile(f"^{re.escape(value)}", re.I)
-    choices = [choice for choice in choices if value_re.match(force_text(choice))]
-    if return_unique:
-        return choices[0] if len(choices) == 1 else None
-    return choices
+    value = force_text(value).lower()
+    str_choices = [(force_text(choice).lower(), choice) for choice in choices]
+    
+    # First check for exact match
+    exact_matches = [orig for (s, orig) in str_choices if s == value]
+    if exact_matches and return_unique:
+        return exact_matches[0]
+    
+    # Then check for prefix matches
+    matches = [orig for (s, orig) in str_choices if s.startswith(value)]
+    
+    if not return_unique:
+        return matches
+    return matches[0] if len(matches) == 1 else None
 
 
 def match_from_list_with_error(
