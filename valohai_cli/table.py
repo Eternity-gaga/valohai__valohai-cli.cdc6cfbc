@@ -32,6 +32,17 @@ def _format(datum: Union[Tuple[str, Any], str], width: Optional[int], allow_rjus
 
 
 class HumanTableFormatter:
+
+    def _echo_horizontal(self) -> None:
+        colsep = "  "
+        print(colsep.join([header.ljust(width) for (header, width) in zip(self.headers, self.column_widths)]))
+        print(colsep.join(["".ljust(width, "-") for width in self.column_widths]))
+        for row in self.printable_data:
+            bits = []
+            for width, (val, typ) in zip(self.column_widths, row):
+                justifier = val.rjust if isinstance(typ, int) else val.ljust
+                bits.append(justifier(width))
+            print(colsep.join(bits))
     def __init__(
         self,
         data: Sequence[dict],
@@ -60,13 +71,6 @@ class HumanTableFormatter:
 
         self.vertical_format = sum(self.column_widths) >= self.terminal_width
 
-    def _generate_vertical(self) -> Iterable[Tuple[bool, str]]:
-        header_width = max(len(header) for header in self.headers)
-        for row in self.printable_data:
-            for header, value in zip(self.headers, row):
-                yield (False, f"{header.rjust(header_width)}{self.sep}{_format(value, None)}".rstrip())
-            yield (True, "-" * header_width)
-
     def _echo_vertical(self) -> None:
         sep_width = 0
         for y, (is_header, row) in enumerate(self._generate_vertical()):
@@ -75,22 +79,18 @@ class HumanTableFormatter:
                 click.secho("-" * sep_width, bold=True)
             click.secho(row, bold=(is_header))
 
-    def _echo_horizontal(self) -> None:
-        colsep = "  "
-        print(colsep.join([header.ljust(width) for (header, width) in zip(self.headers, self.column_widths)]))
-        print(colsep.join(["".ljust(width, "-") for width in self.column_widths]))
-        for row in self.printable_data:
-            bits = []
-            for width, (val, typ) in zip(self.column_widths, row):
-                justifier = val.rjust if isinstance(typ, int) else val.ljust
-                bits.append(justifier(width))
-            print(colsep.join(bits))
-
     def echo(self) -> None:
         if self.vertical_format:
             self._echo_vertical()
         else:
             self._echo_horizontal()
+
+    def _generate_vertical(self) -> Iterable[Tuple[bool, str]]:
+        header_width = max(len(header) for header in self.headers)
+        for row in self.printable_data:
+            for header, value in zip(self.headers, row):
+                yield (False, f"{header.rjust(header_width)}{self.sep}{_format(value, None)}".rstrip())
+            yield (True, "-" * header_width)
 
 
 StringAndType = Tuple[str, Type]
