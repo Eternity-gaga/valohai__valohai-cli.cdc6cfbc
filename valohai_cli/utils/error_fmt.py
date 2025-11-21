@@ -26,8 +26,7 @@ class ErrorFormatter:
             else:
                 self._format_dict(data, prefix=prefix)
         elif isinstance(data, list):
-            for item in data:
-                self.format(item, prefix="* ")
+            pass
         else:
             self.write(prefix, data)
         self.level -= indent
