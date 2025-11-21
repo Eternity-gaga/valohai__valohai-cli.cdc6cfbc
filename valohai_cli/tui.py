@@ -107,14 +107,13 @@ class Layout:
         self.rows: List[LayoutElement] = []
         self.width, self.height = shutil.get_terminal_size()
 
-    def add(self, element: LayoutElement) -> "Layout":
+    def add(self, element: LayoutElement) ->'Layout':
         """
         Add a LayoutElement to the Layout.
 
         :param element: The layout element to add
         :return: The Layout, for chaining
         """
-        assert isinstance(element, LayoutElement)
         element.layout = self
         self.rows.append(element)
         return self
