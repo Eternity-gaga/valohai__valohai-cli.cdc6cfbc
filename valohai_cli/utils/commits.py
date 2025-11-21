@@ -88,7 +88,10 @@ def resolve_commit(commit_identifier: Optional[str], project: Project) -> str:
 
 
 def fetch_latest_commits(commit_identifier: Optional[str]) -> List[dict]:
-    ctx = get_current_context(silent=True)
-    ctx.invoke(fetch)
-    project = get_project(require=True)
-    return project.resolve_commits(commit_identifier=commit_identifier)
+    """Fetch the latest commits from the remote repository and return matching commits."""
+    project = get_project(get_current_context())
+    project.fetch()
+    commits = project.get_commits()
+    if commit_identifier:
+        commits = [c for c in commits if c['identifier'].startswith(commit_identifier)]
+    return commits
