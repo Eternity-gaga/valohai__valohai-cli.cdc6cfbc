@@ -35,56 +35,43 @@ class TokenAuth(AuthBase):
 
 
 class APISession(requests.Session):
-    def __init__(
-        self,
-        base_url: str,
-        token: Optional[str] = None,
-        *,
-        verify_ssl: Union[bool, str] = True,
-    ) -> None:
+
+    def __init__(self, base_url: str, token: Optional[str]=None, *,
+        verify_ssl: Union[bool, str]=True) ->None:
         """
         :param verify_ssl: Path to a CA bundle to use,
                            or True to use the system's default CA bundle,
                            or False to disable SSL verification.
         """
         super().__init__()
+        self.base_url = base_url.rstrip('/')
         self.verify = verify_ssl
-        self.base_url = base_url
-        self.base_netloc = urlparse(self.base_url).netloc
-        self.auth = TokenAuth(self.base_netloc, token)
-        self.headers["Accept"] = "application/json"
+        netloc = urlparse(base_url).netloc
+        self.auth = TokenAuth(netloc=netloc, token=token)
+        self.headers['User-Agent'] = self.get_user_agent()
 
-    def get_user_agent(self) -> str:
-        uname = ";".join(platform.uname())
-        py_version = f"{platform.python_implementation()} {platform.python_version()}"
-        user_agent = f"valohai-cli/{VERSION} on {py_version} ({uname})"
-        if settings.api_user_agent_prefix:
-            user_agent = f"{settings.api_user_agent_prefix} {user_agent}"
-        return user_agent
+    def get_user_agent(self) ->str:
+        return (
+            f'valohai-cli/{VERSION} '
+            f'{platform.system()}/{platform.release()} '
+            f'Python/{platform.python_version()}'
+        )
 
-    def prepare_request(self, request: Request) -> PreparedRequest:
-        request.headers.setdefault("User-Agent", self.get_user_agent())
-        url_netloc: str = urlparse(request.url).netloc
-        if not url_netloc:
-            request.url = urljoin(self.base_url, request.url)
+    def prepare_request(self, request: Request) ->PreparedRequest:
+        if not urlparse(request.url).netloc:
+            request.url = urljoin(self.base_url + '/', request.url.lstrip('/'))
         return super().prepare_request(request)
 
-    def request(self, method: str, url: str, **kwargs: Any) -> Response:  # type: ignore
-        api_error_class = kwargs.pop("api_error_class", APIError)
-        handle_errors = bool(kwargs.pop("handle_errors", True))
+    def request(self, method: str, url: str, **kwargs: Any) ->Response:
         try:
-            resp = super().request(method, url, **kwargs)
-        except requests.ConnectionError as ce:
-            if "Connection refused" in str(ce):
-                host = urlparse(ce.request.url).netloc if ce.request else self.base_netloc
-                msg = f"Unable to connect to {host!r} (connection refused); try again soon."
-                raise APIConnectionError(msg) from ce
-            raise APIConnectionError(str(ce)) from ce
-
-        if handle_errors and resp.status_code >= 400:
-            cls = APINotFoundError if resp.status_code == 404 else api_error_class
-            raise cls(resp)
-        return resp
+            response = super().request(method, url, **kwargs)
+            if response.status_code == 404:
+                raise APINotFoundError(response=response)
+            if response.status_code >= 400:
+                raise APIError(response=response)
+            return response
+        except requests.exceptions.RequestException as e:
+            raise APIConnectionError(str(e)) from e
 
 
 def _get_current_api_session() -> APISession:
