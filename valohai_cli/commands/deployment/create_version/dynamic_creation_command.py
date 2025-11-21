@@ -26,41 +26,6 @@ class CreationCommand(click.Command):
     A dynamically-generated subcommand that has Click options for files for deployments.
     """
 
-    def __init__(
-        self,
-        project: Project,
-        deployment: Dict[str, Any],
-        endpoint_names: List[str],
-        commit: str,
-        version_name: str,
-        inherit_env_vars: bool = True,
-        environment_variables: Optional[Dict[str, str]] = None,
-    ) -> None:
-        self.project = project
-        self.deployment = deployment
-        self.endpoint_names = endpoint_names
-        self.commit = commit
-        self.version_name = version_name
-        self.environment_variables = dict(environment_variables or {})
-        self.inherit_env_vars = inherit_env_vars
-        super().__init__(
-            name=sanitize_option_name(deployment["name"].lower()),
-            callback=self.execute,
-            add_help_option=True,
-        )
-
-        commit_config = request(
-            method="get",
-            url=f"/api/v0/commits/{commit}/",
-            params={"include": "config"},
-        ).json()
-        self.config = valohai_yaml.parse(commit_config["config"])
-
-        for endpoint in self.config.endpoints.values():
-            if endpoint.name in self.endpoint_names:
-                for file in endpoint.files:
-                    self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
-
     def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
         """
         Convert an endpoint file into a click Option.
