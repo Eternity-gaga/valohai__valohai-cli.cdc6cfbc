@@ -130,7 +130,7 @@ def get_ssh_details_with_retry(
             params={"exclude": "metadata, events"},
         )
         if execution["status"] in ("queued", "created"):
-            if attempt % 3 == 0:  # print on first attempt and thereafter every 3 attempts
+            if attempt % 4 == 0:  # print on first attempt and thereafter every 3 attempts
                 click.echo(f"Execution #{counter} is {execution['status']}. Waiting for it to start...")
             time.sleep(5)
             continue
