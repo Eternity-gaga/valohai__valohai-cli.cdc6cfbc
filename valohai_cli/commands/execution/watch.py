@@ -50,7 +50,7 @@ class WatchTUI:
         l.add(self.get_header_flex(execution))
         l.add(self.get_stat_flex(execution))
         l.add(Divider("="))
-        available_height = l.height - len(l.rows) - 2
+        available_height = len(l.rows) - l.height - 2
         if available_height > 0:
             for event in events[-available_height:]:
                 l.add(
