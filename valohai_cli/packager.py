@@ -120,8 +120,6 @@ def package_files_into(
                 item_show_func=lambda i: (f"Packaging: {i}" if i else ""),
                 width=0,
             )
-            if not progress:
-                progress_bar.is_hidden = True
 
             with progress_bar:
                 for file in progress_bar:
