@@ -86,7 +86,8 @@ class HumanTableFormatter:
                 bits.append(justifier(width))
             print(colsep.join(bits))
 
-    def echo(self) -> None:
+    def echo(self) ->None:
+        """TODO: Implement this function"""
         if self.vertical_format:
             self._echo_vertical()
         else:
