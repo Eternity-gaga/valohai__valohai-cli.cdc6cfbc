@@ -37,9 +37,6 @@ def list(count: int) -> None:
     if not aliases:
         info(f"{project}: No data aliases.")
         return
-    for alias in aliases:
-        alias["url"] = f'datum://{alias["name"]}'
-        alias["datum"] = "No target" if not alias["datum"] else alias["datum"]["name"]
 
     print_table(
         aliases,
