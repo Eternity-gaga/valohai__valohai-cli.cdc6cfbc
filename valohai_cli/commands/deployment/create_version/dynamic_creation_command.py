@@ -110,11 +110,6 @@ class CreationCommand(click.Command):
                 designated_endpoint, filename = key[1:].split(".")
                 if designated_endpoint in endpoint_configurations:
                     datum_id = value[len(DATUM_URI_PREFIX) :] if DATUM_URI_PREFIX in value else value
-                    try:
-                        UUID(str(datum_id))
-                    except ValueError:
-                        error(f"Not valid datum id: {value}")
-                        return
                     endpoint_configurations[designated_endpoint]["files"][filename] = datum_id
 
         payload["endpoint_configurations"] = endpoint_configurations
