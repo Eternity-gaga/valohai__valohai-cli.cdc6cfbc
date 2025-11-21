@@ -26,40 +26,45 @@ class CreationCommand(click.Command):
     A dynamically-generated subcommand that has Click options for files for deployments.
     """
 
-    def __init__(
-        self,
-        project: Project,
-        deployment: Dict[str, Any],
-        endpoint_names: List[str],
-        commit: str,
-        version_name: str,
-        inherit_env_vars: bool = True,
-        environment_variables: Optional[Dict[str, str]] = None,
-    ) -> None:
+    def __init__(self, project: Project, deployment: Dict[str, Any],
+        endpoint_names: List[str], commit: str, version_name: str,
+        inherit_env_vars: bool=True, environment_variables: Optional[Dict[str,
+        str]]=None) ->None:
+        """Initialize a deployment version creation command.
+    
+        Args:
+            project: The Valohai project
+            deployment: Deployment configuration dictionary
+            endpoint_names: List of endpoint names to configure
+            commit: Commit identifier
+            version_name: Name for the new deployment version
+            inherit_env_vars: Whether to inherit environment variables
+            environment_variables: Optional environment variables to set
+        """
         self.project = project
         self.deployment = deployment
         self.endpoint_names = endpoint_names
         self.commit = commit
         self.version_name = version_name
-        self.environment_variables = dict(environment_variables or {})
         self.inherit_env_vars = inherit_env_vars
+        self.environment_variables = environment_variables or {}
+    
+        self.config = valohai_yaml.load(project.directory)
+        name = f"create-{deployment['name']}-version"
+        help = f"Create a new version for deployment {deployment['name']}"
+    
+        params = []
+        for endpoint_name in endpoint_names:
+            if endpoint_name in self.config.endpoints:
+                for file in self.config.endpoints[endpoint_name].files:
+                    params.append(self.convert_file_to_option(endpoint_name, file))
+    
         super().__init__(
-            name=sanitize_option_name(deployment["name"].lower()),
+            name=name,
+            help=help,
+            params=params,
             callback=self.execute,
-            add_help_option=True,
         )
-
-        commit_config = request(
-            method="get",
-            url=f"/api/v0/commits/{commit}/",
-            params={"include": "config"},
-        ).json()
-        self.config = valohai_yaml.parse(commit_config["config"])
-
-        for endpoint in self.config.endpoints.values():
-            if endpoint.name in self.endpoint_names:
-                for file in endpoint.files:
-                    self.params.append(self.convert_file_to_option(endpoint_name=endpoint.name, file=file))
 
     def convert_file_to_option(self, endpoint_name: str, file: File) -> Option:
         """
