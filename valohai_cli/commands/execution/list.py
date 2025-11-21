@@ -43,26 +43,18 @@ def list(status: str, count: int, deleted: bool, owned: bool) -> None:
     """
     project = get_project(require=True)
     assert project
-    params = {
-        "project": project.id,
-        "limit": count,
-        "ordering": "-counter",
-        "deleted": "false",
-    }
     if status:
         params["status"] = set(status)
     if deleted:
         params["deleted"] = deleted
     if owned and settings.user:
         params["creator"] = settings.user["id"]
-    executions = request("get", "/api/v0/executions/", params=params).json()["results"]
     if settings.output_format == "json":
         return print_json(executions)
     if not executions:
         info(f"{project}: No executions.")
         return
     for execution in executions:
-        execution["url"] = execution["urls"]["display"]
         execution["duration"] = str(
             timedelta(seconds=round(execution["duration"])) if execution["duration"] else "",
         ).rjust(10)
