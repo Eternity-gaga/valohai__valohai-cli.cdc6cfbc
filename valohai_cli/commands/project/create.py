@@ -51,34 +51,27 @@ def create_project(
         info("Links left alone.")
 
 
-def prompt_for_owner(
-    *,
-    command_prompt: str,
-    value_proc: Optional[Callable[[Any], Any]] = None,
-) -> Optional[str]:
-    try:
-        options: List[str] = request("get", "/api/v0/projects/ownership_options/").json()
-    except APINotFoundError:  # Endpoint not there, ah well!
+def prompt_for_owner(*, command_prompt: str, value_proc: Optional[Callable[
+    [Any], Any]]=None) ->Optional[str]:
+    """Prompt for project owner with optional value processing.
+    
+    Args:
+        command_prompt: The prompt text to display to the user
+        value_proc: Optional function to process the input value
+    
+    Returns:
+        The processed owner string or None if no input
+    """
+    value = click.prompt(command_prompt, default="", show_default=False)
+    if not value.strip():
         return None
-    except APIError as ae:
-        warn(f"Unable to retrieve ownership options: {ae}")
-        return None
-    if not options:
-        return None
-    if len(options) == 1:
-        return options[0]
-    print("Who should own this project? The options available to you are:")
-    for option in options:
-        print(f" * {option}")
-    return str(
-        prompt(
-            command_prompt,
-            default=options[0],
-            type=click.Choice(options),
-            show_choices=False,
-            value_proc=value_proc,
-        ),
-    )
+    if value_proc:
+        try:
+            return value_proc(value)
+        except Exception:
+            warn(f"Invalid owner value: {value}")
+            return None
+    return value
 
 
 class OwnerOptionsOption(click.Option):
