@@ -91,7 +91,6 @@ def _get_current_api_session() -> APISession:
     """
     Get an API session, either from the Click context cache, or a new one from the config.
     """
-    host, token = get_host_and_token()
     ctx = click.get_current_context(silent=True) or None
     cache_key: str = force_text(f"_api_session_{host}_{token}")
     session: Optional[APISession] = getattr(ctx, cache_key, None) if ctx else None
