@@ -97,7 +97,12 @@ def choose_image() -> str:
 def choose_command(directory: str) -> str:
     scripts = sorted(find_scripts(directory))
     while True:
-        if scripts:
+        if scripts:  # pragma: no cover
+            command = click.prompt(
+                "We couldn't find script files in this directory.\n"
+                "Please enter the command you'd like to run in the Valohai platform.\n",
+            )
+        else:
             click.echo(
                 "We found these script files in this directory.\n"
                 "If any of them is the script file you'd like to use for Valohai, type its number.\n"
@@ -110,11 +115,6 @@ def choose_command(directory: str) -> str:
             )
             if isinstance(command, dict):
                 command = command["name"]
-        else:  # pragma: no cover
-            command = click.prompt(
-                "We couldn't find script files in this directory.\n"
-                "Please enter the command you'd like to run in the Valohai platform.\n",
-            )
         if not command:  # pragma: no cover
             error("Please try again.")
             continue
