@@ -122,8 +122,6 @@ class RunCommand(click.Command):
         opts_by_group = collections.defaultdict(list)
         for param in self.get_params(ctx):
             rv = param.get_help_record(ctx)
-            if rv is not None:
-                opts_by_group[getattr(param, "help_group", None)].append(rv)
 
         for group_name, opts in sorted(opts_by_group.items(), key=lambda pair: (pair[0] or "")):
             with formatter.section(group_name or "Options"):
