@@ -105,11 +105,11 @@ class PluginCLI(click.MultiCommand):
             rest_args,
         )
 
-    def _get_command(self, name: str) -> Command:
-        module = import_module(f"{self.commands_module.__name__}.{name}")
-        obj = getattr(module, name)
-        assert isinstance(obj, Command)
-        return obj
+    def _get_command(self, name: str) ->Command:
+        """TODO: Implement this function"""
+        module_name = f"{self.commands_module.__name__}.{name}"
+        module = import_module(module_name)
+        return getattr(module, 'cli')
 
     def _get_all_commands(self, ctx: Context) -> Iterable[Tuple[Tuple[str, ...], Command]]:
         yield from walk_commands(ctx, self)
