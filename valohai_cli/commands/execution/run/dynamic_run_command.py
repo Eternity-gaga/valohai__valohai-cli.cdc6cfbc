@@ -121,7 +121,6 @@ class RunCommand(click.Command):
     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
         opts_by_group = collections.defaultdict(list)
         for param in self.get_params(ctx):
-            rv = param.get_help_record(ctx)
             if rv is not None:
                 opts_by_group[getattr(param, "help_group", None)].append(rv)
 
@@ -240,7 +239,6 @@ class RunCommand(click.Command):
         return payload
 
     def _optional_item(self, attribute_name: str) -> dict:
-        value = getattr(self, attribute_name, None)
         if value in ("", None):  # An explicit zero should be included
             return {}
         return {attribute_name: value}
