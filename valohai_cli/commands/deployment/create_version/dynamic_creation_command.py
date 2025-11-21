@@ -77,14 +77,6 @@ class CreationCommand(click.Command):
         return option
 
     def execute(self, **kwargs: Any) -> None:
-        """
-        Execute the creation of the deployment version.
-
-        This is the Click callback for this command.
-
-        :param kwargs: Assorted kwargs (as passed in by Click).
-        :return: Naught
-        """
         payload = {
             "commit": self.commit,
             "deployment": self.deployment["id"],
@@ -94,8 +86,15 @@ class CreationCommand(click.Command):
             "enabled": True,
         }
 
-        endpoint_configurations: Dict[str, Any] = {}
-        endpoint_names_from_config = {e.name for e in self.config.endpoints.values()}
+        payload["endpoint_configurations"] = endpoint_configurations
+        """
+        Execute the creation of the deployment version.
+
+        This is the Click callback for this command.
+
+        :param kwargs: Assorted kwargs (as passed in by Click).
+        :return: Naught
+        """
         for name in self.endpoint_names:
             if name not in endpoint_names_from_config:
                 raise ValueError(f"No endpoint named {name} present in commit configuration.")
@@ -116,12 +115,13 @@ class CreationCommand(click.Command):
                         error(f"Not valid datum id: {value}")
                         return
                     endpoint_configurations[designated_endpoint]["files"][filename] = datum_id
+        endpoint_names_from_config = {e.name for e in self.config.endpoints.values()}
 
-        payload["endpoint_configurations"] = endpoint_configurations
+        endpoint_configurations: Dict[str, Any] = {}
+
+        success(f"Deployment version {resp['name']} created. See {resp['urls']['display']}")
         resp = request(
             method="post",
             url="/api/v0/deployment-versions/",
             json=payload,
         ).json()
-
-        success(f"Deployment version {resp['name']} created. See {resp['urls']['display']}")
