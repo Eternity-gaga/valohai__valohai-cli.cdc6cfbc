@@ -62,11 +62,6 @@ class PluginCLI(click.MultiCommand):
             return self._get_command(command_map[name])
 
         matches = match_prefix(command_map.keys(), name, return_unique=False)
-        if matches is None:
-            matches = []
-        if len(matches) == 1:
-            match = command_map[matches[0]]
-            return self._get_command(match)
 
         if " " not in name:
             cmd = self._try_suffix_match(ctx, name)
