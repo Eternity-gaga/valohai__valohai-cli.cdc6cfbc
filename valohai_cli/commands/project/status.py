@@ -17,20 +17,20 @@ from valohai_cli.table import print_table
     default=True,
     help="Show details of incomplete executions",
 )
-def status(summary: bool, incomplete: bool) -> None:
+def status(summary: bool, incomplete: bool) ->None:
     """
     Get the general status of the linked project
     """
-    project = get_project(require=True)
+    project = get_project()
+    if not project:
+        click.secho("No project linked.", fg="red")
+        return
+
     project_data = request("get", f"/api/v0/projects/{project.id}/").json()
-
-    click.secho(f"# Project {click.style(project.name, underline=True)}", bold=True)
-    if "urls" in project_data:
-        click.secho(f"  {project_data['urls']['display']}")
-    click.secho("")
-
+    
     if summary:
         print_execution_summary(project_data)
+    
     if incomplete:
         print_incomplete_executions(project)
 
