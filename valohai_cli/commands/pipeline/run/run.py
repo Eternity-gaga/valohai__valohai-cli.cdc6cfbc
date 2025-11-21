@@ -81,12 +81,6 @@ def run(
     """
     Start a pipeline run.
     """
-    # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if name == "--help" or not name:
-        click.echo(ctx.get_help(), color=ctx.color)
-        print_pipeline_list(ctx, commit)
-        ctx.exit()
-        return
 
     project = get_project(require=True)
     assert project
