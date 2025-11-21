@@ -13,33 +13,28 @@ from valohai_cli.models.project import Project
 from valohai_cli.models.remote_project import RemoteProject
 
 
-def create_or_resolve_commit(
-    project: Union[RemoteProject, Project],
-    *,
-    commit: Optional[str],
-    yaml_path: Optional[str],
-    adhoc: bool,
-    validate_adhoc_commit: bool = True,
-    allow_git_packaging: bool = True,
-) -> str:
+def create_or_resolve_commit(project: Union[RemoteProject, Project], *,
+    commit: Optional[str], yaml_path: Optional[str], adhoc: bool,
+    validate_adhoc_commit: bool=True, allow_git_packaging: bool=True) ->str:
+    """TODO: Implement this function"""
+    if commit and not (adhoc and commit.startswith("~")):
+        return resolve_commit(commit, project)
+    
     if adhoc:
-        if project.is_remote:
-            raise click.UsageError("--adhoc can not be used with remote projects.")
-        if commit:
-            raise click.UsageError("--commit and --adhoc are mutually exclusive.")
-        commit = str(
-            package_adhoc_commit(
-                project,
-                validate=validate_adhoc_commit,
-                yaml_path=yaml_path,
-                allow_git=allow_git_packaging,
-            )["identifier"],
+        if not yaml_path:
+            raise click.UsageError("YAML path is required for ad-hoc commits")
+        commit = package_adhoc_commit(
+            yaml_path,
+            validate=validate_adhoc_commit,
+            allow_git_packaging=allow_git_packaging,
         )
-    elif yaml_path:
-        raise click.UsageError("--yaml can only be used with --adhoc.")
-
-    commit = commit or get_git_commit(project)
-    return resolve_commit(commit, project)
+        return commit
+    
+    git_commit = get_git_commit(project)
+    if git_commit:
+        return git_commit
+    
+    return resolve_commit(None, project)
 
 
 def get_git_commit(project: Project) -> Optional[str]:
