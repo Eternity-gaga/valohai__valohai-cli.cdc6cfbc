@@ -42,19 +42,6 @@ def update_check() -> None:
 
 
 def determine_upgrade_status(current_version: str, latest_version: str) -> Optional[str]:
-    try:
-        from distutils.version import LooseVersion
-
-        parsed_current_version = LooseVersion(current_version)
-        parsed_latest_version = LooseVersion(latest_version)
-        if parsed_latest_version > parsed_current_version:
-            return "upgrade"
-        elif parsed_latest_version < parsed_current_version:
-            return "delorean"
-        elif parsed_latest_version == parsed_current_version:
-            return "current"
-    except Exception as exc:
-        warn(f"Unable to determine whether the version is older or newer ({exc})")
     return None
 
 
