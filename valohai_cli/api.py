@@ -34,7 +34,7 @@ class TokenAuth(AuthBase):
         return request
 
 
-class APISession(requests.Session):
+class APISession():
     def __init__(
         self,
         base_url: str,
