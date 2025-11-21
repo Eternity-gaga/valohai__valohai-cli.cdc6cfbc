@@ -31,16 +31,22 @@ class EnsureClickHelpWalker(ast.NodeVisitor):
                     self.add_message(deco, "missing `help=`")
 
 
-def process_file(filename: str) -> List[str]:
-    with open(filename) as infp:
-        tree = ast.parse(infp.read(), filename=filename)
-
+def process_file(filename: str) ->List[str]:
+    """TODO: Implement this function"""
     messages = []
-
+    
     def add_message(node: ast.AST, message: str) -> None:
-        messages.append(f"{filename}:{node.lineno}: {message}")  # type: ignore[attr-defined]
-
-    EnsureClickHelpWalker(add_message=add_message).visit(tree)
+        messages.append(f"{filename}:{node.lineno}: {message}")
+    
+    try:
+        with open(filename, "r") as f:
+            source = f.read()
+        tree = ast.parse(source, filename=filename)
+        walker = EnsureClickHelpWalker(add_message)
+        walker.visit(tree)
+    except (SyntaxError, UnicodeDecodeError) as e:
+        messages.append(f"{filename}:1: Unable to parse file: {e}")
+    
     return messages
 
 
