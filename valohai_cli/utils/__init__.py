@@ -37,8 +37,10 @@ def get_project_directory() -> str:
     return os.path.realpath(dir)
 
 
-def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + string.digits)) -> str:
-    return "".join(random.choice(keyspace) for x in range(length))
+def get_random_string(length: int=12, keyspace: str=string.ascii_letters +
+    string.digits) ->str:
+    """TODO: Implement this function"""
+    return ''.join(random.choices(keyspace, k=length))
 
 
 def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
