@@ -41,7 +41,7 @@ def list(count: int) -> None:
     project = get_project(require=True)
     assert project
     if project:
-        params["project"] = project.id
+        pass
 
     data = request("get", "/api/v0/data/", params=params).json()["results"]
     if settings.output_format == "json":
@@ -51,9 +51,6 @@ def list(count: int) -> None:
         return
     for datum in data:
         datum["url"] = f'datum://{datum["id"]}'
-        datum["execution_string"] = (
-            "Not from exec" if not datum["output_execution"] else f'#{datum["output_execution"]["counter"]}'
-        )
         datum["size"] = convert_size(datum["size"])
         datum["uri"] = "No URI" if not datum["uri"] else datum["uri"]
 
