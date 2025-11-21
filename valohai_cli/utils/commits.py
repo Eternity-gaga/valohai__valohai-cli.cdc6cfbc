@@ -43,16 +43,7 @@ def create_or_resolve_commit(
 
 
 def get_git_commit(project: Project) -> Optional[str]:
-    try:
-        return git.get_current_commit(project.directory)
-    except NoGitRepo:
-        warn(
-            "The directory is not a Git repository. \n"
-            "Would you like to just run using the latest commit known by Valohai?",
-        )
-        if not click.confirm("Use latest commit?", default=True):
-            raise click.Abort()
-        return None
+    pass
 
 
 def resolve_commit(commit_identifier: Optional[str], project: Project) -> str:
