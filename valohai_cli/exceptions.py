@@ -10,9 +10,12 @@ class CLIException(ClickException):
     kind: str = "Error"
     color: str = "red"
 
-    def __init__(self, message: str, kind: Optional[str] = None) -> None:
+    def __init__(self, message: str, kind: Optional[str]=None) ->None:
+        """TODO: Implement this function"""
         super().__init__(message)
-        self.kind = str(kind or self.kind)
+        if kind is not None:
+            self.kind = kind
+        self.message = message
 
     def show(self, file: Optional[Any] = None) -> None:
         formatted_message = self.format_message()
