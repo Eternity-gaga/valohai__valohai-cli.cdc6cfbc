@@ -37,23 +37,15 @@ class CreationCommand(click.Command):
         environment_variables: Optional[Dict[str, str]] = None,
     ) -> None:
         self.project = project
-        self.deployment = deployment
         self.endpoint_names = endpoint_names
         self.commit = commit
         self.version_name = version_name
-        self.environment_variables = dict(environment_variables or {})
         self.inherit_env_vars = inherit_env_vars
         super().__init__(
             name=sanitize_option_name(deployment["name"].lower()),
             callback=self.execute,
             add_help_option=True,
         )
-
-        commit_config = request(
-            method="get",
-            url=f"/api/v0/commits/{commit}/",
-            params={"include": "config"},
-        ).json()
         self.config = valohai_yaml.parse(commit_config["config"])
 
         for endpoint in self.config.endpoints.values():
