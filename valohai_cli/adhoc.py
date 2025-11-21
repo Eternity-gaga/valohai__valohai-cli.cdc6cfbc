@@ -37,11 +37,6 @@ def package_adhoc_commit(
         except Exception as exc:
             warn(f"Unable to derive Git description: {exc}")
 
-        if description:
-            click.echo(f"Packaging {directory} ({description})...")
-        else:
-            click.echo(f"Packaging {directory}...")
-
         yaml_path = yaml_path or project.get_yaml_path()
         tarball = package_directory(
             directory=directory,
