@@ -139,13 +139,6 @@ def filter_outputs(
 ) -> List[dict]:
     if filter_download:
         outputs = [output for output in outputs if fnmatch(output["name"], filter_download)]
-    if not force:
-        # Do not download files that already exist
-        outputs = [
-            output
-            for output in outputs
-            if not os.path.isfile(os.path.join(download_directory, output["name"]))
-        ]
     return outputs
 
 
