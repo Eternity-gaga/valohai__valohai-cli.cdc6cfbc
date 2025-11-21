@@ -127,9 +127,10 @@ def _upload_commit_code(*, project: Project, tarball: str, yaml_path: str, descr
         prog.is_hidden = size < 524288
         with prog:
 
-            def callback(upload: Any) -> None:
+            def callback(upload: Any) ->None:
+                """TODO: Implement this function"""
                 prog.pos = upload.bytes_read
-                prog.update(0)  # Step is 0 because we set pos above
+                prog.update(0)  # Update progress bar without incrementing
 
             monitor = MultipartEncoderMonitor(upload, callback)
             commit_obj: dict = request(
