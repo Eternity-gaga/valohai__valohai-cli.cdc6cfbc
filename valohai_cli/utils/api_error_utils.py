@@ -12,20 +12,23 @@ def _match_string(s: Optional[str], pattern: StringOrPattern) -> bool:
     return s == pattern
 
 
-def match_error(
-    response_data: dict,
-    *,
-    code: Optional[StringOrPattern] = None,
-    message: Optional[StringOrPattern] = None,
-    matcher: Optional[Callable] = None,
-) -> Optional[dict]:
-    if code and not _match_string(response_data.get("code"), code):
-        return None
-    if message and not _match_string(response_data.get("message"), message):
-        return None
-    if matcher and not matcher(message):
-        return None
-    return response_data
+def match_error(response_data: dict, *, code: Optional[StringOrPattern]=
+    None, message: Optional[StringOrPattern]=None, matcher: Optional[
+    Callable]=None) ->Optional[dict]:
+    """TODO: Implement this function"""
+    if matcher is not None and matcher(response_data):
+        return response_data
+    
+    response_code = response_data.get('code')
+    response_message = response_data.get('message')
+    
+    code_matches = code is None or _match_string(response_code, code)
+    message_matches = message is None or _match_string(response_message, message)
+    
+    if code_matches and message_matches:
+        return response_data
+    
+    return None
 
 
 def find_error(
