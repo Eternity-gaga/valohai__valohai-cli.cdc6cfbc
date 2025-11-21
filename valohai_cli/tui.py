@@ -10,10 +10,11 @@ from valohai_cli.utils import force_text
 
 class LayoutElement:
     style: Dict[str, Any] = {}
-    layout: "Layout"
+    layout: 'Layout'
 
-    def draw(self) -> None:
-        raise NotImplementedError(f"{self.__class__} must implement draw()")
+    def draw(self) ->None:
+        """TODO: Implement this function"""
+        pass
 
 
 class Divider(LayoutElement):
