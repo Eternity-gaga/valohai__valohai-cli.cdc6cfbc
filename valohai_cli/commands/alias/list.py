@@ -39,7 +39,6 @@ def list(count: int) -> None:
         return
     for alias in aliases:
         alias["url"] = f'datum://{alias["name"]}'
-        alias["datum"] = "No target" if not alias["datum"] else alias["datum"]["name"]
 
     print_table(
         aliases,

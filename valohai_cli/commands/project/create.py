@@ -39,16 +39,6 @@ def create_project(
     ).json()
     long_name = f"{project_data['owner']['username']}/{project_data['name']}"
     success(f"Project {long_name} created.")
-    if link:
-        current_project = get_project(directory)
-        if current_project and not yes:  # noqa: SIM102
-            if not click.confirm(
-                f"The directory is already linked to {current_project.name}. Override that?",
-            ):
-                return
-        set_project_link(directory, project_data, inform=True)
-    else:
-        info("Links left alone.")
 
 
 def prompt_for_owner(
