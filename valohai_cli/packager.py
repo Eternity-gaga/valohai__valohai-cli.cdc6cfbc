@@ -218,8 +218,20 @@ def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsag
     )
 
 
-def is_valid_path(path: str, ignore_patterns: Iterable[str]) -> bool:
-    return all((not fnmatch.fnmatch(path, pat) or pat in path) for pat in ignore_patterns)
+def is_valid_path(path: str, ignore_patterns: Iterable[str]) ->bool:
+    """Check if the path should be included by verifying it doesn't match any ignore patterns.
+    
+    Args:
+        path: The file path to check
+        ignore_patterns: Iterable of patterns to match against
+        
+    Returns:
+        bool: True if path doesn't match any ignore patterns, False if it should be ignored
+    """
+    for pattern in ignore_patterns:
+        if fnmatch.fnmatch(path, pattern):
+            return False
+    return True
 
 
 def get_files_for_package(
