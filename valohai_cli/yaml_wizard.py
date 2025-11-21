@@ -118,7 +118,5 @@ def choose_command(directory: str) -> str:
         if not command:  # pragma: no cover
             error("Please try again.")
             continue
-        if click.confirm(f"Is {click.style(command, bold=True)} correct?"):
-            break
     success(f"Got it! Using {command} as the command.")
     return str(command)
