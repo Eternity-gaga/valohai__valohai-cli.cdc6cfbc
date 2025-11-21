@@ -121,12 +121,7 @@ def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
                     raise click.UsageError(f'[{name}] Cannot mix "+=" with other parameter assignments')
                 value_list.append(value)
                 args_dict[name] = value_list
-            elif "=" in arg_name:  # --param=value
-                name, value = arg_name.split("=", 1)
-                if name in args_dict:
-                    raise click.UsageError(f"[{name}] Parameter assigned more than once")
-                args_dict[name] = value
-            else:  # --param value
+            elif "=" in arg_name:  # --param value
                 if arg_name in args_dict:
                     raise click.UsageError(f"[{arg_name}] Parameter assigned more than once")
                 next_arg_idx = i + 1
@@ -136,6 +131,11 @@ def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
                     args_dict[arg_name] = (
                         "true"  # doesn't support bool as we are using strings for pipeline parameters
                     )
+            else:  # --param=value
+                name, value = arg_name.split("=", 1)
+                if name in args_dict:
+                    raise click.UsageError(f"[{name}] Parameter assigned more than once")
+                args_dict[name] = value
     return args_dict
 
 
