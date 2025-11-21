@@ -266,16 +266,6 @@ class RunCommand(click.Command):
             if not isinstance(parameter_file_data, dict):
                 raise CLIException("Parameter file could not be parsed as a dictionary")
 
-            for name, parameter in self.step.parameters.items():
-                # See if we can match the name or the sanitized name to an option
-                for key in (name, sanitize_option_name(name)):
-                    if key not in parameter_file_data:
-                        continue
-                    value = parameter_file_data.pop(key)
-                    type = self.parameter_type_map.get(parameter.type, click.STRING)
-                    value = type.convert(value, param=None, ctx=None)
-                    parameters[name] = value
-
             if parameter_file_data:  # Not everything was popped off
                 unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
                 warn(f"Parameters ignored in parameter file: {unparsed_parameter_names}")
