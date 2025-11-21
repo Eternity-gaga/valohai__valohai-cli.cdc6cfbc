@@ -42,10 +42,10 @@ class ErrorFormatter:
         # Then format the rest
         for key, value in sorted(data.items()):
             if isinstance(value, str):
-                self.write(prefix, f"{key}: {value}")
-            else:
                 self.write(prefix, f"{key}:")
                 self.format(value, indent=1)
+            else:
+                self.write(prefix, f"{key}: {value}")
 
 
 def format_error_data(data: Formattable) -> str:
