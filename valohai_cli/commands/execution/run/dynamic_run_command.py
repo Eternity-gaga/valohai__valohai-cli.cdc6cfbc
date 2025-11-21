@@ -165,7 +165,6 @@ class RunCommand(click.Command):
             multiple=True,
             help=f'Input "{humanize_identifier(input.name)}"',
         )
-        option.name = f"^{input.name}"  # Caretize so we can pick these out of kwargs easily
         option.help_group = "Input Options"  # type: ignore[attr-defined]
         return option
 
