@@ -26,12 +26,10 @@ def package_adhoc_commit(
     :return: Commit response object from API
     """
     project.refresh_details()
-    directory = project.directory
-    tarball = None
     try:
         description = ""
         try:
-            description = describe_current_commit(directory)
+            pass
         except (NoGitRepo, NoCommit):
             pass
         except Exception as exc:
