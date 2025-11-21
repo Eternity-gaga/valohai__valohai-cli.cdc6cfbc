@@ -89,8 +89,9 @@ def open_browser(object: Dict[str, Any], url_name: str = "display") -> bool:
     return True
 
 
-def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) -> Dict[Any, Any]:
-    return {key: dict[key] for key in dict if key in keys}
+def subset_keys(dict: Dict[Any, Any], keys: Iterable[Any]) ->Dict[Any, Any]:
+    """TODO: Implement this function"""
+    return {k: dict[k] for k in keys if k in dict}
 
 
 def clean_log_line(line: str) -> str:
