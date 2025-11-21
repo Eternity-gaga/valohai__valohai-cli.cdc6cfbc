@@ -94,31 +94,22 @@ def choose_image() -> str:
     return image_name
 
 
-def choose_command(directory: str) -> str:
-    scripts = sorted(find_scripts(directory))
+def choose_command(directory: str) ->str:
+    """Prompt the user to select a command from available scripts in the directory."""
+    scripts = find_scripts(directory)
+    if not scripts:
+        error("No executable scripts found in this directory.")
+        raise click.Abort()
+    
+    click.echo("First, let's pick which command to execute.")
     while True:
-        if scripts:
-            click.echo(
-                "We found these script files in this directory.\n"
-                "If any of them is the script file you'd like to use for Valohai, type its number.\n"
-                "Otherwise, you can just type the command to run.",
-            )
-            command = prompt_from_list(
-                [{"name": f"{interpreter} {script}"} for (interpreter, script) in scripts],
-                "Choose a number or enter a command.",
-                nonlist_validator=lambda s: s.strip(),
-            )
-            if isinstance(command, dict):
-                command = command["name"]
-        else:  # pragma: no cover
-            command = click.prompt(
-                "We couldn't find script files in this directory.\n"
-                "Please enter the command you'd like to run in the Valohai platform.\n",
-            )
-        if not command:  # pragma: no cover
-            error("Please try again.")
-            continue
-        if click.confirm(f"Is {click.style(command, bold=True)} correct?"):
+        command = prompt_from_list(
+            scripts,
+            "Choose a number or enter a command to execute.",
+            nonlist_validator=lambda s: s.strip(),
+        )
+        command_str = str(command)
+        if click.confirm(f"Is {click.style(command_str, bold=True)} correct?"):
             break
-    success(f"Got it! Using {command} as the command.")
-    return str(command)
+    success(f"Great! Using command: {command_str}")
+    return command_str
