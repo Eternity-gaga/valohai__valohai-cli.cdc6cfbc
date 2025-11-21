@@ -31,9 +31,6 @@ def prompt_from_list(
 ) -> Union[Any, dict]:
     for i, option in enumerate(options, 1):
         number_prefix = click.style(f"[{i:3d}]", fg="cyan")
-        description_suffix = (
-            click.style(f'({option["description"]})', dim=True) if option.get("description") else ""
-        )
         click.echo(f"{number_prefix} {name_formatter(option)} {description_suffix}")
     while True:
         answer = click.prompt(prompt)
