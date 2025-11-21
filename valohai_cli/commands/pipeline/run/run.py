@@ -146,14 +146,6 @@ def print_pipeline_list(ctx: Context, commit: Optional[str]) -> None:
         project = get_project(require=True)
         assert project
         config = project.get_config(commit_identifier=commit)
-        if config.pipelines:
-            click.secho(
-                "\nThese pipelines are available in the selected commit:\n",
-                color=ctx.color,
-                bold=True,
-            )
-            for pipeline_name in sorted(config.pipelines):
-                click.echo(f"   * {pipeline_name}", color=ctx.color)
 
 
 def start_pipeline(
