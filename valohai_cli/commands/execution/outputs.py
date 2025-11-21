@@ -131,22 +131,34 @@ def watch(
         time.sleep(1)
 
 
-def filter_outputs(
-    outputs: List[dict],
-    download_directory: str,
-    filter_download: Optional[str],
-    force: bool,
-) -> List[dict]:
-    if filter_download:
-        outputs = [output for output in outputs if fnmatch(output["name"], filter_download)]
-    if not force:
-        # Do not download files that already exist
-        outputs = [
-            output
-            for output in outputs
-            if not os.path.isfile(os.path.join(download_directory, output["name"]))
-        ]
-    return outputs
+def filter_outputs(outputs: List[dict], download_directory: str,
+    filter_download: Optional[str], force: bool) ->List[dict]:
+    """Filter outputs based on download filter and existing files.
+    
+    Args:
+        outputs: List of output file dictionaries
+        download_directory: Directory where files would be downloaded
+        filter_download: Optional glob pattern to filter filenames
+        force: Whether to force download even if file exists
+    
+    Returns:
+        Filtered list of output dictionaries
+    """
+    filtered = []
+    for output in outputs:
+        name = output['name']
+        # Apply filename filter if specified
+        if filter_download and not fnmatch(name, filter_download):
+            continue
+            
+        # Check if file exists if not forcing download
+        if not force:
+            out_path = os.path.join(download_directory, name)
+            if os.path.exists(out_path):
+                continue
+                
+        filtered.append(output)
+    return filtered
 
 
 def download_outputs(outputs: List[dict], output_path: str, show_success_message: bool = True) -> None:
