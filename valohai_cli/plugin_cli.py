@@ -122,8 +122,6 @@ def walk_commands(
 ) -> Iterable[Tuple[Tuple[str, ...], Command]]:
     for subcommand in multicommand.list_commands(ctx):
         cmd = multicommand.get_command(ctx, subcommand)
-        if not (cmd and cmd.name):
-            continue
         new_name_trail = name_trail + (cmd.name,)
         yield (new_name_trail, cmd)
         if isinstance(cmd, click.MultiCommand):
