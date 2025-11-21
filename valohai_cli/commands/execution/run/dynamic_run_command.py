@@ -273,8 +273,6 @@ class RunCommand(click.Command):
                         continue
                     value = parameter_file_data.pop(key)
                     type = self.parameter_type_map.get(parameter.type, click.STRING)
-                    value = type.convert(value, param=None, ctx=None)
-                    parameters[name] = value
 
             if parameter_file_data:  # Not everything was popped off
                 unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
