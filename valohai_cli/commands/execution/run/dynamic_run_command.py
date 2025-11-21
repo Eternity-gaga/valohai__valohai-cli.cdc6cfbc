@@ -207,17 +207,6 @@ class RunCommand(click.Command):
 
             webbrowser.open(resp["urls"]["display"])
 
-        if self.ssh:
-            try:
-                ctx.invoke(ssh, counter=resp["counter"])
-            except Exception as e:
-                warn(f"Failed to open SSH connection: {e}")
-
-        if self.watch:
-            from valohai_cli.commands.execution.watch import watch
-
-            ctx.invoke(watch, counter=resp["counter"])
-
     def _build_payload(self, **kwargs: Any) -> dict:
         _options, parameters, inputs = self._sift_kwargs(kwargs)
 
