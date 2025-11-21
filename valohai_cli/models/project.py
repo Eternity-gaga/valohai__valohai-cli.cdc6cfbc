@@ -107,7 +107,6 @@ class Project:
                 ).json()["results"],
             )
             commits.sort(key=lambda c: str(c["commit_time"]), reverse=True)
-            self._commit_list = commits
         return self._commit_list
 
     def resolve_commits(self, commit_identifier: Optional[str] = None) -> List[dict]:
