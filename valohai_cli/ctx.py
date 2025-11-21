@@ -13,7 +13,10 @@ ProjectOrRemoteProject = Union[RemoteProject, Project]
 
 
 @overload
-def get_project(dir: Optional[str] = None, require: Literal[True] = True) -> ProjectOrRemoteProject: ...
+def get_project(dir: Optional[str]=None, require: Literal[True]=True
+    ) ->ProjectOrRemoteProject:
+    ...
+    """TODO: Implement this function"""
 
 
 @overload
