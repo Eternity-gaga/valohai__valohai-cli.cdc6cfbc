@@ -146,21 +146,6 @@ def export_code(project: Project, destination: str, mode: str) -> None:
             ["git", "archive", "--format", "tar", "HEAD", "-o", os.path.join(destination, "git-commit.tar")],
             cwd=project.directory,
         )
-    elif mode == "tarball":
-        print_parcel_progress("Creating full directory tarball")
-        subprocess.check_call(
-            [
-                "tar",
-                "cvf",
-                os.path.join(destination, "code.tar"),
-                "--exclude=.git",
-                f"--exclude={os.path.basename(destination)}",  # In case we're being run in the same dir
-                ".",  # Correct directory taken care of with cwd
-            ],
-            cwd=project.directory,
-        )
-    else:  # pragma: no cover
-        raise NotImplementedError("...")
 
 
 def get_docker_image_size(image: str) -> Optional[int]:
