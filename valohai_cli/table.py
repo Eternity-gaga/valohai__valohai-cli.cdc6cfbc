@@ -121,29 +121,6 @@ def print_table(
         headers = columns
     assert len(headers) == len(columns), "Must have equal amount of columns and headers"
 
-    if not format:  # Auto-determine format from settings
-        format = settings.output_format
-
-    if format == "human":
-        htf = HumanTableFormatter(data=data, columns=columns, headers=headers, **kwargs)
-        htf.echo()
-    elif format == "json":
-        print_json(data)
-    elif format in SV_SEPARATORS:
-        import csv
-
-        writer = csv.writer(
-            sys.stdout,
-            delimiter=SV_SEPARATORS[format],
-            quoting=csv.QUOTE_MINIMAL,
-            lineterminator="\n",
-        )
-        writer.writerow(headers)
-        for row in pluck_printable_data(data, columns, lambda col_val: (n_str(col_val), str)):
-            writer.writerow([val for (val, typ) in row])
-    else:
-        raise RuntimeError(f"Unknown print_table format: {format}")
-
 
 def print_json(data: Any) -> None:
     json.dump(data, sys.stdout, ensure_ascii=False, indent=2, sort_keys=True)
