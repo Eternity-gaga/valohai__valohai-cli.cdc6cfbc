@@ -198,24 +198,35 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
     return (GitUsage.NONE, _get_files_walk(dir))  # return the generator
 
 
-def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsage, Iterable[Tuple[str, str]]]:
-    git_usage, ftup_gen = _get_files_inner(dir, allow_git=allow_git)
+def _get_files(dir: str, allow_git: bool=True) ->Tuple[GitUsage,
+    VhIgnoreUsage, Iterable[Tuple[str, str]]]:
+    """Get files to package, considering Git and .vhignore rules.
+    
+    Args:
+        dir: The directory to scan
+        allow_git: Whether to allow using Git for file discovery
+        
+    Returns:
+        Tuple containing:
+        - Git usage status
+        - VhIgnore usage status
+        - Generator of (relative_path, absolute_path) tuples
+    """
+    git_usage, files = _get_files_inner(dir, allow_git=allow_git)
     vhignore_path = os.path.join(dir, ".vhignore")
-
-    if os.path.isfile(vhignore_path):
+    vhignore_usage = VhIgnoreUsage.NONE
+    
+    if os.path.exists(vhignore_path):
         with open(vhignore_path) as vhignore_file:
             vhignore_rules = list(gitignorant.parse_gitignore_file(vhignore_file))
         if vhignore_rules:
-            return (
-                git_usage,
-                VhIgnoreUsage.VHIGNORE,
-                (p for p in ftup_gen if not gitignorant.check_path_match(vhignore_rules, p[0])),
+            vhignore_usage = VhIgnoreUsage.VHIGNORE
+            files = (
+                p for p in files
+                if not gitignorant.check_path_match(vhignore_rules, p[0])
             )
-    return (
-        git_usage,
-        VhIgnoreUsage.NONE,
-        ftup_gen,
-    )
+    
+    return (git_usage, vhignore_usage, files)
 
 
 def is_valid_path(path: str, ignore_patterns: Iterable[str]) -> bool:
