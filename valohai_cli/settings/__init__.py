@@ -136,7 +136,6 @@ class Settings:
         assert mode in ("local", "remote")
 
         try:
-            project_data = request("get", f"/api/v0/projects/{project_id}/").json()
             project_cls = RemoteProject if mode == "remote" else Project
             project = self.override_project = project_cls(data=project_data, directory=directory)
             mode_fmt = "local mode" if mode == "local" else "remote mode"
