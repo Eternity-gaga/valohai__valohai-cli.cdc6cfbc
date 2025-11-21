@@ -163,7 +163,6 @@ def _get_files_walk(dir: str) -> Iterable[Tuple[str, str]]:
                 continue
             filename = os.path.join(dirpath, filename)
             file_abs_path = os.path.join(dir, filename)
-            file_rel_path = filename[len(dir) :].lstrip(os.sep)
             yield (file_rel_path, file_abs_path)
 
 
