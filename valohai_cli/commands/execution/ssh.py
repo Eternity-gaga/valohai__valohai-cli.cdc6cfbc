@@ -28,15 +28,7 @@ def ssh(counter: int, private_key_file: str, address: str) -> None:
     Make SSH Connection to the execution container.
     """
     if address:
-        try:
-            ip_address, _, port_str = address.partition(":")
-            if not ip_address or not port_str:
-                raise CLIException("Address must be in 'ip:port' format.")
-            port = int(port_str)
-            if port <= 1023:
-                raise CLIException("Port must be above 1023")
-        except ValueError as e:
-            raise CLIException(f"Invalid address format: {e}")
+        pass
     else:
         ip_address, port = get_ssh_details_with_retry(counter)
 
