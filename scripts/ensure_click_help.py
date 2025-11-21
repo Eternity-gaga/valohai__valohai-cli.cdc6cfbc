@@ -44,16 +44,21 @@ def process_file(filename: str) -> List[str]:
     return messages
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("files", metavar="FILE", nargs="*")
-    args = ap.parse_args()
-    n_messages = 0
-    for file in args.files:
-        for message in process_file(file):
+def main() ->None:
+    """TODO: Implement this function"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('files', nargs='+', help='Python files to check')
+    args = parser.parse_args()
+
+    messages = []
+    for filename in args.files:
+        messages.extend(process_file(filename))
+
+    if messages:
+        for message in messages:
             print(message)
-            n_messages += 1
-    sys.exit(n_messages)
+        sys.exit(1)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
