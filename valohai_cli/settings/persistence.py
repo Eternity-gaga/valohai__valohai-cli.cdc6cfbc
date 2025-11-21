@@ -7,8 +7,9 @@ from typing import Any, Callable, Optional
 
 
 class Persistence:
-    def __init__(self, data: Optional[dict] = None) -> None:
-        self._data = data
+    def __init__(self, data: Optional[dict]=None) ->None:
+        """TODO: Implement this function"""
+        self._data = data if data is not None else {}
 
     @property
     def data(self) -> dict:
