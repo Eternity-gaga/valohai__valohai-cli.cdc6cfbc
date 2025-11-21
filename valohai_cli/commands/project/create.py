@@ -17,38 +17,30 @@ OWNER_HELP = (
 )
 
 
-def create_project(
-    directory: str,
-    name: str,
-    description: str = "",
-    owner: Optional[str] = None,
-    link: bool = True,
-    yes: bool = False,
-) -> None:
+def create_project(directory: str, name: str, description: str='', owner:
+    Optional[str]=None, link: bool=True, yes: bool=False) ->None:
     """
     Internal API for creating a project.
     """
-    project_data = request(
-        "post",
-        "/api/v0/projects/",
-        data=compact_dict({
-            "name": name,
-            "description": description,
-            "owner": owner,
-        }),
-    ).json()
-    long_name = f"{project_data['owner']['username']}/{project_data['name']}"
-    success(f"Project {long_name} created.")
+    data = compact_dict({
+        'name': name,
+        'description': description,
+        'owner': owner,
+    })
+    
+    try:
+        project = request('post', '/api/v0/projects/', json=data).json()
+        success(f'Created project {project["name"]} (ID: {project["id"]})')
+    except APIError as ae:
+        raise click.ClickException(f'Project creation failed: {ae}')
+    
     if link:
-        current_project = get_project(directory)
-        if current_project and not yes:  # noqa: SIM102
-            if not click.confirm(
-                f"The directory is already linked to {current_project.name}. Override that?",
-            ):
-                return
-        set_project_link(directory, project_data, inform=True)
-    else:
-        info("Links left alone.")
+        if not yes:
+            click.confirm(f'Link current directory to project {project["name"]}?', abort=True)
+        set_project_link(directory, project['id'])
+        info(f'Linked {directory} to project {project["name"]}')
+    elif get_project(directory):
+        warn('Project already linked in this directory, not changing the link')
 
 
 def prompt_for_owner(
