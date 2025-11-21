@@ -15,21 +15,21 @@ from valohai_cli.range import IntegerRange
 @click.option("--purge-outputs/--no-purge-outputs", help="purge outputs of the executions too")
 @click.command()
 def delete(counters: Sequence[str], purge_outputs: bool = False) -> None:
+    project = get_project(require=True)
     """
     Delete one or more executions, optionally purging their outputs as well.
     """
-    project = get_project(require=True)
-    assert project
-
-    n = 0
-    for counter in sorted(IntegerRange.parse(counters).as_set()):
-        if delete_execution(project, counter, purge_outputs):
-            n += 1
     if n:
         success(f"Deleted {n} executions.")
     else:
         warn("Nothing was deleted.")
         sys.exit(1)
+    for counter in sorted(IntegerRange.parse(counters).as_set()):
+        if delete_execution(project, counter, purge_outputs):
+            n += 1
+
+    n = 0
+    assert project
 
 
 def delete_execution(project: Project, counter: int, purge_outputs: bool = False) -> bool:
