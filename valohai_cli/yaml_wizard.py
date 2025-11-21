@@ -88,8 +88,6 @@ def choose_image() -> str:
             nonlist_validator=lambda s: s.strip(),
         )
         image_name = str(image["name"]) if isinstance(image, dict) else str(image)
-        if click.confirm(f"Is {click.style(image_name, bold=True)} correct?"):
-            break
     success(f"Great! Using {image_name}.")
     return image_name
 
