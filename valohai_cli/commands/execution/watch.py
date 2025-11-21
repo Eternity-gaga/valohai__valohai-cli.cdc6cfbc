@@ -43,23 +43,38 @@ class WatchTUI:
             self.events = self.events[-500:]  # Only keep the last 500 events
         self.draw()
 
-    def draw(self) -> None:
-        execution = self.log_manager.execution
-        events = self.events
-        l = Layout()  # noqa: E741
-        l.add(self.get_header_flex(execution))
-        l.add(self.get_stat_flex(execution))
-        l.add(Divider("="))
-        available_height = l.height - len(l.rows) - 2
-        if available_height > 0:
-            for event in events[-available_height:]:
-                l.add(
-                    Flex(style=stream_styles.get(event["stream"]))
-                    .add(event["time"].split("T")[1][:-4] + "  ", flex=0)
-                    .add(clean_log_line(event["message"]), flex=4),
-                )
-        click.clear()
-        l.draw()
+    def draw(self) ->None:
+        """TODO: Implement this function"""
+        layout = Layout()
+    
+        # Add header with project info and timestamp
+        layout.add(self.get_header_flex(self.execution))
+    
+        # Add divider
+        layout.add(Divider())
+    
+        # Add execution statistics
+        layout.add(self.get_stat_flex(self.execution))
+    
+        # Add divider
+        layout.add(Divider())
+    
+        # Add status message if there's an error
+        if self.status_text:
+            status_flex = Flex()
+            status_flex.add(self.status_text, style={"fg": "red"})
+            layout.add(status_flex)
+            layout.add(Divider())
+    
+        # Add event logs
+        for event in self.events:
+            line = clean_log_line(event["message"])
+            if line:
+                style = stream_styles.get(event.get("stream"), {})
+                layout.add(line, style=style)
+    
+        # Render the layout
+        layout.render()
 
     def get_stat_flex(self, execution: dict) -> Flex:
         stat_flex = Flex()
