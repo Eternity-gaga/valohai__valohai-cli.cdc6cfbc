@@ -133,34 +133,20 @@ def write_unparcel_script(destination: str) -> None:
     os.chmod(unparcel_sh_path, os.stat(unparcel_sh_path).st_mode | 0o700)
 
 
-def export_code(project: Project, destination: str, mode: str) -> None:
+def export_code(project: Project, destination: str, mode: str) ->None:
+    """TODO: Implement this function"""
     if mode == "bundle":
-        print_parcel_progress("Creating Git repository bundle")
-        subprocess.check_call(
-            ["git", "bundle", "create", os.path.join(destination, "git-repo.bundle"), "--all"],
-            cwd=project.directory,
-        )
+        print_parcel_progress("Creating Git bundle")
+        bundle_path = os.path.join(destination, "git-repo.bundle")
+        subprocess.check_call(["git", "bundle", "create", bundle_path, "--all"], cwd=project.directory)
     elif mode == "archive":
-        print_parcel_progress("Creating Git single-revision archive")
-        subprocess.check_call(
-            ["git", "archive", "--format", "tar", "HEAD", "-o", os.path.join(destination, "git-commit.tar")],
-            cwd=project.directory,
-        )
+        print_parcel_progress("Creating Git archive")
+        archive_path = os.path.join(destination, "git-commit.tar")
+        subprocess.check_call(["git", "archive", "--format=tar", "--output", archive_path, "HEAD"], cwd=project.directory)
     elif mode == "tarball":
-        print_parcel_progress("Creating full directory tarball")
-        subprocess.check_call(
-            [
-                "tar",
-                "cvf",
-                os.path.join(destination, "code.tar"),
-                "--exclude=.git",
-                f"--exclude={os.path.basename(destination)}",  # In case we're being run in the same dir
-                ".",  # Correct directory taken care of with cwd
-            ],
-            cwd=project.directory,
-        )
-    else:  # pragma: no cover
-        raise NotImplementedError("...")
+        print_parcel_progress("Creating directory tarball")
+        tarball_path = os.path.join(destination, "code.tar")
+        subprocess.check_call(["tar", "-cf", tarball_path, "."], cwd=project.directory)
 
 
 def get_docker_image_size(image: str) -> Optional[int]:
