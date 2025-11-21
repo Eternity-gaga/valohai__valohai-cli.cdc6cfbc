@@ -34,12 +34,6 @@ def delete(counters: Sequence[str], purge_outputs: bool = False) -> None:
 
 def delete_execution(project: Project, counter: int, purge_outputs: bool = False) -> bool:
     execution_url = f"/api/v0/executions/{project.id}:{counter}/"
-    try:
-        execution = request("get", execution_url).json()
-    except APIError as ae:  # pragma: no cover
-        if ae.response.status_code == 404:
-            return False
-        raise
     if purge_outputs:
         for output_datum in execution.get("outputs", ()):
             if not output_datum.get("purged"):
