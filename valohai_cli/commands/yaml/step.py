@@ -35,8 +35,6 @@ def step(filenames: List[str], yaml: Optional[str]) -> None:
         info("no project linked - assuming files are in current directory.")
         project = Project(data={}, directory=os.getcwd())
         project.name = "YAML command simulated project"
-
-    config_path = project.get_config_filename(yaml_path=yaml)
     yaml = yaml or project.get_yaml_path()
 
     for source_path in filenames:

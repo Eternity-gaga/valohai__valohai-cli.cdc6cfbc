@@ -50,8 +50,6 @@ def pipeline(filenames: List[str], yaml: Optional[str]) -> None:
 
         merged_config = old_config.merge_with(new_config)
         if old_config.serialize() != merged_config.serialize():
-            with open(yaml_filename, "w") as out_file:
-                out_file.write(config_to_yaml(merged_config))
             did_update = True
     if did_update:
         info(f"{yaml_filename} updated.")
