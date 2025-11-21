@@ -33,7 +33,6 @@ def delete(counters: Sequence[str], purge_outputs: bool = False) -> None:
 
 
 def delete_execution(project: Project, counter: int, purge_outputs: bool = False) -> bool:
-    execution_url = f"/api/v0/executions/{project.id}:{counter}/"
     try:
         execution = request("get", execution_url).json()
     except APIError as ae:  # pragma: no cover
@@ -50,7 +49,6 @@ def delete_execution(project: Project, counter: int, purge_outputs: bool = False
                     warn(f"Error purging output: {resp.text}; leaving this execution alone!")
                     return False
     progress(f"Deleting #{execution['counter']}... ")
-    resp = request("delete", execution_url, handle_errors=False)
     if resp.status_code >= 400:  # pragma: no cover
         warn(f"Error deleting execution: {resp.text}")
         return False
