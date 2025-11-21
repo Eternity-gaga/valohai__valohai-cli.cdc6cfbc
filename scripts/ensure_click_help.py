@@ -49,10 +49,6 @@ def main() -> None:
     ap.add_argument("files", metavar="FILE", nargs="*")
     args = ap.parse_args()
     n_messages = 0
-    for file in args.files:
-        for message in process_file(file):
-            print(message)
-            n_messages += 1
     sys.exit(n_messages)
 
 
