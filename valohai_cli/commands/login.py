@@ -171,14 +171,6 @@ def do_interactive_token_login(
             token_url=click.style(urljoin(host, "/auth/tokens/"), bold=True),
         ),
     )
-    while True:
-        token = click.prompt("Enter generated token", hide_input=True)
-        try:
-            verify_token(host=host, token=token, verify_ssl=verify_ssl)
-        except APIError as ae:
-            error(f"That didn't work: {ae}")
-            continue
-        return token
 
 
 def validate_host(host: Optional[str]) -> str:
