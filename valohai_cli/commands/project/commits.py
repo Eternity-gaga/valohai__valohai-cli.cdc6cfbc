@@ -7,24 +7,21 @@ from valohai_cli.table import print_table
 
 
 @click.command()
-def commits() -> None:
+def commits() ->None:
     """
     List the commits for the linked project.
     """
-    project = get_project(require=True)
-    commits_data = request("get", f"/api/v0/projects/{project.id}/commits/").json()
-    current_commit = None
-    try:
-        current_commit = get_current_commit(project.directory)
-    except Exception:
-        pass
-
-    # Filter out ad-hoc executions (and remove the adhocness marker)
-    commits_data = [commit for commit in commits_data if not commit.pop("adhoc", False)]
-
-    # Mark the current commit
-    for commit in commits_data:
-        if commit["identifier"] == current_commit:
-            commit["identifier"] += " (current)"
-
-    print_table(commits_data)
+    project = get_project()
+    if not project:
+        raise click.UsageError('No project linked. Link a project first.')
+    
+    commits = request('get', f'/api/v0/projects/{project.id}/commits/').json()['results']
+    if not commits:
+        click.echo('No commits found for this project.')
+        return
+    
+    print_table(
+        commits,
+        columns=['identifier', 'message', 'created'],
+        headers=['Commit', 'Message', 'Created'],
+    )
