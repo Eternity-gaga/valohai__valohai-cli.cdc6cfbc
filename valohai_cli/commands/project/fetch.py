@@ -16,12 +16,6 @@ def fetch() -> None:
     resp = request("post", f"/api/v0/projects/{project.id}/fetch/")
     data = resp.json()
     commits = data.get("commits", ())
-    if commits:
-        for commit in commits:
-            success(f"Fetched: {commit['ref']} ({commit['identifier']})")
-        success(f"{len(commits)} new commits were fetched!")
-    else:
-        info("No new commits.")
     errors = data.get("errors", ())
     for error in errors:
         warning(error)
