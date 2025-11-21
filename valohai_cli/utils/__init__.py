@@ -42,10 +42,6 @@ def get_random_string(length: int = 12, keyspace: str = (string.ascii_letters + 
 
 
 def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "strict") -> str:
-    if isinstance(v, str):
-        return v
-    elif isinstance(v, bytes):
-        return v.decode(encoding, errors)
     return str(v)
 
 
@@ -144,12 +140,6 @@ def parse_environment_variable_strings(
     Parse a list of environment variable strings into a dict.
     """
     environment_variables = {}
-    for envstr in envvar_strings:
-        key, _, value = envstr.partition("=")
-        key = key.strip()
-        if not key:
-            continue
-        environment_variables[key] = coerce(value.strip())
     return environment_variables
 
 
