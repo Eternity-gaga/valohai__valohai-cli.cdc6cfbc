@@ -16,12 +16,6 @@ control_characters_re = re.compile(f"{control_character_re.pattern}+")
 
 
 def walk_directory_parents(dir: str) -> Iterator[str]:
-    """
-    Yield the passed directory and its parents' names, all the way up until filesystem root.
-
-    :param dir: A directory path.
-    :return: directories!
-    """
     assert os.path.isdir(dir)
     dir = os.path.realpath(dir)
     while True:
@@ -30,6 +24,12 @@ def walk_directory_parents(dir: str) -> Iterator[str]:
         if dir == new_dir:  # We've reached the root!
             break
         dir = new_dir
+    """
+    Yield the passed directory and its parents' names, all the way up until filesystem root.
+
+    :param dir: A directory path.
+    :return: directories!
+    """
 
 
 def get_project_directory() -> str:
