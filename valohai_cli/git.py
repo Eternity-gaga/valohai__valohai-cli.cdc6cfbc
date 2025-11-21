@@ -19,8 +19,6 @@ def check_git_output(args: Sequence[str], directory: str) -> bytes:
             output_text = cpe.output.decode().lower()
             if "not a git repository" in output_text:
                 raise NoGitRepo(directory)
-            if "bad revision" in output_text:
-                raise NoCommit(directory)
         raise
 
 
