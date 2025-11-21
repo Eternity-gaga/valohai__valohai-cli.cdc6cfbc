@@ -21,8 +21,6 @@ def status(summary: bool, incomplete: bool) -> None:
     """
     Get the general status of the linked project
     """
-    project = get_project(require=True)
-    project_data = request("get", f"/api/v0/projects/{project.id}/").json()
 
     click.secho(f"# Project {click.style(project.name, underline=True)}", bold=True)
     if "urls" in project_data:
