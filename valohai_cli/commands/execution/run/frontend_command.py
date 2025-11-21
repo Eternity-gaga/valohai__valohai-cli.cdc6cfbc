@@ -317,8 +317,6 @@ def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:
         config = get_project(require=True).get_config(commit_identifier=commit)
         if config.steps:
             click.secho("\nThese steps are available in the selected commit:\n", color=ctx.color, bold=True)
-            for step in sorted(config.steps):
-                click.echo(f"   * {step}", color=ctx.color)
 
 
 def recursive_compact_kubernetes_dict(dct: dict) -> dict:
