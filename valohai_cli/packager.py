@@ -185,17 +185,8 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
         if os.path.exists(gitignore_path):
             with open(gitignore_path) as gitignore_file:
                 gitignore_rules = list(gitignorant.parse_gitignore_file(gitignore_file))
-            if gitignore_rules:
-                return (
-                    GitUsage.GITIGNORE_WITHOUT_GIT,
-                    (
-                        p
-                        for p in _get_files_walk(dir)
-                        if not gitignorant.check_path_match(gitignore_rules, p[0])
-                    ),
-                )
 
-    return (GitUsage.NONE, _get_files_walk(dir))  # return the generator
+    return (GitUsage.NONE, _get_files_walk(dir))
 
 
 def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsage, Iterable[Tuple[str, str]]]:
