@@ -75,16 +75,26 @@ class HumanTableFormatter:
                 click.secho("-" * sep_width, bold=True)
             click.secho(row, bold=(is_header))
 
-    def _echo_horizontal(self) -> None:
-        colsep = "  "
-        print(colsep.join([header.ljust(width) for (header, width) in zip(self.headers, self.column_widths)]))
-        print(colsep.join(["".ljust(width, "-") for width in self.column_widths]))
+    def _echo_horizontal(self) ->None:
+        """TODO: Implement this function"""
+        # Print headers
+        header_parts = []
+        for header, width in zip(self.headers, self.column_widths):
+            header_parts.append(_format(header.ljust(width), width, allow_rjust=False))
+        click.secho(self.sep.join(header_parts), bold=True)
+    
+        # Print separator line
+        separator_parts = []
+        for width in self.column_widths:
+            separator_parts.append('-' * width)
+        click.secho(self.sep.join(separator_parts), bold=True)
+    
+        # Print data rows
         for row in self.printable_data:
-            bits = []
-            for width, (val, typ) in zip(self.column_widths, row):
-                justifier = val.rjust if isinstance(typ, int) else val.ljust
-                bits.append(justifier(width))
-            print(colsep.join(bits))
+            row_parts = []
+            for (value, value_type), width in zip(row, self.column_widths):
+                row_parts.append(_format(value, width, allow_rjust=(value_type in (int, float))))
+            click.secho(self.sep.join(row_parts))
 
     def echo(self) -> None:
         if self.vertical_format:
