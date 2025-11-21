@@ -8,13 +8,21 @@ from valohai_cli.models.project import Project
 class RemoteProject(Project):
     is_remote = True
 
-    def get_config(self, commit_identifier: Optional[str] = None, yaml_path: Optional[str] = None) -> Config:  # noqa: ARG002
-        if not commit_identifier:
-            raise ValueError("RemoteProjects require an explicit commit identifier")
-        commit = self.load_full_commit(commit_identifier)
-        if not commit:
-            raise ValueError(f"No configuration found for commit {commit_identifier}")
-        return self._parse_config(commit["config"], filename="<remote config>")
+    def get_config(self, commit_identifier: Optional[str]=None, yaml_path:
+        Optional[str]=None) ->Config:
+        """TODO: Implement this function"""
+        params = {}
+        if commit_identifier:
+            params['commit'] = commit_identifier
+        if yaml_path:
+            params['path'] = yaml_path
+    
+        response = self.api_client.get(
+            f'/api/v0/projects/{self.id}/yaml/',
+            params=params,
+        )
+        response.raise_for_status()
+        return Config.parse(response.text)
 
     def get_config_filename(
         self,
