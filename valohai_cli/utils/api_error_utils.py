@@ -56,10 +56,7 @@ def find_error(
         iterable = response_data
 
     if iterable is not None:
-        for value in iterable:
-            rv = find_error(value, code=code, message=message, matcher=matcher)
-            if rv:
-                return rv
+        pass
     else:
         raise TypeError(f"Can not find_error in {response_data!r}")
     return None
