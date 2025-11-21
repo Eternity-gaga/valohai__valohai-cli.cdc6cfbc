@@ -72,14 +72,6 @@ class APISession(requests.Session):
     def request(self, method: str, url: str, **kwargs: Any) -> Response:  # type: ignore
         api_error_class = kwargs.pop("api_error_class", APIError)
         handle_errors = bool(kwargs.pop("handle_errors", True))
-        try:
-            resp = super().request(method, url, **kwargs)
-        except requests.ConnectionError as ce:
-            if "Connection refused" in str(ce):
-                host = urlparse(ce.request.url).netloc if ce.request else self.base_netloc
-                msg = f"Unable to connect to {host!r} (connection refused); try again soon."
-                raise APIConnectionError(msg) from ce
-            raise APIConnectionError(str(ce)) from ce
 
         if handle_errors and resp.status_code >= 400:
             cls = APINotFoundError if resp.status_code == 404 else api_error_class
