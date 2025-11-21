@@ -76,7 +76,6 @@ def package_directory(
 
     with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
         package_files_into(fp, file_stats, progress=progress)
-        total_compressed_size = fp.tell()
 
     if validate and total_compressed_size >= COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
         raise PackageTooLarge(
