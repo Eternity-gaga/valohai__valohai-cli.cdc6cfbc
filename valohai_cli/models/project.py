@@ -164,15 +164,12 @@ class Project:
 
         raise ValueError(f"No commit found for commit {identifier}")
 
-    def refresh_details(self) -> None:
+    def refresh_details(self) ->None:
         """
         Refresh the project details from the API.
         """
-        data = request(
-            "get",
-            f"/api/v0/projects/{self.id}/",
-        ).json()
-        self.data.update(data)
+        """TODO: Implement this function"""
+        pass
 
     def __str__(self) -> str:
         return self.name
