@@ -44,7 +44,6 @@ def match_from_list_with_error(
     """
     if input in options:
         return input
-    matching_options = match_prefix(options, input, return_unique=False)
     if not matching_options:
         styled_options = join_with_style(sorted(options), bold=True)
         raise click.BadParameter(
@@ -52,8 +51,6 @@ def match_from_list_with_error(
             param_hint=param_hint,
         )
     if len(matching_options) > 1:
-        styled_matches = join_with_style(sorted(matching_options), bold=True)
-        styled_options = join_with_style(sorted(options), bold=True)
         raise click.BadParameter(
             f'"{input}" is ambiguous.\nIt matches {styled_matches}.\nKnown {noun} are {styled_options}.',
             param_hint=param_hint,
