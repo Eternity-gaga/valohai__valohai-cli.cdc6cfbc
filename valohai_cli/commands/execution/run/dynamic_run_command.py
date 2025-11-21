@@ -218,25 +218,30 @@ class RunCommand(click.Command):
 
             ctx.invoke(watch, counter=resp["counter"])
 
-    def _build_payload(self, **kwargs: Any) -> dict:
-        _options, parameters, inputs = self._sift_kwargs(kwargs)
-
+    def _build_payload(self, **kwargs: Any) ->dict:
+        """Build the payload dictionary for execution creation API call."""
+        options, params, inputs = self._sift_kwargs(kwargs)
+    
         payload = {
-            "commit": self.commit,
-            "inputs": inputs,
-            "parameters": parameters,
             "project": self.project.id,
             "step": self.step.name,
+            "commit": self.commit,
+            "parameters": params,
+            "inputs": inputs,
+            "environment_variables": self.environment_variables,
+            "tags": self.tags,
         }
-        payload.update(self._optional_item("environment"))
-        payload.update(self._optional_item("image"))
+    
+        # Add optional items if they are set
         payload.update(self._optional_item("title"))
-        payload.update(self._optional_item("environment_variables"))
-        payload.update(self._optional_item("tags"))
-        payload.update(self._optional_item("runtime_config"))
+        payload.update(self._optional_item("image"))
+        payload.update(self._optional_item("environment"))
         payload.update(self._optional_item("runtime_config_preset"))
         payload.update(self._optional_item("priority"))
-
+    
+        if self.runtime_config:
+            payload["runtime_config"] = self.runtime_config
+    
         return payload
 
     def _optional_item(self, attribute_name: str) -> dict:
