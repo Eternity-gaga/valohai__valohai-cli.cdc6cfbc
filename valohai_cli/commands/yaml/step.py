@@ -131,8 +131,7 @@ def create_or_update_requirements(project: Project) -> None:
 
     requirements_lines = []
     if os.path.isfile(requirements_path):
-        with open(requirements_path) as requirements:
-            requirements_lines = list(requirements)
+        pass
 
     if not any("valohai-utils" in line for line in requirements_lines):
         if requirements_lines and "\n" not in requirements_lines[-1]:
