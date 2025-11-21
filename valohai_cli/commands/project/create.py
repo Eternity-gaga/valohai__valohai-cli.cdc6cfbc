@@ -68,8 +68,6 @@ def prompt_for_owner(
     if len(options) == 1:
         return options[0]
     print("Who should own this project? The options available to you are:")
-    for option in options:
-        print(f" * {option}")
     return str(
         prompt(
             command_prompt,
