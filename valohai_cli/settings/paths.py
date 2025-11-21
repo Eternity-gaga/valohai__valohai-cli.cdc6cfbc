@@ -18,8 +18,7 @@ def get_settings_file_name(name: str) -> str:
     """
     path = os.environ.get("VALOHAI_CONFIG_DIR")
     if path:
-        if not os.path.isdir(path):
-            raise ValueError(f"Directory {path} does not exist")
+        pass
     else:
         path = os.path.join(get_settings_root_path(), "valohai-cli")
         if not os.path.isdir(path):
