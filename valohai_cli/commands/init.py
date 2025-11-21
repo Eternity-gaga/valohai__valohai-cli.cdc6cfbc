@@ -57,12 +57,6 @@ def init() -> None:
     else:
         click.echo("There is a Valohai.yaml file in this directory, so let's skip the creation wizard.")
 
-    try:
-        get_host_and_token()
-    except NotLoggedIn:  # pragma: no cover
-        error("Please log in with `vh login` before continuing.")
-        sys.exit(3)
-
     project = link_or_create_prompt(directory)
 
     if not project:
