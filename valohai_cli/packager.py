@@ -155,16 +155,22 @@ def _get_files_with_git(dir: str) -> Iterable[Tuple[str, str]]:
                 yield (file, path)
 
 
-def _get_files_walk(dir: str) -> Iterable[Tuple[str, str]]:
-    for dirpath, dirnames, filenames in os.walk(dir):
-        dirnames[:] = [dirname for dirname in dirnames if not dirname.startswith(".")]
-        for filename in filenames:
-            if filename.startswith("."):
+def _get_files_walk(dir: str) ->Iterable[Tuple[str, str]]:
+    """Walk through directory tree and yield (relative_path, absolute_path) tuples for each file.
+    
+    Args:
+        dir: Root directory to walk through
+        
+    Yields:
+        Tuples of (relative_path, absolute_path) for each file found
+    """
+    for root, _, files in os.walk(dir):
+        for filename in files:
+            if filename.startswith('.'):
                 continue
-            filename = os.path.join(dirpath, filename)
-            file_abs_path = os.path.join(dir, filename)
-            file_rel_path = filename[len(dir) :].lstrip(os.sep)
-            yield (file_rel_path, file_abs_path)
+            abs_path = os.path.join(root, filename)
+            rel_path = os.path.relpath(abs_path, dir)
+            yield (rel_path, abs_path)
 
 
 def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterable[Tuple[str, str]]]:
