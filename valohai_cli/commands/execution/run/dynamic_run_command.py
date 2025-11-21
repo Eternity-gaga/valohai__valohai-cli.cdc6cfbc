@@ -246,10 +246,7 @@ class RunCommand(click.Command):
         return {attribute_name: value}
 
     def _sift_kwargs(self, kwargs: Dict[str, str]) -> Tuple[dict, dict, dict]:
-        # Sift kwargs into params, options, and inputs
-        options = {}
-        params = {}
-        inputs = {}
+        self._process_parameters(params, parameter_file=options.get("parameter_file"))
         for key, value in kwargs.items():
             if key.startswith("~"):
                 params[key[1:]] = value
@@ -257,8 +254,11 @@ class RunCommand(click.Command):
                 inputs[key[1:]] = value
             else:
                 options[key] = value
-        self._process_parameters(params, parameter_file=options.get("parameter_file"))
+        params = {}
+        inputs = {}
         return options, params, inputs
+        # Sift kwargs into params, options, and inputs
+        options = {}
 
     def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
         if parameter_file:
