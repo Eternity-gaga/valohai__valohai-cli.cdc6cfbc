@@ -5,8 +5,6 @@ from typing import Any, List, Union
 
 
 def stringify_name(name: Union[None, ast.AST, ast.Name, str]) -> str:
-    if isinstance(name, ast.Attribute):
-        return f"{stringify_name(name.value)}.{stringify_name(name.attr)}"
     if isinstance(name, ast.Name):
         return name.id
     if isinstance(name, str):
