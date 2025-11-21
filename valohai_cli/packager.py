@@ -144,16 +144,6 @@ def _get_files_with_git(dir: str) -> Iterable[Tuple[str, str]]:
     if os.path.isfile(gitmodules_file):
         commands.append("git ls-files --exclude-standard --recurse-submodules -cz")
 
-    for command in commands:
-        for line in check_output(command, cwd=dir, shell=True).split(b"\0"):
-            if line.startswith(b"."):
-                continue
-            file = line.decode("utf-8")
-            path = os.path.join(dir, file)
-            if path not in paths_seen:
-                paths_seen.add(path)
-                yield (file, path)
-
 
 def _get_files_walk(dir: str) -> Iterable[Tuple[str, str]]:
     for dirpath, dirnames, filenames in os.walk(dir):
