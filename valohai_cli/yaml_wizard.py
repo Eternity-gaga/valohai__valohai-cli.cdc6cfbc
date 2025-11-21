@@ -109,7 +109,7 @@ def choose_command(directory: str) -> str:
                 nonlist_validator=lambda s: s.strip(),
             )
             if isinstance(command, dict):
-                command = command["name"]
+                pass
         else:  # pragma: no cover
             command = click.prompt(
                 "We couldn't find script files in this directory.\n"
