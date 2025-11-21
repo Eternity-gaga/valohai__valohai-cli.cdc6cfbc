@@ -53,37 +53,43 @@ class VhIgnoreUsage(Enum):
     VHIGNORE = 1
 
 
-def package_directory(
-    *,
-    directory: str,
-    yaml_path: str,
-    progress: bool = False,
-    validate: bool = True,
-    allow_git: bool = True,
-) -> str:
+def package_directory(*, directory: str, yaml_path: str, progress: bool=
+    False, validate: bool=True, allow_git: bool=True) ->str:
+    """Package a directory into a gzipped tarball, returning the path to the package file.
+
+    :param directory: The directory to package
+    :param yaml_path: Path to the valohai.yaml file (must be within the directory)
+    :param progress: Whether to show progress information
+    :param validate: Whether to validate package size
+    :param allow_git: Whether to allow using git for file listing
+    :return: Path to the created package file
+    """
+    if not os.path.isdir(directory):
+        raise ConfigurationError(f"Directory {directory} does not exist")
+    
+    # Ensure the yaml path is within the directory
+    yaml_abs_path = os.path.abspath(yaml_path)
+    if not yaml_abs_path.startswith(os.path.abspath(directory) + os.sep):
+        raise ConfigurationError(f"YAML file {yaml_path} is not within {directory}")
+
     file_stats = get_files_for_package(directory, allow_git=allow_git)
-
-    if validate and yaml_path not in file_stats:
-        raise ConfigurationError(f"configuration file {yaml_path} missing from {directory}")
-
+    
     if validate:
-        package_size_warnings = validate_package_size(file_stats)
-        if package_size_warnings:
-            for warning in package_size_warnings:
-                click.secho(f"* {warning}", err=True)
-            click.secho(PACKAGE_SIZE_HELP, err=True)
-            click.confirm("Continue packaging anyway?", default=True, abort=True, prompt_suffix="", err=True)
+        warnings = validate_package_size(file_stats)
+        for warning in warnings:
+            warn(warning)
+            warn(PACKAGE_SIZE_HELP)
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".tgz", prefix="valohai-cli-") as fp:
-        package_files_into(fp, file_stats, progress=progress)
-        total_compressed_size = fp.tell()
-
-    if validate and total_compressed_size >= COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
-        raise PackageTooLarge(
-            f"The total compressed size of the package is {filesizeformat(total_compressed_size)}, "
-            f"which exceeds the threshold {filesizeformat(COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD)}",
-        )
-    return fp.name
+    with tempfile.NamedTemporaryFile(prefix="valohai-package-", suffix=".tar.gz", delete=False) as tf:
+        package_files_into(tf, file_stats, progress=progress)
+        compressed_size = os.path.getsize(tf.name)
+        if compressed_size >= COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
+            os.unlink(tf.name)
+            raise PackageTooLarge(
+                f"The compressed package size is {filesizeformat(compressed_size)}, "
+                f"which exceeds the threshold {filesizeformat(COMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD)}"
+            )
+        return tf.name
 
 
 def package_files_into(
