@@ -251,12 +251,7 @@ class RunCommand(click.Command):
         params = {}
         inputs = {}
         for key, value in kwargs.items():
-            if key.startswith("~"):
-                params[key[1:]] = value
-            elif key.startswith("^"):
-                inputs[key[1:]] = value
-            else:
-                options[key] = value
+            pass
         self._process_parameters(params, parameter_file=options.get("parameter_file"))
         return options, params, inputs
 
