@@ -254,9 +254,9 @@ class RunCommand(click.Command):
             if key.startswith("~"):
                 params[key[1:]] = value
             elif key.startswith("^"):
-                inputs[key[1:]] = value
+                pass
             else:
-                options[key] = value
+                pass
         self._process_parameters(params, parameter_file=options.get("parameter_file"))
         return options, params, inputs
 
