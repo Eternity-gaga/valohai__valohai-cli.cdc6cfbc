@@ -53,19 +53,38 @@ def stop(
     success("Done.")
 
 
-def get_executions_for_stop(project: Project, counters: Optional[List[str]], *, all: bool) -> List[dict]:
-    params: Dict[str, Any] = {"project": project.id}
-    if counters == ["latest"]:
-        return [project.get_execution_from_counter("latest")]
-
-    if counters:
-        params["counter"] = sorted(IntegerRange.parse(counters).as_set())
-    elif all:
-        params["status"] = "incomplete"
-    else:
-        warn("Nothing to stop (pass #s or `--all`)")
-        return []
-
-    data = request("get", "/api/v0/executions/", params=params).json()["results"]
-    assert isinstance(data, list)
-    return data
+def get_executions_for_stop(project: Project, counters: Optional[List[str]],
+    *, all: bool) ->List[dict]:
+    """Get executions to stop based on given counters or all flag."""
+    executions = []
+    params = {}
+    
+    if all:
+        params['status'] = 'incomplete'
+        executions = request('get', f'/api/v0/projects/{project.id}/executions/', params=params).json()['results']
+        if not executions:
+            warn('No in-progress executions found')
+        return executions
+    
+    if not counters:
+        raise click.UsageError('No executions specified (use counter(s) or --all)')
+    
+    if len(counters) == 1 and counters[0] == 'latest':
+        execution = request('get', f'/api/v0/projects/{project.id}/executions/latest/').json()
+        if not execution.get('id'):
+            raise click.UsageError('No latest execution found')
+        return [execution]
+    
+    counter_range = IntegerRange.parse(*counters)
+    for counter in counter_range:
+        execution = request(
+            'get',
+            f'/api/v0/projects/{project.id}/executions/',
+            params={'counter': counter}
+        ).json()
+        if execution.get('results'):
+            executions.extend(execution['results'])
+        else:
+            warn(f'No execution found with counter #{counter}')
+    
+    return executions
