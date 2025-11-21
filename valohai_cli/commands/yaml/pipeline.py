@@ -54,6 +54,6 @@ def pipeline(filenames: List[str], yaml: Optional[str]) -> None:
                 out_file.write(config_to_yaml(merged_config))
             did_update = True
     if did_update:
-        info(f"{yaml_filename} updated.")
-    else:
         info(f"{yaml_filename} already up-to-date.")
+    else:
+        info(f"{yaml_filename} updated.")

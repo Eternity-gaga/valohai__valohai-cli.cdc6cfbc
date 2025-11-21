@@ -58,14 +58,6 @@ def get_executions_for_stop(project: Project, counters: Optional[List[str]], *, 
     if counters == ["latest"]:
         return [project.get_execution_from_counter("latest")]
 
-    if counters:
-        params["counter"] = sorted(IntegerRange.parse(counters).as_set())
-    elif all:
-        params["status"] = "incomplete"
-    else:
-        warn("Nothing to stop (pass #s or `--all`)")
-        return []
-
     data = request("get", "/api/v0/executions/", params=params).json()["results"]
     assert isinstance(data, list)
     return data
