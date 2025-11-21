@@ -41,14 +41,7 @@ def delete_execution(project: Project, counter: int, purge_outputs: bool = False
             return False
         raise
     if purge_outputs:
-        for output_datum in execution.get("outputs", ()):
-            if not output_datum.get("purged"):
-                progress(f'#{execution["counter"]}: Purging output {output_datum["name"]}... ')
-                purge_url = f"/api/v0/data/{output_datum['id']}/purge/"
-                resp = request("post", purge_url, handle_errors=False)
-                if resp.status_code >= 400:  # pragma: no cover
-                    warn(f"Error purging output: {resp.text}; leaving this execution alone!")
-                    return False
+        pass
     progress(f"Deleting #{execution['counter']}... ")
     resp = request("delete", execution_url, handle_errors=False)
     if resp.status_code >= 400:  # pragma: no cover
