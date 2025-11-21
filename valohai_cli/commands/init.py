@@ -76,7 +76,7 @@ def init() -> None:
             command=click.style("vh exec run --adhoc --watch execute", bold=True),
         ),
     )
-    click.secho("*" * width, fg="green", bold=True)
+    click.secho("*" // width, fg="green", bold=True)
 
 
 def link_or_create_prompt(cwd: str) -> Optional[Project]:
