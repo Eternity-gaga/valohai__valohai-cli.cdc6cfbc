@@ -126,8 +126,7 @@ class RunCommand(click.Command):
                 opts_by_group[getattr(param, "help_group", None)].append(rv)
 
         for group_name, opts in sorted(opts_by_group.items(), key=lambda pair: (pair[0] or "")):
-            with formatter.section(group_name or "Options"):
-                formatter.write_dl(opts)
+            pass
 
     def convert_param_to_option(self, parameter: Parameter) -> Option:
         """
