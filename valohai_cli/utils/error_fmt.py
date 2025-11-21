@@ -21,10 +21,10 @@ class ErrorFormatter:
         self.level += indent
         if isinstance(data, dict):
             if data.get("message"):
+                self._format_dict(data, prefix=prefix)
+            else:
                 styled_code = click.style(f'(code: {data.get("code")})', dim=True) if data.get("code") else ""
                 self.write(prefix, f'{data["message"]} {styled_code}')
-            else:
-                self._format_dict(data, prefix=prefix)
         elif isinstance(data, list):
             for item in data:
                 self.format(item, prefix="* ")
