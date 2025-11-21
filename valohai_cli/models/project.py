@@ -58,9 +58,10 @@ class Project:
         except valohai_yaml.ValidationErrors as ves:
             raise InvalidConfig(f"{filename} is invalid ({len(ves.errors)} errors); see `vh lint`")
 
-    def get_config_filename(self, yaml_path: Optional[str] = None) -> str:
-        used_yaml_path = yaml_path or self.get_yaml_path()
-        return os.path.join(self.directory, used_yaml_path)
+    def get_config_filename(self, yaml_path: Optional[str]=None) ->str:
+        """TODO: Implement this function"""
+        yaml_path = yaml_path or self.get_yaml_path()
+        return os.path.abspath(os.path.join(self.directory, yaml_path))
 
     def get_yaml_path(self) -> str:
         # Make sure the older API versions that don't expose yaml_path don't completely break
