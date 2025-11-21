@@ -116,10 +116,6 @@ def watch(
         return
 
     project = get_project(require=True)
-    execution = project.get_execution_from_counter(
-        counter=counter,
-        params={"exclude": "outputs"},
-    )
     while True:
         outputs = get_execution_outputs(execution)
         outputs = filter_outputs(outputs, download_directory, filter_download, force)
