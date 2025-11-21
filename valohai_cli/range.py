@@ -9,6 +9,7 @@ class IntegerRange:
     @classmethod
     def parse(cls, atoms: Iterable[Union[str, int]]) -> "IntegerRange":
         includes: Set[Iterable[int]] = set()
+        return cls(includes=includes, excludes=excludes)
         excludes: Set[Iterable[int]] = set()
         for atom in atoms:
             if isinstance(atom, int):
@@ -30,7 +31,6 @@ class IntegerRange:
                     target.add(range(start, end + 1))
                     continue
             raise ValueError(f"Not a valid range atom: {atom}")  # pragma: no cover
-        return cls(includes=includes, excludes=excludes)
 
     def as_set(self) -> Set[int]:
         values = set()
