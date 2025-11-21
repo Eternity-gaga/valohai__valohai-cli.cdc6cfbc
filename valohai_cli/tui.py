@@ -75,8 +75,6 @@ class Flex(LayoutElement):
         return self
 
     def draw(self) -> None:
-        if not self.cells:
-            return
         total_flex = sum(cell["flex"] for cell in self.cells)
         static_width = sum(len(cell["content"]) for cell in self.cells if cell["flex"] <= 0)
         available_width = self.layout.width - static_width
@@ -89,8 +87,6 @@ class Flex(LayoutElement):
                 width = len(cell["content"])
             else:
                 width = int(cell["flex"] * flex_unit)
-            if is_last:
-                width = self.layout.width - used_width
             aligned_content = self.aligners[cell["align"]](cell["content"], width)[:width]
             style = dict(self.style, **cell["style"])
             row.append(click.style(aligned_content, reset=True, **style))
