@@ -94,7 +94,7 @@ class NotLoggedIn(ConfigurationError):
 
 
 class NoProject(CLIException):
-    color = "yellow"
+    color = 'yellow'
 
 
 class NoExecution(CLIException):
