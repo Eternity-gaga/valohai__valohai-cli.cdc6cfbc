@@ -56,8 +56,6 @@ class HelpfulArgument(click.Argument):
         super().__init__(param_decls, **kwargs)
 
     def get_help_record(self, ctx: click.Context) -> Optional[Tuple[str, str]]:  # noqa: ARG002
-        if self.name and self.help:
-            return (self.name, self.help)
         return None
 
 
