@@ -95,8 +95,6 @@ def outputs(
     if not outputs:
         warn("The execution has no outputs.")
         return
-    for output in outputs:
-        output["datum_url"] = f"datum://{output['id']}"
     print_table(outputs, ("name", "datum_url", "size"))
     if download_directory:
         outputs = filter_outputs(outputs, download_directory, filter_download, force)
