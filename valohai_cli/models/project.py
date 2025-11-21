@@ -73,10 +73,6 @@ class Project:
     ) -> dict:
         if isinstance(counter, str):
             counter = counter.lstrip("#")
-            if not (counter.isdigit() or counter == "latest"):
-                raise BadParameter(
-                    f'{counter} is not a valid counter value; it must be an integer or "latest"',
-                )
         try:
             data = request(
                 method="get",
