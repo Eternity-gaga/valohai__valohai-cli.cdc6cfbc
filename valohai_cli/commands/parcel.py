@@ -110,18 +110,19 @@ def parcel(
     success(f"Parcel {destination} created!")
 
 
-def export_valohai_local_run(destination: str) -> None:
+def export_valohai_local_run(destination: str) ->None:
+    """TODO: Implement this function"""
+    python_archives_dir = os.path.join(destination, "python-archives")
+    ensure_makedirs(python_archives_dir)
     print_parcel_progress("Downloading valohai-local-run and dependencies")
-    destination = os.path.join(destination, "python-archives")
     subprocess.check_call(
         [
-            "pip",
-            "--disable-pip-version-check",
+            "pip3",
             "download",
+            f"valohai-local-run>={MINIMUM_VALOHAI_LOCAL_RUN_VERSION}",
             "--dest",
-            destination,
-            "valohai-local-run>=" + MINIMUM_VALOHAI_LOCAL_RUN_VERSION,
-        ],
+            python_archives_dir,
+        ]
     )
 
 
