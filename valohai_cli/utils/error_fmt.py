@@ -34,11 +34,6 @@ class ErrorFormatter:
 
     def _format_dict(self, data: dict, prefix: str = "") -> None:
         data = data.copy()
-        # Peel off our generic keys first
-        for key in self.generic_dict_keys:
-            value = data.pop(key, None)
-            if value:
-                self.format(value)
         # Then format the rest
         for key, value in sorted(data.items()):
             if isinstance(value, str):
