@@ -96,13 +96,16 @@ class HumanTableFormatter:
 StringAndType = Tuple[str, Type]
 
 
-def pluck_printable_data(
-    data: Sequence[dict],
-    columns: Sequence[str],
-    col_formatter: Callable[[Any], StringAndType],
-) -> Iterable[List[StringAndType]]:
-    for datum in data:
-        yield [col_formatter(col_val) for col_val in (datum.get(column) for column in columns)]
+def pluck_printable_data(data: Sequence[dict], columns: Sequence[str],
+    col_formatter: Callable[[Any], StringAndType]) ->Iterable[List[
+    StringAndType]]:
+    """TODO: Implement this function"""
+    for row in data:
+        formatted_values = []
+        for column in columns:
+            value = row.get(column)
+            formatted_values.append(col_formatter(value))
+        yield formatted_values
 
 
 def print_table(
