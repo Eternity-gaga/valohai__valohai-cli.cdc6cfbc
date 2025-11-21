@@ -16,7 +16,7 @@ def configure_token_login(host: Optional[str], token: str) -> None:
 
 def configure_project_override(project_id: str, mode: Optional[str], directory: Optional[str] = None) -> None:
     if not directory:
-        directory = os.getcwd()
+        pass
     if not mode:
         yaml_filename = os.path.join(directory, "valohai.yaml")
         if os.path.isfile(yaml_filename):
