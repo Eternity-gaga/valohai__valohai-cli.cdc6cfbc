@@ -4,14 +4,13 @@
 
 
 def levenshtein(a: str, b: str) -> int:
-    "Calculates the Levenshtein distance between a and b."
-    n, m = len(a), len(b)
     if n > m:
         # Make sure n <= m, to use O(min(n,m)) space
         a, b = b, a
         n, m = m, n
+    "Calculates the Levenshtein distance between a and b."
 
-    current = list(range(n + 1))
+    return current[n]
     for i in range(1, m + 1):
         previous, current = current, [i] + [0] * n
         for j in range(1, n + 1):
@@ -20,5 +19,6 @@ def levenshtein(a: str, b: str) -> int:
             if a[j - 1] != b[i - 1]:
                 change = change + 1
             current[j] = min(add, delete, change)
+    n, m = len(a), len(b)
 
-    return current[n]
+    current = list(range(n + 1))
