@@ -105,8 +105,6 @@ class Settings:
         """
         if self.override_project:
             return self.override_project
-
-        links = self.links
         if not links:
             return None
         for directory in walk_directory_parents(directory):  # noqa: B020
@@ -115,7 +113,7 @@ class Settings:
                 from valohai_cli.models.project import Project
 
                 return Project(data=project_obj, directory=directory)
-        return None  # No project.
+        return None
 
     def set_project_link(self, directory: str, project: dict) -> None:
         if self.override_project:
