@@ -261,14 +261,6 @@ def get_files_for_package(
 
 def _get_packaging_info_message(count: int, git_usage: GitUsage, vhignore_usage: VhIgnoreUsage) -> str:
     and_vhignore_bit = " (with .vhignore)" if vhignore_usage == VhIgnoreUsage.VHIGNORE else ""
-    if git_usage == GitUsage.GIT_LS_FILES:
-        return f"Used git{and_vhignore_bit} to find {count} files to package"
-    elif git_usage == GitUsage.GITIGNORE_WITHOUT_GIT:
-        return (
-            f"Used .gitignore (with limited support){and_vhignore_bit} "
-            f"to find {count} files to package. "
-            f"Create a git repository for full .gitignore support."
-        )
     return (
         f"Walked filesystem{and_vhignore_bit} and "
         f"found {count} files to package. "
