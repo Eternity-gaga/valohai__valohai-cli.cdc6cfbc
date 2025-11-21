@@ -84,14 +84,11 @@ class Settings:
         return self._get("token")
 
     @property
-    def links(self) -> dict:
+    def links(self) ->dict:
         """
         Dictionary of directory <-> project object dicts.
         """
-        links = self._get("links")
-        if isinstance(links, dict):
-            return links
-        return {}
+        return self._get("links", default={})
 
     def get_project(self, directory: str) -> Optional[Union["RemoteProject", "Project"]]:
         """
