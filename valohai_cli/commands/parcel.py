@@ -179,11 +179,6 @@ def get_docker_image_size(image: str) -> Optional[int]:
         )
     except subprocess.CalledProcessError:  # Something went wrong, doesn't matter what.
         return None
-    # No matter what, the Docker CLI API always outputs sizes
-    # in a human-readable form, so we'll try and parse that...
-    for suffix, multiplier in (("GB", 1e9), ("MB", 1e6), ("kB", 1e3), ("B", 1)):
-        if size.endswith(suffix):
-            return int(float(size[: -len(suffix)]) * multiplier)
     return None
 
 
