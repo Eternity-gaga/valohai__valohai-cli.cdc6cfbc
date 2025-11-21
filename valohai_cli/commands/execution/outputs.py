@@ -68,39 +68,40 @@ def get_execution_outputs(execution: dict) -> List[dict]:
     is_flag=True,
     help="Keep watching for new output files to download.",
 )
-def outputs(
-    counter: str,
-    download_directory: Optional[str],
-    filter_download: Optional[str],
-    force: bool,
-    sync: bool,
-) -> None:
+def outputs(counter: str, download_directory: Optional[str],
+    filter_download: Optional[str], force: bool, sync: bool) ->None:
     """
     List and download execution outputs.
     """
-    if download_directory:
-        download_directory = download_directory.replace("{counter}", str(counter))
-
-    if sync:
-        watch(counter, force, filter_download, download_directory)
-        return
-
     project = get_project(require=True)
-    assert project
     execution = project.get_execution_from_counter(
         counter=counter,
         params={"exclude": "outputs"},
     )
     outputs = get_execution_outputs(execution)
-    if not outputs:
-        warn("The execution has no outputs.")
-        return
-    for output in outputs:
-        output["datum_url"] = f"datum://{output['id']}"
-    print_table(outputs, ("name", "datum_url", "size"))
+    
     if download_directory:
+        download_directory = download_directory.format(counter=counter)
+        if sync:
+            watch(counter, force, filter_download, download_directory)
+            return
         outputs = filter_outputs(outputs, download_directory, filter_download, force)
-        download_outputs(outputs, download_directory, show_success_message=True)
+        if outputs:
+            download_outputs(outputs, download_directory)
+        else:
+            info("No files to download (all files already exist)")
+    else:
+        if not outputs:
+            info("No outputs")
+            return
+        rows = []
+        for output in outputs:
+            rows.append([
+                output["name"],
+                output["size"],
+                output["url"],
+            ])
+        print_table(rows, headers=["Name", "Size", "URL"])
 
 
 def watch(
