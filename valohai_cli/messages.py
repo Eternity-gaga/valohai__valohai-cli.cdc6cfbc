@@ -86,13 +86,13 @@ def progress(message: str, err: bool = True) -> None:
 DEFAULT_BANNER_STYLE = {"fg": "magenta", "bold": True}
 
 
-def banner(message: str, banner_char: str = "=", banner_style: Optional[dict] = None) -> None:
-    if banner_style is None:
-        banner_style = DEFAULT_BANNER_STYLE
-
-    longest_line_len = max(len(line) for line in click.unstyle(message).splitlines())
-
-    banner_line = banner_char * longest_line_len
-    click.secho(banner_line, **banner_style)
-    click.echo(message)
-    click.secho(banner_line, **banner_style)
+def banner(message: str, banner_char: str='=', banner_style: Optional[dict]
+    =None) ->None:
+    """TODO: Implement this function"""
+    style = banner_style if banner_style is not None else DEFAULT_BANNER_STYLE
+    banner_line = banner_char * len(message)
+    styled_banner = click.style(banner_line, **style)
+    styled_message = click.style(message, **style)
+    click.echo(styled_banner)
+    click.echo(styled_message)
+    click.echo(styled_banner)
