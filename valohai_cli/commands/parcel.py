@@ -125,12 +125,12 @@ def export_valohai_local_run(destination: str) -> None:
     )
 
 
-def write_unparcel_script(destination: str) -> None:
-    unparcel_sh_path = os.path.join(destination, "unparcel.sh")
-    print_parcel_progress(f"Creating unparcel script {unparcel_sh_path}")
-    with open(unparcel_sh_path, "w") as outf:
-        outf.write(UNPARCEL_SCRIPT)
-    os.chmod(unparcel_sh_path, os.stat(unparcel_sh_path).st_mode | 0o700)
+def write_unparcel_script(destination: str) ->None:
+    """TODO: Implement this function"""
+    script_path = os.path.join(destination, 'unparcel.sh')
+    with open(script_path, 'w') as f:
+        f.write(UNPARCEL_SCRIPT)
+    os.chmod(script_path, 0o755)
 
 
 def export_code(project: Project, destination: str, mode: str) -> None:
