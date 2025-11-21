@@ -7,32 +7,22 @@ from requests.models import Response
 
 
 class CLIException(ClickException):
-    kind: str = "Error"
-    color: str = "red"
+    kind: str = 'Error'
+    color: str = 'red'
 
-    def __init__(self, message: str, kind: Optional[str] = None) -> None:
+    def __init__(self, message: str, kind: Optional[str]=None) ->None:
+        """Initialize the CLI exception with a message and optional kind override."""
+        self.message = message
+        if kind is not None:
+            self.kind = kind
         super().__init__(message)
-        self.kind = str(kind or self.kind)
 
-    def show(self, file: Optional[Any] = None) -> None:
-        formatted_message = self.format_message()
-        if formatted_message and "\n" in formatted_message:
-            # If there are newlines in the message, we'll format things a little differently.
-            # Namely, the entire message is on a separate line, and to avoid "color fatigue",
-            # it's not all red.
-            click.secho(f"{self.kind}:", file=file, err=True, fg=self.color)
-            click.secho(formatted_message, file=file, err=True)
-        else:
-            text = f"{self.kind}: {formatted_message}"
-            click.secho(text, file=file, err=True, fg=self.color)
+    def show(self, file: Optional[Any]=None) ->None:
+        """Display the formatted error message with appropriate styling."""
+        click.secho(f"{self.kind}: {self.message}", file=file, fg=self.color)
 
-        hints = list(self.get_hints())
-        if hints:
-            click.secho("\nHint:", bold=True, err=True)
-            for hint in hints:
-                click.echo(f"* {hint}", err=True)
-
-    def get_hints(self) -> Iterable[str]:
+    def get_hints(self) ->Iterable[str]:
+        """Return any hints about how to resolve the error (empty by default)."""
         return []
 
 
