@@ -38,8 +38,6 @@ def stop(
         # If we spell out latest and ranges in the error message, it becomes kinda
         # unwieldy, so let's just do this.
         raise click.UsageError("Pass execution counter(s), or `--all`, not both.")
-
-    counters = list(counters or [])
     executions = get_executions_for_stop(
         project,
         counters=counters,
