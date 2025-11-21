@@ -23,7 +23,8 @@ def get_project(
 ) -> Optional[ProjectOrRemoteProject]: ...
 
 
-def get_project(dir: Optional[str] = None, require: bool = False) -> Optional[ProjectOrRemoteProject]:
+def get_project(dir: Optional[str]=None, require: bool=False) ->Optional[
+    ProjectOrRemoteProject]:
     """
     Get the Valohai project object for a directory context.
 
@@ -33,11 +34,21 @@ def get_project(dir: Optional[str] = None, require: bool = False) -> Optional[Pr
     :param require: Raise an exception if no project is found
     :return: Project object, or None.
     """
-    dir = dir or get_project_directory()
-    project = settings.get_project(dir)
-    if not project and require:
-        raise NoProject(f"No project is linked to {dir}")
-    return project
+    project_dir = get_project_directory(dir)
+    if not project_dir:
+        if require:
+            raise NoProject()
+        return None
+    
+    project_data = settings.get_project_link(project_dir)
+    if not project_data:
+        if require:
+            raise NoProject()
+        return None
+    
+    if 'id' in project_data:
+        return RemoteProject(project_data)
+    return Project(project_data)
 
 
 def set_project_link(dir: str, project: dict, inform: bool = False) -> None:

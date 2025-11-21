@@ -57,22 +57,24 @@ def print_incomplete_executions(project: Project) -> None:
     print_table(incomplete_executions, ["counter", "status", "step"], headers=["#", "Status", "Step"])
 
 
-def print_execution_summary(project_data: dict) -> None:
-    execution_summary = project_data.get("execution_summary", {}).copy()
-    if not execution_summary:
+def print_execution_summary(project_data: dict) ->None:
+    """Print execution statistics summary for the project"""
+    if not project_data.get('execution_summary'):
         return
-    total = execution_summary.pop("count")
-    if not total:
-        click.secho("No executions yet.", fg="cyan")
-        return
-    click.secho(f"## Summary of {total} executions\n", bold=True)
-    print_table(
-        [
-            {"status": key.replace("_count", ""), "count": value}
-            for (key, value) in sorted(execution_summary.items())
-            if value
-        ],
-        columns=["status", "count"],
-        headers=["Status", "Count"],
-    )
-    click.secho("\n")
+    
+    summary = project_data['execution_summary']
+    click.secho("## Execution Summary\n", bold=True)
+    
+    # Create a table with the execution status counts
+    rows = [
+        ("Completed", str(summary.get('completed', 0))),
+        ("Failed", str(summary.get('failed', 0))),
+        ("Incomplete", str(summary.get('incomplete', 0))),
+        ("Total", str(summary.get('total', 0))),
+    ]
+    
+    # Print the table with aligned columns
+    for label, count in rows:
+        click.echo(f"  {click.style(label + ':', bold=True)} {count}")
+    
+    click.echo()  # Add an empty line after the summary
