@@ -20,7 +20,7 @@ from valohai_cli.models.project import Project
     type=click.Path(file_okay=True, exists=True, dir_okay=False),
     required=True,
 )
-def step(filenames: List[str], yaml: Optional[str]) -> None:
+def step(filenames: List[str], yaml: Optional[str]) ->None:
     """
     Update a step config(s) in valohai.yaml based on Python source file(s).
 
@@ -31,25 +31,19 @@ def step(filenames: List[str], yaml: Optional[str]) -> None:
     :param filenames: Path(s) of the Python source code files.
     """
     project = get_project()
-    if project is None:
-        info("no project linked - assuming files are in current directory.")
-        project = Project(data={}, directory=os.getcwd())
-        project.name = "YAML command simulated project"
-
-    config_path = project.get_config_filename(yaml_path=yaml)
-    yaml = yaml or project.get_yaml_path()
-
-    for source_path in filenames:
-        if not os.path.isfile(config_path):
-            update_yaml_from_source(source_path, project, yaml)
-            info(f"{yaml} generated.")
-            create_or_update_requirements(project)
-        elif yaml_needs_update(source_path, project, yaml):
-            update_yaml_from_source(source_path, project, yaml)
-            info(f"{yaml} updated.")
-            create_or_update_requirements(project)
+    if not project:
+        raise click.UsageError('No project linked')
+    
+    for filename in filenames:
+        if yaml_needs_update(filename, project, yaml):
+            if update_yaml_from_source(filename, project, yaml):
+                info(f'Updated {project.get_config_filename(yaml)} from {filename}')
+            else:
+                info(f'No changes needed for {filename}')
         else:
-            info(f"{yaml} already up-to-date.")
+            info(f'No changes needed for {filename}')
+    
+    create_or_update_requirements(project)
 
 
 def get_current_config(project: Project, yaml_file: Optional[str] = None) -> Optional[Config]:
