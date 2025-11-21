@@ -142,14 +142,37 @@ class RecursiveHelpPluginCLI(PluginCLI):
 
         return super().get_help(ctx)
 
-    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
-        rows_by_prefix = defaultdict(list)
-        for trail, command in self._get_all_commands(ctx):
-            prefix = " ".join(trail[:1]) if len(trail) > 1 else ""
-            help = command.get_short_help_str(90)
-            rows_by_prefix[prefix.strip()].append((" ".join(trail).strip(), help))
+    def format_commands(self, ctx: Context, formatter: HelpFormatter) ->None:
+        """Format commands in a hierarchical manner for help output."""
+        commands = list(walk_commands(ctx, self))
+        if not commands:
+            return
 
-        for prefix, rows in sorted(rows_by_prefix.items()):
-            title = f"Commands ({prefix} ...)" if prefix else "Commands"
-            with formatter.section(title):
-                formatter.write_dl(rows)
+        # Group commands by their parent command
+        command_groups = defaultdict(list)
+        for name_trail, cmd in commands:
+            if len(name_trail) == 1:
+                command_groups[None].append((name_trail, cmd))
+            else:
+                parent = name_trail[0]
+                command_groups[parent].append((name_trail, cmd))
+
+        # Write the root commands first
+        root_commands = command_groups.get(None, [])
+        if root_commands:
+            with formatter.section('Commands'):
+                formatter.write_dl(
+                    (cmd.name, cmd.get_short_help_str())
+                    for _, cmd in sorted(root_commands, key=lambda x: x[1].name)
+                )
+
+        # Then write grouped subcommands
+        for parent in sorted(command_groups.keys()):
+            if parent is None:
+                continue
+            subcommands = command_groups[parent]
+            with formatter.section(f'{parent} commands'):
+                formatter.write_dl(
+                    (' '.join(name_trail), cmd.get_short_help_str())
+                    for name_trail, cmd in sorted(subcommands, key=lambda x: ' '.join(x[0]))
+                )
