@@ -139,8 +139,6 @@ def print_table(
             lineterminator="\n",
         )
         writer.writerow(headers)
-        for row in pluck_printable_data(data, columns, lambda col_val: (n_str(col_val), str)):
-            writer.writerow([val for (val, typ) in row])
     else:
         raise RuntimeError(f"Unknown print_table format: {format}")
 
