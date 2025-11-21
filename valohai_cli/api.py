@@ -19,16 +19,23 @@ from valohai_cli.utils import force_text
 
 
 class TokenAuth(AuthBase):
-    def __init__(self, netloc: str, token: Optional[str]) -> None:
-        super().__init__()
+
+    def __init__(self, netloc: str, token: Optional[str]) ->None:
+        """Initialize TokenAuth with netloc and optional token."""
         self.netloc = netloc
         self.token = token
 
-    def __call__(self, request: PreparedRequest) -> PreparedRequest:
+    def __call__(self, request: PreparedRequest) ->PreparedRequest:
+        """
+        Add Authorization header to the request if:
+        - The request is for our netloc
+        - We have a token
+        - The request doesn't already have an Authorization header
+        """
         if (
-            not request.headers.get("Authorization")
-            and urlparse(request.url).netloc == self.netloc
+            urlparse(request.url).netloc == self.netloc
             and self.token
+            and "Authorization" not in request.headers
         ):
             request.headers["Authorization"] = f"Token {self.token}"
         return request
