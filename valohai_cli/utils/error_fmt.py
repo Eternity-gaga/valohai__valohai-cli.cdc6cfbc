@@ -6,46 +6,39 @@ Formattable = Union[dict, list, str]
 
 
 class ErrorFormatter:
-    indent = "  "
-    generic_dict_keys = ["non_field_errors", "detail", "error"]
+    indent = '  '
+    generic_dict_keys = ['non_field_errors', 'detail', 'error']
 
     def __init__(self) -> None:
+        """Initialize the error formatter with an empty buffer"""
         self.buffer: List[str] = []
-        self.level: int = 0
 
     def write(self, prefix: str, line: str) -> None:
-        indent_str = self.indent * self.level
-        self.buffer.append(f"{indent_str}{prefix}{line}")
+        """Write a formatted line to the buffer with optional prefix"""
+        if prefix:
+            self.buffer.append(f"{prefix}: {line}")
+        else:
+            self.buffer.append(line)
 
-    def format(self, data: Formattable, indent: int = 0, prefix: str = "") -> None:
-        self.level += indent
+    def format(self, data: Formattable, indent: int = 0, prefix: str = '') -> None:
+        """Format the input data based on its type"""
+        current_indent = self.indent * indent
         if isinstance(data, dict):
-            if data.get("message"):
-                styled_code = click.style(f'(code: {data.get("code")})', dim=True) if data.get("code") else ""
-                self.write(prefix, f'{data["message"]} {styled_code}')
-            else:
-                self._format_dict(data, prefix=prefix)
+            self._format_dict(data, prefix)
         elif isinstance(data, list):
             for item in data:
-                self.format(item, prefix="* ")
+                self.format(item, indent, prefix)
         else:
-            self.write(prefix, data)
-        self.level -= indent
+            self.write(current_indent + prefix, str(data))
 
-    def _format_dict(self, data: dict, prefix: str = "") -> None:
-        data = data.copy()
-        # Peel off our generic keys first
-        for key in self.generic_dict_keys:
-            value = data.pop(key, None)
-            if value:
-                self.format(value)
-        # Then format the rest
-        for key, value in sorted(data.items()):
-            if isinstance(value, str):
-                self.write(prefix, f"{key}: {value}")
+    def _format_dict(self, data: dict, prefix: str = '') -> None:
+        """Format dictionary data, handling special error keys"""
+        for key, value in data.items():
+            if key in self.generic_dict_keys:
+                self.format(value, 0, prefix)
             else:
-                self.write(prefix, f"{key}:")
-                self.format(value, indent=1)
+                new_prefix = f"{prefix}.{key}" if prefix else key
+                self.format(value, 0, new_prefix)
 
 
 def format_error_data(data: Formattable) -> str:
