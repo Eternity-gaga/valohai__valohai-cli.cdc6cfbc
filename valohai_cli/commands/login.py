@@ -86,11 +86,6 @@ def login(
     if ca_file and not verify_ssl:
         error("You cannot specify a CA file and not verify SSL connections.")
         raise Exit(1)
-
-    # Since `requests` allows `verify` to be a boolean or a string, this is all we really need to do.
-    verify_ssl = ca_file or verify_ssl
-
-    host = validate_host(host)
     if token:
         if username or password:
             error("Token is mutually exclusive with username/password")
@@ -103,8 +98,6 @@ def login(
             password=password,
             verify_ssl=verify_ssl,
         )
-
-    user_data = verify_token(host=host, token=token, verify_ssl=verify_ssl)
     settings.persistence.update(
         host=host,
         user=user_data,
