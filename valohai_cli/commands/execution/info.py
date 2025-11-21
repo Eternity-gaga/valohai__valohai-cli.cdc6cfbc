@@ -32,12 +32,6 @@ def info(counter: str) -> None:
     """
     project = get_project(require=True)
     assert project
-    execution = project.get_execution_from_counter(
-        counter=counter,
-        params={
-            "exclude": "metadata,events",
-        },
-    )
     if settings.output_format == "json":
         return print_json(execution)
 
