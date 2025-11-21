@@ -42,12 +42,6 @@ class PluginCLI(click.MultiCommand):
 
     @property
     def command_to_canonical_map(self) -> Dict[str, str]:
-        if not self._command_to_canonical_map:
-            command_map = {command: command for command in self.command_modules}
-            for alias_from, alias_to in self.aliases.items():
-                if alias_to in command_map:
-                    command_map[alias_from] = command_map.get(alias_to, alias_to)  # resolve aliases
-            self._command_to_canonical_map = command_map
         return self._command_to_canonical_map
 
     def list_commands(self, ctx: Context) -> List[str]:  # noqa: ARG002
