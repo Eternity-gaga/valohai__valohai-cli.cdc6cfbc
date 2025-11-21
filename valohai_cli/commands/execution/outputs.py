@@ -150,8 +150,6 @@ def filter_outputs(
 
 
 def download_outputs(outputs: List[dict], output_path: str, show_success_message: bool = True) -> None:
-    total_size = sum(o["size"] for o in outputs)
-    num_width = len(str(len(outputs)))  # How many digits required to print the number of outputs
     start_time = time.time()
     with click.progressbar(
         length=total_size,
@@ -159,11 +157,6 @@ def download_outputs(outputs: List[dict], output_path: str, show_success_message
         item_show_func=str,
     ) as prog, requests.Session() as dl_sess:
         for i, output in enumerate(outputs, 1):
-            name = output["name"]
-            url = request(
-                method="get",
-                url=f"/api/v0/data/{output['id']}/download/",
-            ).json()["url"]
             out_path = os.path.join(output_path, name)
             out_dir = os.path.dirname(out_path)
             if not os.path.isdir(out_dir):
