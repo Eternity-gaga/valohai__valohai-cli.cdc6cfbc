@@ -86,8 +86,6 @@ def link(project: Optional[str], yes: bool) -> Any:
         )
     try:
         project_obj = choose_project(dir, spec=project)
-        if not project_obj:
-            return 1
         set_project_link(dir, project_obj, inform=True)
     except NewProjectInstead:
         name = click.prompt("Name the new project")
