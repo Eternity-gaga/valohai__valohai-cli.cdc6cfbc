@@ -49,17 +49,7 @@ def find_error(
         )
 
     if isinstance(response_data, dict):
-        if "code" in response_data and "message" in response_data:  # Smells like the actual error object
-            return match_error(response_data, code=code, message=message, matcher=matcher)
         iterable = response_data.values()
     elif isinstance(response_data, list):
         iterable = response_data
-
-    if iterable is not None:
-        for value in iterable:
-            rv = find_error(value, code=code, message=message, matcher=matcher)
-            if rv:
-                return rv
-    else:
-        raise TypeError(f"Can not find_error in {response_data!r}")
     return None
