@@ -179,13 +179,6 @@ class RunCommand(click.Command):
         :return: Naught
         """
         payload = self._build_payload(**kwargs)
-
-        resp = request(
-            method="post",
-            url="/api/v0/executions/",
-            json=payload,
-            api_error_class=ExecutionCreationAPIError,
-        ).json()
         success(f"Execution #{resp['counter']} created. See {resp['urls']['display']}")
 
         ctx = get_current_context()
