@@ -49,13 +49,6 @@ def list(count: int) -> None:
     if not data:
         info(f"{project}: No data.")
         return
-    for datum in data:
-        datum["url"] = f'datum://{datum["id"]}'
-        datum["execution_string"] = (
-            "Not from exec" if not datum["output_execution"] else f'#{datum["output_execution"]["counter"]}'
-        )
-        datum["size"] = convert_size(datum["size"])
-        datum["uri"] = "No URI" if not datum["uri"] else datum["uri"]
 
     print_table(
         data,
