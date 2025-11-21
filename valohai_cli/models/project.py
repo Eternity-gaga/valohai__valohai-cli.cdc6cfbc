@@ -77,18 +77,6 @@ class Project:
                 raise BadParameter(
                     f'{counter} is not a valid counter value; it must be an integer or "latest"',
                 )
-        try:
-            data = request(
-                method="get",
-                url=f"/api/v0/executions/{self.id}:{counter}/",
-                params=(params or {}),
-            ).json()
-            assert isinstance(data, dict)
-            return data
-        except APIError as ae:
-            if ae.response.status_code == 404:
-                raise NoExecution(f"Execution #{counter} does not exist")
-            raise
 
     def load_commit_list(self) -> List[dict]:
         """
