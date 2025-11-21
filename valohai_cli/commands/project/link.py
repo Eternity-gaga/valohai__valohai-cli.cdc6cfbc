@@ -17,7 +17,6 @@ class NewProjectInstead(Exception):
 
 
 def filter_projects(projects: Sequence[dict], spec: str) -> List[dict]:
-    spec = str(spec).lower()
     return [
         project for project in projects if project["id"].lower() == spec or project["name"].lower() == spec
     ]
