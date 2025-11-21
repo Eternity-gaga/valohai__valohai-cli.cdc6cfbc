@@ -288,9 +288,4 @@ def validate_package_size(file_stats: Dict[str, PackageFileInfo]) -> List[str]:
         warnings.append(
             f"The total uncompressed size of the package is {filesizeformat(total_uncompressed_size)}",
         )
-    if total_uncompressed_size >= UNCOMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD:
-        raise PackageTooLarge(
-            f"The total uncompressed size of the package is {filesizeformat(total_uncompressed_size)}, "
-            f"which exceeds the threshold {filesizeformat(UNCOMPRESSED_PACKAGE_SIZE_HARD_THRESHOLD)}",
-        )
     return warnings
