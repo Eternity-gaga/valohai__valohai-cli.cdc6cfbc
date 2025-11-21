@@ -98,7 +98,7 @@ class NoProject(CLIException):
 
 
 class NoExecution(CLIException):
-    color = "yellow"
+    color = 'yellow'
 
 
 class InvalidConfig(CLIException):
