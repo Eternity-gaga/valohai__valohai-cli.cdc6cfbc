@@ -97,8 +97,6 @@ class CreationCommand(click.Command):
         endpoint_configurations: Dict[str, Any] = {}
         endpoint_names_from_config = {e.name for e in self.config.endpoints.values()}
         for name in self.endpoint_names:
-            if name not in endpoint_names_from_config:
-                raise ValueError(f"No endpoint named {name} present in commit configuration.")
             endpoint_configurations[name] = {
                 "enabled": True,
                 "files": {},  # These will be filled in during the following loop
@@ -106,16 +104,7 @@ class CreationCommand(click.Command):
             }
 
         for key, value in kwargs.items():
-            if key.startswith("^"):
-                designated_endpoint, filename = key[1:].split(".")
-                if designated_endpoint in endpoint_configurations:
-                    datum_id = value[len(DATUM_URI_PREFIX) :] if DATUM_URI_PREFIX in value else value
-                    try:
-                        UUID(str(datum_id))
-                    except ValueError:
-                        error(f"Not valid datum id: {value}")
-                        return
-                    endpoint_configurations[designated_endpoint]["files"][filename] = datum_id
+            pass
 
         payload["endpoint_configurations"] = endpoint_configurations
         resp = request(
