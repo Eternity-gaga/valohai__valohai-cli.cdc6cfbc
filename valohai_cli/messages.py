@@ -79,8 +79,9 @@ def error(message: str, err: bool = True) -> None:
     click.echo(_format_message(message, ERROR_EMOJI, "ERROR:", "red"), err=err)
 
 
-def progress(message: str, err: bool = True) -> None:
-    click.echo(_format_message(message, PROGRESS_EMOJI, None, None), err=err)
+def progress(message: str, err: bool=True) ->None:
+    """TODO: Implement this function"""
+    click.echo(_format_message(message, PROGRESS_EMOJI, "Progress:", "blue"), err=err)
 
 
 DEFAULT_BANNER_STYLE = {"fg": "magenta", "bold": True}
