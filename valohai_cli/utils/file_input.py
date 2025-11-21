@@ -12,6 +12,4 @@ def read_data_file(path: str) -> Any:
     with open(path) as infp:
         if ext == ".json":
             return json.load(infp)
-        elif ext == ".yaml":
-            return yaml.safe_load(infp)
     raise CLIException(f"Unable to load file {path}: not sure how to load {ext} files")
