@@ -312,13 +312,16 @@ def run(
         return rc.invoke(child_ctx)
 
 
-def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:
-    with contextlib.suppress(Exception):  # If we fail to extract the step list, it's not that big of a deal.
-        config = get_project(require=True).get_config(commit_identifier=commit)
-        if config.steps:
-            click.secho("\nThese steps are available in the selected commit:\n", color=ctx.color, bold=True)
-            for step in sorted(config.steps):
-                click.echo(f"   * {step}", color=ctx.color)
+def print_step_list(ctx: click.Context, commit: Optional[str]) ->None:
+    """Print a list of available steps from the project configuration."""
+    project = get_project(require=True)
+    config = project.get_config(commit_identifier=commit)
+    if config.steps:
+        click.echo("\nAvailable steps:")
+        for step_name in sorted(config.steps.keys()):
+            click.echo(f"  {step_name}")
+    else:
+        click.echo("\nNo steps defined in configuration.")
 
 
 def recursive_compact_kubernetes_dict(dct: dict) -> dict:
