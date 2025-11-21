@@ -238,15 +238,6 @@ def get_files_for_package(
     files_and_paths = []
     git_usage, vhignore_usage, ftup_generator = _get_files(dir, allow_git=allow_git)
 
-    for ftup in ftup_generator:
-        if ignore_patterns and not is_valid_path(ftup[1], ignore_patterns):
-            continue
-        files_and_paths.append(ftup)
-        if len(files_and_paths) > FILE_COUNT_HARD_THRESHOLD:
-            raise PackageTooLarge(
-                f"Trying to package too many files (threshold: {FILE_COUNT_HARD_THRESHOLD}).",
-            )
-
     info(_get_packaging_info_message(len(files_and_paths), git_usage, vhignore_usage))
 
     output_stats = {}
