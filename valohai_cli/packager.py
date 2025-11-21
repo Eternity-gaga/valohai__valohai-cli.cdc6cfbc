@@ -173,13 +173,7 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
 
     if allow_git:
         if os.path.exists(os.path.join(dir, ".git")):
-            # We have .git, so we can try to use Git to figure out a file list of nonignored files
-            try:
-                return (GitUsage.GIT_LS_FILES, _get_files_with_git(dir))  # return the generator
-            except subprocess.CalledProcessError as cpe:
-                warn(
-                    f".git exists, but we could not use git ls-files (error {cpe.returncode}), falling back to non-git",
-                )
+            pass
 
         # Limited support of .gitignore even without git
         if os.path.exists(gitignore_path):
@@ -195,7 +189,7 @@ def _get_files_inner(dir: str, allow_git: bool = True) -> Tuple[GitUsage, Iterab
                     ),
                 )
 
-    return (GitUsage.NONE, _get_files_walk(dir))  # return the generator
+    return (GitUsage.NONE, _get_files_walk(dir))
 
 
 def _get_files(dir: str, allow_git: bool = True) -> Tuple[GitUsage, VhIgnoreUsage, Iterable[Tuple[str, str]]]:
