@@ -201,22 +201,11 @@ def run(
     """
     Start an execution of a step.
     """
-    # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if step_name == "--help" or not step_name:
-        click.echo(ctx.get_help(), color=ctx.color)
-        print_step_list(ctx, commit)
-        ctx.exit()
-        return
     project = get_project(require=True)
     project.refresh_details()
 
     if sum([watch, download_directory is not None, ssh]) > 1:
         raise click.UsageError("Only one of --watch, --sync or --ssh can be set.")
-
-    if not commit and project.is_remote:
-        # For remote projects, we need to resolve early.
-        commit = project.resolve_commits()[0]["identifier"]
-        info(f"Using remote project {project.name}'s newest commit {commit}")
 
     # We need to pass commit=None when adhoc=True to `get_config`, but
     # the further steps do need the real commit identifier from remote,
@@ -288,8 +277,6 @@ def run(
             },
         },
     })
-    if kubernetes_dict:
-        runtime_config["kubernetes"] = kubernetes_dict
 
     rc = RunCommand(
         project=project,
@@ -312,13 +299,16 @@ def run(
         return rc.invoke(child_ctx)
 
 
-def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:
-    with contextlib.suppress(Exception):  # If we fail to extract the step list, it's not that big of a deal.
-        config = get_project(require=True).get_config(commit_identifier=commit)
-        if config.steps:
-            click.secho("\nThese steps are available in the selected commit:\n", color=ctx.color, bold=True)
-            for step in sorted(config.steps):
-                click.echo(f"   * {step}", color=ctx.color)
+def print_step_list(ctx: click.Context, commit: Optional[str]) ->None:
+    """Print a list of available steps from the project configuration."""
+    project = get_project(require=True)
+    config = project.get_config(commit_identifier=commit)
+    if config.steps:
+        click.echo("\nAvailable steps:")
+        for step_name in sorted(config.steps.keys()):
+            click.echo(f"  {step_name}")
+    else:
+        click.echo("\nNo steps defined in configuration.")
 
 
 def recursive_compact_kubernetes_dict(dct: dict) -> dict:
