@@ -109,11 +109,6 @@ def watch(
     filter_download: Optional[str],
     download_directory: Optional[str],
 ) -> None:
-    if download_directory:
-        info(f"Downloading to: {download_directory}\nWaiting for new outputs...")
-    else:
-        warn("Target folder is not set. Use --download to set it.")
-        return
 
     project = get_project(require=True)
     execution = project.get_execution_from_counter(
