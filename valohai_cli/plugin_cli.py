@@ -20,18 +20,27 @@ class PluginCLI(click.MultiCommand):
         "start": "run",
     }
 
-    def __init__(self, **kwargs: Any) -> None:
-        self._commands_module = kwargs.pop("commands_module")
-        self._command_modules: List[str] = []
-        self._command_to_canonical_map: Dict[str, str] = {}
-        self.aliases = dict(self.aliases, **kwargs.get("aliases", {}))  # instance level copy
-        super().__init__(**kwargs)
-
     @property
     def commands_module(self) -> ModuleType:
         if isinstance(self._commands_module, str):
             self._commands_module = import_module(self._commands_module)
         return self._commands_module  # type: ignore
+
+    def _try_suffix_match(self, ctx: Context, name: str) -> Optional[Command]:
+        # Try word suffix matching if possible.
+        # That is, if the user attempts `vh link` but we know about `vh proj link`, do that.
+        command_map: Dict[str, Command] = {
+            " ".join(trail): cmd for (trail, cmd) in self._get_all_commands(ctx)
+        }
+        s_matches = [key for key in command_map if " " in key and key.endswith(f" {name}")]
+        if len(s_matches) == 1:
+            match = s_matches[0]
+            click.echo(
+                f"(Resolved {click.style(name, bold=True)} to {click.style(match, bold=True)}.)",
+                err=True,
+            )
+            return command_map[match]
+        return None
 
     @property
     def command_modules(self) -> List[str]:
@@ -40,18 +49,14 @@ class PluginCLI(click.MultiCommand):
             self._command_modules = sorted(c[1] for c in pkgutil.iter_modules(mod_path))
         return self._command_modules
 
-    @property
-    def command_to_canonical_map(self) -> Dict[str, str]:
-        if not self._command_to_canonical_map:
-            command_map = {command: command for command in self.command_modules}
-            for alias_from, alias_to in self.aliases.items():
-                if alias_to in command_map:
-                    command_map[alias_from] = command_map.get(alias_to, alias_to)  # resolve aliases
-            self._command_to_canonical_map = command_map
-        return self._command_to_canonical_map
+    def _get_all_commands(self, ctx: Context) -> Iterable[Tuple[Tuple[str, ...], Command]]:
+        yield from walk_commands(ctx, self)
 
-    def list_commands(self, ctx: Context) -> List[str]:  # noqa: ARG002
-        return self.command_modules
+    def _get_command(self, name: str) -> Command:
+        module = import_module(f"{self.commands_module.__name__}.{name}")
+        obj = getattr(module, name)
+        assert isinstance(obj, Command)
+        return obj
 
     def get_command(self, ctx: Context, name: str) -> Optional[Union[Command, "PluginCLI"]]:
         # Dashes aren't valid in Python identifiers, so let's just replace them here.
@@ -77,21 +82,15 @@ class PluginCLI(click.MultiCommand):
             ctx.fail(f'"{name}" matches {join_with_style(sorted(matches), bold=True)}; be more specific?')
         return None
 
-    def _try_suffix_match(self, ctx: Context, name: str) -> Optional[Command]:
-        # Try word suffix matching if possible.
-        # That is, if the user attempts `vh link` but we know about `vh proj link`, do that.
-        command_map: Dict[str, Command] = {
-            " ".join(trail): cmd for (trail, cmd) in self._get_all_commands(ctx)
-        }
-        s_matches = [key for key in command_map if " " in key and key.endswith(f" {name}")]
-        if len(s_matches) == 1:
-            match = s_matches[0]
-            click.echo(
-                f"(Resolved {click.style(name, bold=True)} to {click.style(match, bold=True)}.)",
-                err=True,
-            )
-            return command_map[match]
-        return None
+    @property
+    def command_to_canonical_map(self) -> Dict[str, str]:
+        if not self._command_to_canonical_map:
+            command_map = {command: command for command in self.command_modules}
+            for alias_from, alias_to in self.aliases.items():
+                if alias_to in command_map:
+                    command_map[alias_from] = command_map.get(alias_to, alias_to)  # resolve aliases
+            self._command_to_canonical_map = command_map
+        return self._command_to_canonical_map
 
     def resolve_command(
         self,
@@ -105,14 +104,15 @@ class PluginCLI(click.MultiCommand):
             rest_args,
         )
 
-    def _get_command(self, name: str) -> Command:
-        module = import_module(f"{self.commands_module.__name__}.{name}")
-        obj = getattr(module, name)
-        assert isinstance(obj, Command)
-        return obj
+    def __init__(self, **kwargs: Any) -> None:
+        self._commands_module = kwargs.pop("commands_module")
+        self._command_modules: List[str] = []
+        self._command_to_canonical_map: Dict[str, str] = {}
+        self.aliases = dict(self.aliases, **kwargs.get("aliases", {}))  # instance level copy
+        super().__init__(**kwargs)
 
-    def _get_all_commands(self, ctx: Context) -> Iterable[Tuple[Tuple[str, ...], Command]]:
-        yield from walk_commands(ctx, self)
+    def list_commands(self, ctx: Context) -> List[str]:  # noqa: ARG002
+        return self.command_modules
 
 
 def walk_commands(
