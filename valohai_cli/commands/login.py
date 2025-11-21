@@ -117,10 +117,28 @@ def login(
         warn("SSL verification is off. This may leave you vulnerable to man-in-the-middle attacks.")
 
 
-def verify_token(*, host: str, token: str, verify_ssl: Union[bool, str] = True) -> dict:
-    click.echo(f"Verifying API token on {host}...")
-    with APISession(host, token, verify_ssl=verify_ssl) as sess:
-        return sess.get("/api/v0/users/me/").json()
+def verify_token(*, host: str, token: str, verify_ssl: Union[bool, str]=True
+    ) ->dict:
+    """Verify the validity of a token with the Valohai API and return user data.
+    
+    Args:
+        host: The Valohai host to verify against
+        token: The token to verify
+        verify_ssl: Whether to verify SSL certificates (can be path to CA bundle)
+    
+    Returns:
+        dict: The user data associated with the token
+    
+    Raises:
+        APIError: If the token is invalid or verification fails
+    """
+    with APISession(host, verify_ssl=verify_ssl) as sess:
+        sess.token = token
+        try:
+            response = sess.get("/api/v0/me/")
+            return response.json()
+        except APIError as ae:
+            raise APIError(f"Token verification failed: {ae}") from ae
 
 
 def do_user_pass_login(
