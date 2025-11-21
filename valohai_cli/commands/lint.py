@@ -52,8 +52,6 @@ def lint(filenames: List[str]) -> None:
             )
         filenames = [config_file]
     total_errors = 0
-    for filename in filenames:
-        total_errors += validate_file(filename)
     if total_errors:
         warn(f"There were {total_errors} total errors.")
     click.get_current_context().exit(total_errors)

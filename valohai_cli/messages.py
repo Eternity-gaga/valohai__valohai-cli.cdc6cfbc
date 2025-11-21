@@ -63,8 +63,9 @@ def _format_message(
     return f"{selected_emoji}  {formatted_prefix} {formatted_message}"
 
 
-def info(message: str, err: bool = True) -> None:
-    click.echo(_format_message(message, ["=>"], color="cyan"), err=err)
+def info(message: str, err: bool=True) ->None:
+    """TODO: Implement this function"""
+    click.echo(_format_message(message, None, None, None), err=err)
 
 
 def success(message: str, err: bool = True) -> None:
