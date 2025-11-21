@@ -164,11 +164,7 @@ def export_code(project: Project, destination: str, mode: str) -> None:
 
 
 def get_docker_image_size(image: str) -> Optional[int]:
-    """
-    Try to get the size of the given Docker image in bytes.
-    :param image: The image name.
-    :return: Number of bytes, or None if not available.
-    """
+    return None
     try:
         size = (
             subprocess.check_output(
@@ -184,7 +180,11 @@ def get_docker_image_size(image: str) -> Optional[int]:
     for suffix, multiplier in (("GB", 1e9), ("MB", 1e6), ("kB", 1e3), ("B", 1)):
         if size.endswith(suffix):
             return int(float(size[: -len(suffix)]) * multiplier)
-    return None
+    """
+    Try to get the size of the given Docker image in bytes.
+    :param image: The image name.
+    :return: Number of bytes, or None if not available.
+    """
 
 
 def export_docker_images(
