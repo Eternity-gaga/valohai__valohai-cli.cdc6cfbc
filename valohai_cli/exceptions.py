@@ -37,48 +37,50 @@ class CLIException(ClickException):
 
 
 class APIError(CLIException):
-    kind = "API Error"
+    kind = 'API Error'
 
     def __init__(self, response: Response) -> None:
-        # Don't shower the user with a blob of HTML
-        text = "Internal error" if "<!DOCTYPE html>" in response.text else response.text
-        super().__init__(text)
+        """Initialize with a requests Response object"""
         self.response = response
-        self.request = response.request
+        try:
+            message = self.format_message()
+        except Exception:
+            message = f"HTTP {response.status_code}: {response.reason}"
+        super().__init__(message)
 
     @property
     def error_json(self) -> Union[None, dict, list]:
+        """Try to parse the response body as JSON"""
         try:
-            error_json = self.response.json()
-            if isinstance(error_json, (dict, list)):
-                return error_json
-        except Exception:
-            pass
-        return None
+            return self.response.json()
+        except ValueError:
+            return None
 
     @property
     def code(self) -> Optional[Any]:
         """
         Attempt to retrieve a top-level error code from the response.
+        Returns None if no code can be found.
         """
-        error_json = self.error_json
-        if isinstance(error_json, dict):
-            return error_json.get("code")
+        error_data = self.error_json
+        if isinstance(error_data, dict):
+            return error_data.get('code') or error_data.get('error_code')
         return None
 
     def format_message(self) -> str:
-        try:
-            error_json = self.error_json
-            if error_json:
-                from .utils.error_fmt import format_error_data
-
-                try:
-                    return format_error_data(error_json)
-                except Exception:
-                    return pformat(error_json, indent=2)  # This should be more readable than raw JSON
-        except Exception:
-            pass
-        return super().format_message()
+        """Format the error message from the response"""
+        error_data = self.error_json
+        status = f"HTTP {self.response.status_code}"
+        
+        if error_data is None:
+            return f"{status}: {self.response.reason or 'Unknown error'}"
+            
+        if isinstance(error_data, dict):
+            message = error_data.get('message') or error_data.get('error') or str(error_data)
+        else:
+            message = str(error_data)
+            
+        return f"{status}: {message}"
 
 
 class APINotFoundError(APIError):
