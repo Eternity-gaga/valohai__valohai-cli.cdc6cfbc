@@ -135,22 +135,23 @@ def sanitize_option_name(name: str) -> str:
 
 # Once mypy supports using TypeVars in default arguments, we can make a more specific type for coerce.
 # Mypy issue: https://github.com/python/mypy/issues/3737
-def parse_environment_variable_strings(
-    envvar_strings: Iterable[str],
-    *,
-    coerce: Callable[[str], Any] = str,
-) -> Dict[str, Any]:
+def parse_environment_variable_strings(envvar_strings: Iterable[str], *,
+    coerce: Callable[[str], Any]=str) ->Dict[str, Any]:
     """
     Parse a list of environment variable strings into a dict.
     """
-    environment_variables = {}
-    for envstr in envvar_strings:
-        key, _, value = envstr.partition("=")
-        key = key.strip()
-        if not key:
+    result = {}
+    for env_str in envvar_strings:
+        if not env_str:
             continue
-        environment_variables[key] = coerce(value.strip())
-    return environment_variables
+        parts = env_str.split('=', 1)
+        key = parts[0]
+        if len(parts) > 1:
+            value = coerce(parts[1])
+        else:
+            value = coerce('')
+        result[key] = value
+    return result
 
 
 def compact_dict(dct: dict) -> dict:
