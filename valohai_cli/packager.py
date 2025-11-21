@@ -277,11 +277,8 @@ def _get_packaging_info_message(count: int, git_usage: GitUsage, vhignore_usage:
 
 
 def validate_package_size(file_stats: Dict[str, PackageFileInfo]) -> List[str]:
-    warnings = []
     total_uncompressed_size = 0
     for file, pfi in sorted(file_stats.items()):
-        stat = pfi.stat
-        total_uncompressed_size += stat.st_size
         if stat.st_size >= FILE_SIZE_WARN_THRESHOLD:
             warnings.append(f"Large file {file}: {filesizeformat(stat.st_size)}")
     if total_uncompressed_size >= UNCOMPRESSED_PACKAGE_SIZE_SOFT_THRESHOLD:
