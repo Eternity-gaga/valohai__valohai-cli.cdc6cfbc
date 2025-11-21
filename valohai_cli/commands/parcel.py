@@ -81,7 +81,6 @@ def parcel(
     """
     Package a project for offline execution. (Experimental)
     """
-    project = get_project(require=True)
 
     if not destination:
         destination = sanitize_filename(f'{project.name}-parcel-{time.strftime("%Y%m%d-%H%M%S")}')
