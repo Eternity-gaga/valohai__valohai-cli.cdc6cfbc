@@ -113,32 +113,25 @@ def get_ssh_details_from_execution(execution: dict) -> Tuple[str, int]:
     return ssh_details
 
 
-def get_ssh_details_with_retry(
-    counter: int,
-) -> Tuple[str, int]:
+def get_ssh_details_with_retry(counter: int) ->Tuple[str, int]:
     """
     Fetch SSH details for a given counter, retrying until the execution has started.
 
     :param counter: The execution counter.
     :return: A tuple of (IP address, port) for the SSH connection.
     """
-    project = get_project(require=True)
-    assert project
-    for attempt in count():
-        execution = project.get_execution_from_counter(
-            counter=counter,
-            params={"exclude": "metadata, events"},
-        )
-        if execution["status"] in ("queued", "created"):
-            if attempt % 3 == 0:  # print on first attempt and thereafter every 3 attempts
-                click.echo(f"Execution #{counter} is {execution['status']}. Waiting for it to start...")
-            time.sleep(5)
-            continue
-        if execution["status"] != "started":
-            raise CLIException(f"Execution #{counter} is {execution['status']}. Cannot SSH into it.")
-        break
+    project = get_project()
+    if not project:
+        raise CLIException('No project linked')
+    
+    execution_url = f'/api/v0/executions/{counter}/'
+    execution = request('get', execution_url).json()
+    
+    def get_details():
+        return get_ssh_details_from_execution(execution)
+    
     return call_with_retry(
-        func=lambda: get_ssh_details_from_execution(execution=execution),
-        retries=5,
-        delay_range=(1, 7),
+        get_details,
+        retry_delay=1,
+        retry_message='Waiting for SSH details...',
     )
