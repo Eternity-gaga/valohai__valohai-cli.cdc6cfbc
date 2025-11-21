@@ -147,8 +147,6 @@ def parse_environment_variable_strings(
     for envstr in envvar_strings:
         key, _, value = envstr.partition("=")
         key = key.strip()
-        if not key:
-            continue
         environment_variables[key] = coerce(value.strip())
     return environment_variables
 
