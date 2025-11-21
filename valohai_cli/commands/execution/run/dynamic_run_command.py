@@ -45,6 +45,31 @@ class RunCommand(click.Command):
         "flag": click.BOOL,
     }
 
+    def _optional_item(self, attribute_name: str) -> dict:
+        value = getattr(self, attribute_name, None)
+        if value in ("", None):  # An explicit zero should be included
+            return {}
+        return {attribute_name: value}
+
+    @staticmethod
+    def convert_input_to_option(input: Input) -> Option:
+        """
+        Convert an Input into a click Option.
+        """
+        assert isinstance(input, Input)
+
+        option = click.Option(
+            param_decls=list(generate_sanitized_options(input.name)),
+            required=(input.default is None and not input.optional),
+            default=listify(input.default),
+            metavar="URL",
+            multiple=True,
+            help=f'Input "{humanize_identifier(input.name)}"',
+        )
+        option.name = f"^{input.name}"  # Caretize so we can pick these out of kwargs easily
+        option.help_group = "Input Options"  # type: ignore[attr-defined]
+        return option
+
     def __init__(
         self,
         project: Project,
@@ -150,24 +175,67 @@ class RunCommand(click.Command):
         option.help_group = "Parameter Options"  # type: ignore[attr-defined]
         return option
 
-    @staticmethod
-    def convert_input_to_option(input: Input) -> Option:
-        """
-        Convert an Input into a click Option.
-        """
-        assert isinstance(input, Input)
+    def _build_payload(self, **kwargs: Any) -> dict:
+        _options, parameters, inputs = self._sift_kwargs(kwargs)
 
-        option = click.Option(
-            param_decls=list(generate_sanitized_options(input.name)),
-            required=(input.default is None and not input.optional),
-            default=listify(input.default),
-            metavar="URL",
-            multiple=True,
-            help=f'Input "{humanize_identifier(input.name)}"',
-        )
-        option.name = f"^{input.name}"  # Caretize so we can pick these out of kwargs easily
-        option.help_group = "Input Options"  # type: ignore[attr-defined]
-        return option
+        payload = {
+            "commit": self.commit,
+            "inputs": inputs,
+            "parameters": parameters,
+            "project": self.project.id,
+            "step": self.step.name,
+        }
+        payload.update(self._optional_item("environment"))
+        payload.update(self._optional_item("image"))
+        payload.update(self._optional_item("title"))
+        payload.update(self._optional_item("environment_variables"))
+        payload.update(self._optional_item("tags"))
+        payload.update(self._optional_item("runtime_config"))
+        payload.update(self._optional_item("runtime_config_preset"))
+        payload.update(self._optional_item("priority"))
+
+        return payload
+
+    def make_parser(self, ctx: Context) -> FriendlyOptionParser:
+        parser: FriendlyOptionParser = super().make_parser(ctx)  # type: ignore[assignment]
+        # This is somewhat naughty, but allows us to easily hook into here.
+        # Besides, FriendlyOptionParser does inherit from OptionParser anyway,
+        # and just overrides that one piece of behavior...
+        parser.__class__ = FriendlyOptionParser
+        return parser
+
+    def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
+        if parameter_file:
+            parameter_file_data = read_data_file(parameter_file)
+            if not isinstance(parameter_file_data, dict):
+                raise CLIException("Parameter file could not be parsed as a dictionary")
+
+            for name, parameter in self.step.parameters.items():
+                # See if we can match the name or the sanitized name to an option
+                for key in (name, sanitize_option_name(name)):
+                    if key not in parameter_file_data:
+                        continue
+                    value = parameter_file_data.pop(key)
+                    type = self.parameter_type_map.get(parameter.type, click.STRING)
+                    value = type.convert(value, param=None, ctx=None)
+                    parameters[name] = value
+
+            if parameter_file_data:  # Not everything was popped off
+                unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
+                warn(f"Parameters ignored in parameter file: {unparsed_parameter_names}")
+
+        missing_required_parameters = set()
+        for name, parameter in self.step.parameters.items():
+            if name in parameters:
+                # Clean out default-less flag parameters whose value would be None
+                if parameter.type == "flag" and parameters[name] is None:
+                    del parameters[name]
+            else:
+                required = parameter.default is None and not parameter.optional
+                if required:
+                    missing_required_parameters.add(name)
+        if missing_required_parameters:
+            raise CLIException(f"Required parameters missing: {missing_required_parameters}")
 
     def execute(self, **kwargs: Any) -> None:
         """
@@ -218,33 +286,6 @@ class RunCommand(click.Command):
 
             ctx.invoke(watch, counter=resp["counter"])
 
-    def _build_payload(self, **kwargs: Any) -> dict:
-        _options, parameters, inputs = self._sift_kwargs(kwargs)
-
-        payload = {
-            "commit": self.commit,
-            "inputs": inputs,
-            "parameters": parameters,
-            "project": self.project.id,
-            "step": self.step.name,
-        }
-        payload.update(self._optional_item("environment"))
-        payload.update(self._optional_item("image"))
-        payload.update(self._optional_item("title"))
-        payload.update(self._optional_item("environment_variables"))
-        payload.update(self._optional_item("tags"))
-        payload.update(self._optional_item("runtime_config"))
-        payload.update(self._optional_item("runtime_config_preset"))
-        payload.update(self._optional_item("priority"))
-
-        return payload
-
-    def _optional_item(self, attribute_name: str) -> dict:
-        value = getattr(self, attribute_name, None)
-        if value in ("", None):  # An explicit zero should be included
-            return {}
-        return {attribute_name: value}
-
     def _sift_kwargs(self, kwargs: Dict[str, str]) -> Tuple[dict, dict, dict]:
         # Sift kwargs into params, options, and inputs
         options = {}
@@ -259,44 +300,3 @@ class RunCommand(click.Command):
                 options[key] = value
         self._process_parameters(params, parameter_file=options.get("parameter_file"))
         return options, params, inputs
-
-    def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
-        if parameter_file:
-            parameter_file_data = read_data_file(parameter_file)
-            if not isinstance(parameter_file_data, dict):
-                raise CLIException("Parameter file could not be parsed as a dictionary")
-
-            for name, parameter in self.step.parameters.items():
-                # See if we can match the name or the sanitized name to an option
-                for key in (name, sanitize_option_name(name)):
-                    if key not in parameter_file_data:
-                        continue
-                    value = parameter_file_data.pop(key)
-                    type = self.parameter_type_map.get(parameter.type, click.STRING)
-                    value = type.convert(value, param=None, ctx=None)
-                    parameters[name] = value
-
-            if parameter_file_data:  # Not everything was popped off
-                unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
-                warn(f"Parameters ignored in parameter file: {unparsed_parameter_names}")
-
-        missing_required_parameters = set()
-        for name, parameter in self.step.parameters.items():
-            if name in parameters:
-                # Clean out default-less flag parameters whose value would be None
-                if parameter.type == "flag" and parameters[name] is None:
-                    del parameters[name]
-            else:
-                required = parameter.default is None and not parameter.optional
-                if required:
-                    missing_required_parameters.add(name)
-        if missing_required_parameters:
-            raise CLIException(f"Required parameters missing: {missing_required_parameters}")
-
-    def make_parser(self, ctx: Context) -> FriendlyOptionParser:
-        parser: FriendlyOptionParser = super().make_parser(ctx)  # type: ignore[assignment]
-        # This is somewhat naughty, but allows us to easily hook into here.
-        # Besides, FriendlyOptionParser does inherit from OptionParser anyway,
-        # and just overrides that one piece of behavior...
-        parser.__class__ = FriendlyOptionParser
-        return parser
