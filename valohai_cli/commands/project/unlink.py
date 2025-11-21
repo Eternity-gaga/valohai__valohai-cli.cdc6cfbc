@@ -14,7 +14,6 @@ def unlink(yes: bool) -> None:
     Unlink a linked Valohai project.
     """
     dir = get_project_directory()
-    project = get_project()
     if not project:
         warn(f"{dir} or its parents do not seem linked to a project.")
         return
