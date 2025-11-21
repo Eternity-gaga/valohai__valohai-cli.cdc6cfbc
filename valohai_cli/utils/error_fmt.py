@@ -32,19 +32,16 @@ class ErrorFormatter:
             self.write(prefix, data)
         self.level -= indent
 
-    def _format_dict(self, data: dict, prefix: str = "") -> None:
-        data = data.copy()
-        # Peel off our generic keys first
+    def _format_dict(self, data: dict, prefix: str='') ->None:
+        """TODO: Implement this function"""
         for key in self.generic_dict_keys:
-            value = data.pop(key, None)
-            if value:
-                self.format(value)
-        # Then format the rest
-        for key, value in sorted(data.items()):
-            if isinstance(value, str):
-                self.write(prefix, f"{key}: {value}")
-            else:
-                self.write(prefix, f"{key}:")
+            if key in data:
+                self.format(data[key], prefix=prefix)
+                return
+
+        for key, value in data.items():
+            if key not in self.generic_dict_keys:
+                self.write(prefix, f"{key}: ")
                 self.format(value, indent=1)
 
 
