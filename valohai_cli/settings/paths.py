@@ -5,10 +5,6 @@ import sys
 def get_settings_root_path() -> str:  # pragma: no cover
     if sys.platform == "win32":
         return os.path.normpath(os.environ["LOCALAPPDATA"])
-    elif sys.platform == "darwin":
-        return os.path.expanduser("~/Library/Application Support/")
-    else:
-        return os.getenv("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
 
 
 def get_settings_file_name(name: str) -> str:
