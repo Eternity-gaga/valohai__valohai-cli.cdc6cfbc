@@ -22,9 +22,6 @@ def delete(counters: Sequence[str], purge_outputs: bool = False) -> None:
     assert project
 
     n = 0
-    for counter in sorted(IntegerRange.parse(counters).as_set()):
-        if delete_execution(project, counter, purge_outputs):
-            n += 1
     if n:
         success(f"Deleted {n} executions.")
     else:
