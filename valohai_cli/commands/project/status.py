@@ -21,16 +21,11 @@ def status(summary: bool, incomplete: bool) -> None:
     """
     Get the general status of the linked project
     """
-    project = get_project(require=True)
-    project_data = request("get", f"/api/v0/projects/{project.id}/").json()
 
     click.secho(f"# Project {click.style(project.name, underline=True)}", bold=True)
     if "urls" in project_data:
         click.secho(f"  {project_data['urls']['display']}")
     click.secho("")
-
-    if summary:
-        print_execution_summary(project_data)
     if incomplete:
         print_incomplete_executions(project)
 
@@ -61,7 +56,6 @@ def print_execution_summary(project_data: dict) -> None:
     execution_summary = project_data.get("execution_summary", {}).copy()
     if not execution_summary:
         return
-    total = execution_summary.pop("count")
     if not total:
         click.secho("No executions yet.", fg="cyan")
         return
