@@ -28,55 +28,35 @@ Happy (machine) learning!
 
 
 @click.command()
-def init() -> None:
+def init() ->None:
     """
     Interactively initialize a Valohai project.
     """
-    current_project = get_project()
-    if current_project:
-        error(
-            f"The directory {current_project.directory} is already linked to {current_project.name}. "
-            f"Please unlink the directory first.",
-        )
-        sys.exit(1)
-
-    click.secho("Hello! This wizard will help you start a Valohai compatible project.", fg="green", bold=True)
-    directory = get_project_directory()
-    if not click.confirm(
-        f"First, let's make sure {click.style(directory, bold=True)} is the root directory of your project. "
-        f"Is that correct?",
-    ):  # pragma: no cover
-        click.echo("Alright! Please change to the root directory of your project and try again.")
-        return
-
-    valohai_yaml_path = os.path.join(directory, "valohai.yaml")
-
-    if not os.path.isfile(valohai_yaml_path):
-        click.echo("Looks like you don't have a Valohai.yaml file. Let's create one!")
-        yaml_wizard(directory)
-    else:
-        click.echo("There is a Valohai.yaml file in this directory, so let's skip the creation wizard.")
-
     try:
         get_host_and_token()
-    except NotLoggedIn:  # pragma: no cover
-        error("Please log in with `vh login` before continuing.")
-        sys.exit(3)
+    except NotLoggedIn:
+        error('You need to be logged in to initialize a project. Use `vh login` first.')
+        sys.exit(1)
 
-    project = link_or_create_prompt(directory)
-
-    if not project:
-        # If we didn't link or create a project, don't show the "all good to go" text.
+    cwd = os.getcwd()
+    project = get_project(cwd)
+    if project:
+        click.echo(f'This directory is already linked to project: {project.name}')
+        if click.confirm('Would you like to create a new valohai.yaml anyway?', default=False):
+            yaml_wizard(cwd)
         return
 
-    width = min(70, shutil.get_terminal_size()[0])
-    click.secho("*" * width, fg="green", bold=True)
-    click.echo(
-        DONE_TEXT.strip().format(
-            command=click.style("vh exec run --adhoc --watch execute", bold=True),
-        ),
-    )
-    click.secho("*" * width, fg="green", bold=True)
+    project = link_or_create_prompt(cwd)
+    if not project:
+        return
+
+    yaml_path = os.path.join(cwd, 'valohai.yaml')
+    if os.path.exists(yaml_path):
+        if not click.confirm('A valohai.yaml already exists. Would you like to overwrite it?', default=False):
+            return
+
+    yaml_wizard(cwd)
+    click.echo(DONE_TEXT.format(command='vh exec run'))
 
 
 def link_or_create_prompt(cwd: str) -> Optional[Project]:
