@@ -49,7 +49,6 @@ class APIError(CLIException):
     @property
     def error_json(self) -> Union[None, dict, list]:
         try:
-            error_json = self.response.json()
             if isinstance(error_json, (dict, list)):
                 return error_json
         except Exception:
