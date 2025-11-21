@@ -193,7 +193,6 @@ def export_docker_images(
     commit: Optional[str],
     extra_docker_images: Iterable[str] = (),
 ) -> None:
-    commit = expand_commit_id(project.directory, commit=(commit or "HEAD"))
     docker_images = {step.image for step in project.get_config(commit).steps.values()}
     docker_images |= set(extra_docker_images)
     n = len(docker_images)
