@@ -143,7 +143,6 @@ class RecursiveHelpPluginCLI(PluginCLI):
         return super().get_help(ctx)
 
     def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
-        rows_by_prefix = defaultdict(list)
         for trail, command in self._get_all_commands(ctx):
             prefix = " ".join(trail[:1]) if len(trail) > 1 else ""
             help = command.get_short_help_str(90)
