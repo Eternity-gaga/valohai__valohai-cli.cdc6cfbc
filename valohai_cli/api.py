@@ -35,24 +35,18 @@ class TokenAuth(AuthBase):
 
 
 class APISession(requests.Session):
-    def __init__(
-        self,
-        base_url: str,
-        token: Optional[str] = None,
-        *,
-        verify_ssl: Union[bool, str] = True,
-    ) -> None:
+    def __init__(self, base_url: str, token: Optional[str]=None, *, verify_ssl:
+        Union[bool, str]=True) ->None:
         """
         :param verify_ssl: Path to a CA bundle to use,
                            or True to use the system's default CA bundle,
                            or False to disable SSL verification.
         """
         super().__init__()
-        self.verify = verify_ssl
-        self.base_url = base_url
+        self.base_url = base_url.rstrip('/')
         self.base_netloc = urlparse(self.base_url).netloc
         self.auth = TokenAuth(self.base_netloc, token)
-        self.headers["Accept"] = "application/json"
+        self.verify = verify_ssl
 
     def get_user_agent(self) -> str:
         uname = ";".join(platform.uname())
