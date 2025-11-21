@@ -52,11 +52,14 @@ def step(filenames: List[str], yaml: Optional[str]) -> None:
             info(f"{yaml} already up-to-date.")
 
 
-def get_current_config(project: Project, yaml_file: Optional[str] = None) -> Optional[Config]:
-    try:
-        return project.get_config(yaml_path=yaml_file)
-    except FileNotFoundError:
-        return None
+def get_current_config(project: Project, yaml_file: Optional[str]=None
+    ) ->Optional[Config]:
+    """TODO: Implement this function"""
+    config_path = project.get_config_filename(yaml_path=yaml_file)
+    if os.path.isfile(config_path):
+        with open(config_path) as config_file:
+            return parse_config_from_source(config_file, config_path)
+    return None
 
 
 def get_updated_config(source_path: str, project: Project, yaml_file: Optional[str] = None) -> Config:
