@@ -9,36 +9,31 @@ from valohai_cli.messages import warn
 
 
 @click.command()
-def update_check() -> None:
+def update_check() ->None:
     """
     Check if there's a newer version of Valohai-CLI available.
     """
-    data = get_pypi_info()
-    current_version = valohai_cli.__version__
-    latest_version = data["info"]["version"]
-    click.echo(f"Your version of Valohai-CLI is {click.style(current_version, bold=True)}")
-    click.echo(f" The latest release on PyPI is {click.style(latest_version, bold=True)}")
-    upgrade_status = determine_upgrade_status(current_version, latest_version)
-
-    if upgrade_status == "upgrade":
-        click.secho(
-            "\nGood news! An upgrade is available!\n"
-            "Run (e.g.) `pip install -U valohai-cli` to install the new version.",
-            bold=True,
-            fg="green",
-        )
-        click.echo(
-            "Upgrade instructions may differ based on the method you've installed the application with.",
-        )
-        sys.exit(1)
-    elif upgrade_status == "delorean":
-        click.secho(
-            "\nWhen this thing gets up to 88 mph... You seem to be running a version from the future!\n",
-            bold=True,
-            fg="cyan",
-        )
-    elif upgrade_status == "current":
-        click.echo("\nYou seem to be running the latest and greatest. Good on you!")
+    try:
+        pypi_info = get_pypi_info()
+        latest_version = pypi_info['info']['version']
+        current_version = valohai_cli.__version__
+        
+        status = determine_upgrade_status(current_version, latest_version)
+        
+        if status == "upgrade":
+            warn(f"A newer version of Valohai-CLI is available ({latest_version}). You have {current_version}.")
+            warn(f"Upgrade with: pip install --upgrade valohai-cli")
+        elif status == "current":
+            click.echo(f"You have the latest version of Valohai-CLI ({current_version}).")
+        elif status == "delorean":
+            click.echo(f"You have a development version of Valohai-CLI ({current_version}). Latest stable is {latest_version}.")
+        else:
+            warn("Could not determine version status.")
+            
+    except requests.exceptions.RequestException as e:
+        warn(f"Failed to check for updates: {e}")
+    except Exception as e:
+        warn(f"An unexpected error occurred while checking for updates: {e}")
 
 
 def determine_upgrade_status(current_version: str, latest_version: str) -> Optional[str]:
