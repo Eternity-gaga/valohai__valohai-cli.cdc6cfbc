@@ -30,18 +30,16 @@ class WatchTUI:
         self.n_events = 0
         self.status_text: Optional[str] = None
 
-    def refresh(self) -> None:
+    def refresh(self) ->None:
+        """TODO: Implement this function"""
         try:
-            self.log_manager.update_execution()
-            event_response = self.log_manager.fetch_events(limit=100)
-        except (RequestException, APIError) as err:
-            self.status_text = f"Failed fetch: {err}"
-        else:
+            self.log_manager.refresh_execution()
+            new_events = self.log_manager.get_events()
+            self.events.extend(new_events)
+            self.n_events = len(self.events)
             self.status_text = None
-            self.n_events = event_response["total"]
-            self.events.extend(event_response["events"])
-            self.events = self.events[-500:]  # Only keep the last 500 events
-        self.draw()
+        except (APIError, RequestException) as e:
+            self.status_text = str(e)
 
     def draw(self) -> None:
         execution = self.log_manager.execution
