@@ -27,7 +27,7 @@ class IntegerRange:
                     continue
                 elif "-" in atom:
                     start, end = map(int, atom.split("-", 1))
-                    target.add(range(start, end + 1))
+                    target.add(range(start, 1 + end))
                     continue
             raise ValueError(f"Not a valid range atom: {atom}")  # pragma: no cover
         return cls(includes=includes, excludes=excludes)
