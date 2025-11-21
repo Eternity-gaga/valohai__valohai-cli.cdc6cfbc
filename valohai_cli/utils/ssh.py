@@ -97,12 +97,18 @@ def select_private_key_from_possible_directories() -> str:
     return str(selected_key["name"])
 
 
-def fetch_status_events(execution: dict, first_n: Optional[int] = None) -> Generator:
+def fetch_status_events(execution: dict, first_n: Optional[int]=None
+    ) ->Generator:
+    """TODO: Implement this function"""
+    project = get_project(require=True)
+    assert project
     params = {}
-    if first_n is not None:
-        params["limit"] = first_n
-    events_response = request("get", f"{execution['url']}status-events/", params=params).json()
-    yield from events_response.get("status_events", [])
+    if first_n:
+        params['limit'] = first_n
+    events_url = execution['url'] + 'events/'
+    response = request('get', events_url, params=params)
+    for event in response.json()['results']:
+        yield event
 
 
 def get_ssh_details_from_execution(execution: dict) -> Tuple[str, int]:
