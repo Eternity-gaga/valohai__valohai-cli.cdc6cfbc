@@ -139,21 +139,23 @@ def process_args(args: List[str]) -> Dict[str, Union[str, list]]:
     return args_dict
 
 
-def print_pipeline_list(ctx: Context, commit: Optional[str]) -> None:
-    with contextlib.suppress(
-        Exception,
-    ):  # If we fail to extract the pipeline list, it's not that big of a deal.
-        project = get_project(require=True)
-        assert project
-        config = project.get_config(commit_identifier=commit)
-        if config.pipelines:
-            click.secho(
-                "\nThese pipelines are available in the selected commit:\n",
-                color=ctx.color,
-                bold=True,
-            )
-            for pipeline_name in sorted(config.pipelines):
-                click.echo(f"   * {pipeline_name}", color=ctx.color)
+def print_pipeline_list(ctx: Context, commit: Optional[str]) ->None:
+    """Print a list of available pipelines in the project."""
+    project = get_project(require=True)
+    if not project:
+        return
+
+    try:
+        config = project.get_config(commit_identifier=commit if project.is_remote else None)
+        if not config.pipelines:
+            click.secho("  No pipelines defined in the project.", fg="yellow")
+            return
+
+        click.secho("\nAvailable pipelines:", fg="green", bold=True)
+        for name in sorted(config.pipelines.keys()):
+            click.echo(f"  {name}")
+    except Exception as e:
+        click.secho(f"  Error listing pipelines: {str(e)}", fg="red")
 
 
 def start_pipeline(
