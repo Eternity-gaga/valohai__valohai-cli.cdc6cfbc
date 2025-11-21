@@ -164,13 +164,6 @@ def do_interactive_token_login(
     verify_ssl: Union[bool, str] = True,
     login_error_code: Optional[str] = None,
 ) -> str:
-    banner(
-        TOKEN_LOGIN_HELP.format(
-            code=login_error_code or "(unknown)",
-            host=click.style(host, bold=True),
-            token_url=click.style(urljoin(host, "/auth/tokens/"), bold=True),
-        ),
-    )
     while True:
         token = click.prompt("Enter generated token", hide_input=True)
         try:
@@ -179,6 +172,13 @@ def do_interactive_token_login(
             error(f"That didn't work: {ae}")
             continue
         return token
+    banner(
+        TOKEN_LOGIN_HELP.format(
+            code=login_error_code or "(unknown)",
+            host=click.style(host, bold=True),
+            token_url=click.style(urljoin(host, "/auth/tokens/"), bold=True),
+        ),
+    )
 
 
 def validate_host(host: Optional[str]) -> str:
