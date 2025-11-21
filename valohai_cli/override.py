@@ -17,13 +17,5 @@ def configure_token_login(host: Optional[str], token: str) -> None:
 def configure_project_override(project_id: str, mode: Optional[str], directory: Optional[str] = None) -> None:
     if not directory:
         directory = os.getcwd()
-    if not mode:
-        yaml_filename = os.path.join(directory, "valohai.yaml")
-        if os.path.isfile(yaml_filename):
-            info(f"{yaml_filename} exists, assuming local project")
-            mode = "local"
-        else:
-            info(f"{yaml_filename} does not exist, assuming remote project")
-            mode = "remote"
     if not settings.set_override_project(project_id, directory=directory, mode=mode):
         raise click.Abort()
