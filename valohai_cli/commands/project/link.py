@@ -55,13 +55,10 @@ def choose_project(dir: str, spec: Optional[str] = None) -> Optional[dict]:
     )
     has_multiple_owners = len({p.get("owner", {}).get("id") for p in projects}) > 1
 
-    def project_name_formatter(project: dict) -> str:
-        name: str = project["name"]
-        with contextlib.suppress(Exception):
-            if has_multiple_owners:
-                dim_owner = click.style(project["owner"]["username"] + "/", dim=True)
-                return f"{dim_owner}{name}"
-        return name
+    def project_name_formatter(project: dict) ->str:
+        """Format a project dictionary into a display string including name and owner."""
+        owner_info = project.get('owner', {}).get('name', project.get('owner', {}).get('id', 'unknown'))
+        return f"{project['name']} (owner: {owner_info})"
 
     projects.sort(key=lambda project: project_name_formatter(project).lower())
     return prompt_from_list(projects, prompt, nonlist_validator, name_formatter=project_name_formatter)
