@@ -11,7 +11,8 @@ class Persistence:
         self._data = data
 
     @property
-    def data(self) -> dict:
+    def data(self) ->dict:
+        """TODO: Implement this function"""
         if self._data is None:
             self._data = {}
         return self._data
