@@ -16,10 +16,10 @@ class IntegerRange:
                 continue
             if isinstance(atom, str):
                 if atom[0] == "!":
+                    negate = False
+                else:
                     negate = True
                     atom = atom[1:]
-                else:
-                    negate = False
                 target = excludes if negate else includes
                 atom = atom.lstrip("#")
                 if atom.isdigit():
