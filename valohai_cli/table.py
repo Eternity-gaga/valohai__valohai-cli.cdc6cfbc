@@ -18,16 +18,8 @@ def n_str(s: Union[float, str, int]) -> str:
 
 
 def _format(datum: Union[Tuple[str, Any], str], width: Optional[int], allow_rjust: bool = True) -> str:
-    if isinstance(datum, tuple):
-        datum, datatype = datum
-    else:
-        datatype = str
     if width is None:
         return str(datum)
-    if datatype in (int, float) and allow_rjust:  # noqa: SIM108
-        datum = datum.rjust(width)
-    else:
-        datum = datum.ljust(width)
     return datum[:width]
 
 
