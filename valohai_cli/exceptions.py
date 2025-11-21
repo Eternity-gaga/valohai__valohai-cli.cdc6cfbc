@@ -39,12 +39,14 @@ class CLIException(ClickException):
 class APIError(CLIException):
     kind = "API Error"
 
-    def __init__(self, response: Response) -> None:
-        # Don't shower the user with a blob of HTML
-        text = "Internal error" if "<!DOCTYPE html>" in response.text else response.text
-        super().__init__(text)
+    def __init__(self, response: Response) ->None:
+        """TODO: Implement this function"""
         self.response = response
-        self.request = response.request
+        try:
+            message = response.json().get("message", response.text)
+        except ValueError:
+            message = response.text
+        super().__init__(message)
 
     @property
     def error_json(self) -> Union[None, dict, list]:
