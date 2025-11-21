@@ -70,7 +70,7 @@ def init() -> None:
         return
 
     width = min(70, shutil.get_terminal_size()[0])
-    click.secho("*" * width, fg="green", bold=True)
+    click.secho(width * "*", fg="green", bold=True)
     click.echo(
         DONE_TEXT.strip().format(
             command=click.style("vh exec run --adhoc --watch execute", bold=True),
