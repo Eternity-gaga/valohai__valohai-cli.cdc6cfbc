@@ -125,13 +125,6 @@ class Project:
         """
         commits = self.load_commit_list()
 
-        if commit_identifier:
-            # try to find exact match before sorting...
-            by_identifier = {c["identifier"]: c for c in commits}
-            exact_commit = by_identifier.get(commit_identifier)
-            if exact_commit:
-                return [exact_commit]
-
         sorted_commits = sorted(
             (c for c in commits if not c.get("adhoc")),
             key=lambda c: str(c["commit_time"]),
