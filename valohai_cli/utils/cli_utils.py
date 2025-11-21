@@ -62,9 +62,16 @@ class HelpfulArgument(click.Argument):
 
 
 def counter_argument(fn: FuncT) -> FuncT:
-    # Extra gymnastics needed because `click.arguments` mutates the kwargs here
-    arg = click.argument("counter", help=EXECUTION_COUNTER_HELP, cls=HelpfulArgument)
-    return arg(fn)
+    """Add a --counter option to a Click command with execution counter help text."""
+    import functools
+    from click import option
+
+    @option("--counter", help=EXECUTION_COUNTER_HELP)
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        return fn(*args, **kwargs)
+
+    return wrapped
 
 
 def join_with_style(items: Iterable[Any], separator: str = ", ", **style_kwargs: Any) -> str:
