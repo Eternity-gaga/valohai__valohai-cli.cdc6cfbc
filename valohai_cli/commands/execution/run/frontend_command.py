@@ -214,14 +214,7 @@ def run(
         raise click.UsageError("Only one of --watch, --sync or --ssh can be set.")
 
     if not commit and project.is_remote:
-        # For remote projects, we need to resolve early.
-        commit = project.resolve_commits()[0]["identifier"]
         info(f"Using remote project {project.name}'s newest commit {commit}")
-
-    # We need to pass commit=None when adhoc=True to `get_config`, but
-    # the further steps do need the real commit identifier from remote,
-    # so this is done before `commit` is mangled by `create_adhoc_commit`.
-    config = project.get_config(commit_identifier=commit, yaml_path=yaml)
     matched_step = match_step(config, step_name)
     step = config.steps[matched_step]
 
@@ -233,8 +226,6 @@ def run(
         validate_adhoc_commit=validate_adhoc,
         yaml_path=yaml,
     )
-
-    runtime_config = {}  # type: dict[str, Any]
 
     if bool(debug_port) ^ bool(debug_key_file):
         raise click.UsageError(
@@ -261,35 +252,8 @@ def run(
             "--k8s-device=(...) and --k8s-device-none cannot be used together. "
             "Using --k8s-device=(...) will discard all Kubernetes device default values on its own.",
         )
-
-    kubernetes_dict = recursive_compact_kubernetes_dict({
-        "containers": {
-            "workload": {
-                "resources": {
-                    "requests": {
-                        "cpu": k8s_cpu_min or step.resources.cpu.min,
-                        "memory": k8s_memory_min or step.resources.memory.min,
-                    },
-                    "limits": {
-                        "cpu": k8s_cpu_max or step.resources.cpu.max,
-                        "memory": k8s_memory_max or step.resources.memory.max,
-                        "devices": (
-                            parse_environment_variable_strings(k8s_devices, coerce=int)
-                            if k8s_devices
-                            else EMPTY_DICT_PLACEHOLDER
-                            if k8s_device_none
-                            else EMPTY_DICT_PLACEHOLDER
-                            if isinstance(step.resources.devices.devices, dict)
-                            and step.resources.devices.devices == {}
-                            else step.resources.devices.devices
-                        ),
-                    },
-                },
-            },
-        },
-    })
     if kubernetes_dict:
-        runtime_config["kubernetes"] = kubernetes_dict
+        pass
 
     rc = RunCommand(
         project=project,
