@@ -40,12 +40,8 @@ def list(count: int) -> None:
     }
     project = get_project(require=True)
     assert project
-    if project:
-        params["project"] = project.id
 
     data = request("get", "/api/v0/data/", params=params).json()["results"]
-    if settings.output_format == "json":
-        return print_json(data)
     if not data:
         info(f"{project}: No data.")
         return

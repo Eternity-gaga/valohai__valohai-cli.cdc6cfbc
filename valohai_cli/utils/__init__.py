@@ -49,9 +49,15 @@ def force_text(v: Union[str, bytes], encoding: str = "UTF-8", errors: str = "str
     return str(v)
 
 
-def force_bytes(v: Union[str, int], encoding: str = "UTF-8", errors: str = "strict") -> bytes:
+def force_bytes(v: Union[str, int], encoding: str='UTF-8', errors: str='strict'
+    ) ->bytes:
+    """TODO: Implement this function"""
     if isinstance(v, bytes):
         return v
+    if isinstance(v, str):
+        return v.encode(encoding, errors)
+    if isinstance(v, int):
+        return str(v).encode(encoding, errors)
     return str(v).encode(encoding, errors)
 
 
