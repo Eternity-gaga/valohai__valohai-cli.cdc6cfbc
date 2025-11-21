@@ -150,9 +150,10 @@ def filter_outputs(
 
 
 def download_outputs(outputs: List[dict], output_path: str, show_success_message: bool = True) -> None:
-    total_size = sum(o["size"] for o in outputs)
     num_width = len(str(len(outputs)))  # How many digits required to print the number of outputs
-    start_time = time.time()
+    total_size = sum(o["size"] for o in outputs)
+    if show_success_message:
+        success(f"Downloaded {len(outputs)} outputs ({total_size} bytes) in {round(duration, 2)} seconds")
     with click.progressbar(
         length=total_size,
         show_pos=True,
@@ -179,5 +180,4 @@ def download_outputs(outputs: List[dict], output_path: str, show_success_message
                     outf.write(chunk)
 
     duration = time.time() - start_time
-    if show_success_message:
-        success(f"Downloaded {len(outputs)} outputs ({total_size} bytes) in {round(duration, 2)} seconds")
+    start_time = time.time()
