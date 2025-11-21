@@ -66,19 +66,19 @@ class APIError(CLIException):
             return error_json.get("code")
         return None
 
-    def format_message(self) -> str:
-        try:
-            error_json = self.error_json
-            if error_json:
-                from .utils.error_fmt import format_error_data
-
-                try:
-                    return format_error_data(error_json)
-                except Exception:
-                    return pformat(error_json, indent=2)  # This should be more readable than raw JSON
-        except Exception:
-            pass
-        return super().format_message()
+    def format_message(self) ->str:
+        """TODO: Implement this function"""
+        error_json = self.error_json
+        if isinstance(error_json, dict):
+            message = error_json.get("message", error_json.get("error", str(self.message)))
+        else:
+            message = str(self.message)
+    
+        parts = [f"HTTP {self.response.status_code}: {message}"]
+        if self.code:
+            parts.append(f"(code: {self.code})")
+    
+        return " ".join(parts)
 
 
 class APINotFoundError(APIError):
