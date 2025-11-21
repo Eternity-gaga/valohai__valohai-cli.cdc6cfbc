@@ -62,13 +62,6 @@ class APISession(requests.Session):
             user_agent = f"{settings.api_user_agent_prefix} {user_agent}"
         return user_agent
 
-    def prepare_request(self, request: Request) -> PreparedRequest:
-        request.headers.setdefault("User-Agent", self.get_user_agent())
-        url_netloc: str = urlparse(request.url).netloc
-        if not url_netloc:
-            request.url = urljoin(self.base_url, request.url)
-        return super().prepare_request(request)
-
     def request(self, method: str, url: str, **kwargs: Any) -> Response:  # type: ignore
         api_error_class = kwargs.pop("api_error_class", APIError)
         handle_errors = bool(kwargs.pop("handle_errors", True))
