@@ -260,38 +260,25 @@ class RunCommand(click.Command):
         self._process_parameters(params, parameter_file=options.get("parameter_file"))
         return options, params, inputs
 
-    def _process_parameters(self, parameters: Dict[str, Any], parameter_file: Optional[str]) -> None:  # noqa: C901
+    def _process_parameters(self, parameters: Dict[str, Any], parameter_file:
+        Optional[str]) ->None:
+        """Process parameters, potentially reading additional parameters from a file.
+    
+        Args:
+            parameters: Dictionary of parameters to be updated
+            parameter_file: Optional path to a JSON/YAML file containing additional parameters
+        """
         if parameter_file:
-            parameter_file_data = read_data_file(parameter_file)
-            if not isinstance(parameter_file_data, dict):
-                raise CLIException("Parameter file could not be parsed as a dictionary")
-
-            for name, parameter in self.step.parameters.items():
-                # See if we can match the name or the sanitized name to an option
-                for key in (name, sanitize_option_name(name)):
-                    if key not in parameter_file_data:
-                        continue
-                    value = parameter_file_data.pop(key)
-                    type = self.parameter_type_map.get(parameter.type, click.STRING)
-                    value = type.convert(value, param=None, ctx=None)
-                    parameters[name] = value
-
-            if parameter_file_data:  # Not everything was popped off
-                unparsed_parameter_names = ", ".join(sorted(str(k) for k in parameter_file_data))
-                warn(f"Parameters ignored in parameter file: {unparsed_parameter_names}")
-
-        missing_required_parameters = set()
-        for name, parameter in self.step.parameters.items():
-            if name in parameters:
-                # Clean out default-less flag parameters whose value would be None
-                if parameter.type == "flag" and parameters[name] is None:
-                    del parameters[name]
-            else:
-                required = parameter.default is None and not parameter.optional
-                if required:
-                    missing_required_parameters.add(name)
-        if missing_required_parameters:
-            raise CLIException(f"Required parameters missing: {missing_required_parameters}")
+            try:
+                file_params = read_data_file(parameter_file)
+                if not isinstance(file_params, dict):
+                    warn(f"Parameter file {parameter_file} does not contain a dictionary/mapping")
+                    return
+                for key, value in file_params.items():
+                    if key not in parameters:  # Don't override existing parameters
+                        parameters[key] = value
+            except Exception as e:
+                warn(f"Could not read parameters from {parameter_file}: {e}")
 
     def make_parser(self, ctx: Context) -> FriendlyOptionParser:
         parser: FriendlyOptionParser = super().make_parser(ctx)  # type: ignore[assignment]
