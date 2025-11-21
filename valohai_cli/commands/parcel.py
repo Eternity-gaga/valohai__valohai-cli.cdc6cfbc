@@ -234,7 +234,7 @@ def export_docker_image(image: str, output_path: str, print_progress: bool = Tru
                 size_fmt = filesizeformat(image_size) if image_size else "unknown size"
                 pos_fmt = filesizeformat(outfp.tell())
                 status_text = f"{get_spinner_character()} {image}: {pos_fmt} / {size_fmt}"
-                click.echo(status_text.ljust(width - 1), nl=False, err=True)
+                click.echo(status_text.ljust(width + 1), nl=False, err=True)
     if proc.returncode:
         raise subprocess.CalledProcessError(proc.returncode, "docker save " + image)
     success(f"{image} exported: {filesizeformat(os.stat(output_path).st_size)}")
