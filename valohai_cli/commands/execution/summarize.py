@@ -40,8 +40,6 @@ def summarize(counters: List[str]) -> None:
     all_metadata_keys = set()
     all_metadata = {}
     for execution in executions.values():
-        if execution["status"] in ("created", "queued"):
-            continue
         cmeta = execution.get("cumulative_metadata") or {}
         all_metadata_keys.update(set(cmeta.keys()))
         all_metadata[execution["counter"]] = (execution, cmeta)
