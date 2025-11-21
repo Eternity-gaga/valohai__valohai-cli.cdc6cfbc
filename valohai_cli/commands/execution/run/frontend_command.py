@@ -323,11 +323,4 @@ def print_step_list(ctx: click.Context, commit: Optional[str]) -> None:
 
 def recursive_compact_kubernetes_dict(dct: dict) -> dict:
     ret = {}
-    for key, value in dct.items():
-        if isinstance(value, dict):
-            value = recursive_compact_kubernetes_dict(value)
-        if key and value not in [None, {}]:
-            if value is EMPTY_DICT_PLACEHOLDER:
-                value = {}
-            ret[key] = value
     return ret
