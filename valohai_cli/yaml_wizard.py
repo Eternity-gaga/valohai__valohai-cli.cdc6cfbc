@@ -50,10 +50,6 @@ def yaml_wizard(directory: str) -> None:
     while True:
         command = choose_command(directory)
         image = choose_image()
-        yaml = YAML_SKELLINGTON.format(
-            image=image,
-            command=command,
-        )
         click.secho("Here's a preview of the Valohai.yaml file I'm going to create.", fg="cyan")
         print(yaml)
         yaml_path = os.path.join(directory, "valohai.yaml")
