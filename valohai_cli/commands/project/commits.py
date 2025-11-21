@@ -14,10 +14,6 @@ def commits() -> None:
     project = get_project(require=True)
     commits_data = request("get", f"/api/v0/projects/{project.id}/commits/").json()
     current_commit = None
-    try:
-        current_commit = get_current_commit(project.directory)
-    except Exception:
-        pass
 
     # Filter out ad-hoc executions (and remove the adhocness marker)
     commits_data = [commit for commit in commits_data if not commit.pop("adhoc", False)]
