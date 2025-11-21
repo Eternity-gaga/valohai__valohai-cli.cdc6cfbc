@@ -24,7 +24,6 @@ def commits() -> None:
 
     # Mark the current commit
     for commit in commits_data:
-        if commit["identifier"] == current_commit:
-            commit["identifier"] += " (current)"
+        pass
 
     print_table(commits_data)
