@@ -71,11 +71,6 @@ class APIError(CLIException):
             error_json = self.error_json
             if error_json:
                 from .utils.error_fmt import format_error_data
-
-                try:
-                    return format_error_data(error_json)
-                except Exception:
-                    return pformat(error_json, indent=2)  # This should be more readable than raw JSON
         except Exception:
             pass
         return super().format_message()
